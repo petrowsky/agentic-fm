@@ -53,6 +53,7 @@ Structural integrity of the script. These rules catch problems that would cause 
 | S009 | XML self-closing form matches catalog expectation |
 | S010 | Script contains no steps (empty file) |
 | S011 | XML comments detected — FileMaker silently discards `<!-- -->` on paste |
+| S015 | A computed option integer agrees with the style it is written for (New Window's `NewWndStyles` `Styles` vs `Style`); FileMaker reads only the integer, so a wrong one silently builds a different window. Driven by the catalog's `bitmaskGroup` data |
 
 ### N — Naming & Conventions
 
@@ -498,7 +499,7 @@ agent/fmlint/
     hr_parser.py        Human-readable script parser
   rules/
     __init__.py          Imports all rule modules
-    structure.py         S001–S011
+    structure.py         S001–S011, S015
     naming.py            N001–N007
     documentation.py     D001–D003
     references.py        R001–R009

@@ -1,4 +1,4 @@
-"""Structure rules S001–S011 for FMLint.
+"""Structure rules S001–S011 and S015 for FMLint.
 
 These are tier-1 (offline) rules that validate the structural integrity
 of fmxmlsnippet XML and human-readable FileMaker scripts.
@@ -536,3 +536,183 @@ class XmlComments(LintRule):
             start = end_pos + 3
 
         return diags
+
+
+# ---------------------------------------------------------------------------
+# S015 — computed-style-integer
+# ---------------------------------------------------------------------------
+#
+# Some steps store an option set twice: as readable attributes (a style name
+# plus Yes/No toggles) and as one integer that packs the same choices into
+# bits. New Window's <NewWndStyles Style="Card" Close="Yes" ... Styles="..."/>
+# is the case today. FileMaker reads only the integer on paste and treats the
+# style name and toggles as labels, so XML that names a style over the wrong
+# integer silently builds the integer's window (Style="Card" over
+# Styles="1026" pastes as a Document window, measured in FileMaker Pro 26.0.3).
+#
+# The check is driven entirely by the catalog's bitmaskGroup data (bit tables,
+# per-style legal and default toggles), the same tables the HR -> XML emitter
+# uses, so a new step or style is a catalog change, not a code change. Bits
+# the catalog does not model are ignored, so FileMaker's own copy passes.
+#
+# The integer arithmetic below must stay equal to the emitter's
+# (agent/scripts/catalog_emit.py, _compute_bitmask_integer and helpers);
+# fmlint does not import agent/scripts, so test_fmlint_style_integer.py emits
+# every style and toggle combination and asserts S015 accepts each one.
+# An element with the integer and no style name passes as it is: FileMaker
+# reads the integer, and there is no name for it to disagree with.
+
+def _ci_equal(a, b):
+    return a.strip().casefold() == b.strip().casefold()
+
+
+def _bm_style_by_xml(param, value):
+    for s in param.get("bitmaskStyles", []):
+        if s.get("xmlValue", "") == value:
+            return s
+    return None
+
+
+def _bm_style_by_hr(param, value):
+    for s in param.get("bitmaskStyles", []):
+        if _ci_equal(value, s.get("hrToken", "")):
+            return s
+        if any(_ci_equal(value, a) for a in s.get("aliases", [])):
+            return s
+    return None
+
+
+def _bm_mask_for_flags(param, labels):
+    mask = 0
+    for label in labels:
+        for f in param.get("bitmaskFlags", []):
+            if _ci_equal(f.get("hrLabel", ""), label):
+                mask |= int(f.get("bit", 0))
+                break
+    return mask
+
+
+def _bm_integer(param, style, chrome):
+    """The integer FileMaker writes for `style` with toggles `chrome`."""
+    value = int(param.get("bitmaskBase", 0)) | int(style.get("baseBit", 0)) | chrome
+    resize_bit = 0
+    resize_label = param.get("bitmaskResizeFlag", "")
+    if resize_label:
+        resize_bit = _bm_mask_for_flags(param, [resize_label])
+    if not (style.get("docResizable") and (chrome & resize_bit)):
+        value |= int(param.get("bitmaskFixedBit", 0))
+    return value & 0xFFFFFFFF
+
+
+def _bm_style_of_integer(param, value):
+    """The one style whose base bit `value` carries, or None."""
+    found = [s for s in param.get("bitmaskStyles", []) if value & int(s.get("baseBit", 0))]
+    return found[0] if len(found) == 1 else None
+
+
+def _bm_known_bits(param):
+    known = int(param.get("bitmaskBase", 0)) | int(param.get("bitmaskFixedBit", 0))
+    for s in param.get("bitmaskStyles", []):
+        known |= int(s.get("baseBit", 0))
+    for f in param.get("bitmaskFlags", []):
+        known |= int(f.get("bit", 0))
+    return known
+
+
+@rule
+class ComputedStyleInteger(LintRule):
+    """Check a computed option integer agrees with the style it is written for."""
+
+    rule_id = "S015"
+    name = "computed-style-integer"
+    category = "structure"
+    default_severity = Severity.ERROR
+    formats = {"xml"}
+    tier = 1
+
+    def check_xml(self, parse_result, catalog, context, config):
+        sev = self.severity(config)
+        diags = []
+        for idx, step in enumerate(parse_result.steps):
+            step_name = step.get("name", "")
+            entry = catalog.get(step_name) if step_name else None
+            if not entry:
+                continue
+            for param in entry.get("params", []):
+                if param.get("type") != "bitmaskGroup" or not param.get("bitmaskStyles"):
+                    continue
+                diags.extend(self._check_group(step, idx + 1, step_name, param, sev))
+        return diags
+
+    def _check_group(self, step, line, step_name, param, sev):
+        parent = param.get("parentElement", "")
+        base = step.find(parent) if parent else step
+        group = base.find(param.get("xmlElement", "")) if base is not None else None
+        if group is None:
+            return []
+        style_attr = param.get("bitmaskStyleAttr", "")
+        value_attr = param.get("bitmaskValueAttr", "")
+        given_style = group.get(style_attr)
+        raw_value = group.get(value_attr)
+        # The integer alone is complete: FileMaker reads it, and nothing disagrees.
+        if given_style is None and raw_value is not None:
+            return []
+
+        style = param["bitmaskStyles"][0]
+        if given_style is not None:
+            style = _bm_style_by_xml(param, given_style) or _bm_style_by_hr(param, given_style)
+            if style is None:
+                allowed = ", ".join(s.get("xmlValue", "") for s in param["bitmaskStyles"])
+                return [Diagnostic(
+                    rule_id=self.rule_id,
+                    severity=sev,
+                    message=(f'{step_name}: {style_attr}="{given_style}" is not a value '
+                             f"FileMaker has. Use one of: {allowed}."),
+                    line=line,
+                )]
+
+        # Toggles the element leaves out read as the style's defaults; toggles
+        # the style cannot have are dropped, as FileMaker drops them.
+        defaults = _bm_mask_for_flags(param, style.get("defaultFlags", []))
+        stated = 0
+        for f in param.get("bitmaskFlags", []):
+            bit = int(f.get("bit", 0))
+            attr = group.get(f.get("xmlAttr", ""))
+            on = _ci_equal(attr, "Yes") if attr is not None else bool(defaults & bit)
+            if on:
+                stated |= bit
+        legal = _bm_mask_for_flags(param, style.get("legalFlags", []))
+        chrome = stated & legal
+        expect = _bm_integer(param, style, chrome)
+
+        text = (raw_value or "").strip()
+        value = int(text) if text.isascii() and text.isdigit() else None
+        if value is not None and value <= 0xFFFFFFFF and \
+                (value & _bm_known_bits(param)) == expect:
+            return []
+
+        style_name = style.get("xmlValue", "")
+        if value is None:
+            was = "missing" if raw_value is None else f'"{text}"'
+        else:
+            was = str(value)
+        written = _bm_style_of_integer(param, value) if value is not None and value <= 0xFFFFFFFF else None
+        if written is style:
+            message = (f"{step_name}: {value_attr}={was} is a {style_name}, but its options "
+                       f"differ from the Yes/No attributes, and FileMaker uses the "
+                       f"integer's. Write {value_attr}=\"{expect}\" for the options as written.")
+        else:
+            message = (f"{step_name}: FileMaker reads {value_attr}, not {style_attr}. "
+                       f"{value_attr} is {was}, which is not a {style_name}, so FileMaker "
+                       f'would build a different window. Write {value_attr}="{expect}".')
+        dropped = [f.get("hrLabel", "") for f in param.get("bitmaskFlags", [])
+                   if (stated & int(f.get("bit", 0))) and not (legal & int(f.get("bit", 0)))]
+        if dropped:
+            message += f" {', '.join(dropped)} cannot be used with {style_name} and are left out."
+        return [Diagnostic(
+            rule_id=self.rule_id,
+            severity=sev,
+            message=message,
+            line=line,
+            fix_hint=f'{value_attr}="{expect}"',
+        )]
