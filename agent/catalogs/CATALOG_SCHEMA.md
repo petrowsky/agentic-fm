@@ -220,7 +220,9 @@ Field-object keys:
 | `entryAttrDefault` | Default for `entryAttr`.                                                                            |
 | `fieldWrapper`     | An element wrapping the `<Field>` inside each entry (e.g. `<PrimaryField><Field/></PrimaryField>`). |
 | `fieldFixedAttrs`  | Fixed attributes FileMaker always writes on each entry's `<Field>` (e.g. `FieldOptions="0"`).       |
-| `hrEntrySuffix`    | On a `fieldFixedAttrs` field: the attribute is the field's own setting, not fixed. HR writes it after the entry's value as this separator and the value, only when it differs from `defaultValue`, and reads it back from the last separator in the value (Import Records' FieldOptions: `Invoices::Date=Import:2`). An entry with a suffix and no value takes `entryAttrDefault`. |
+| `hrEntrySuffix`    | On a `fieldFixedAttrs` field: the attribute is the field's own setting, not fixed. HR writes it after the entry's value as this separator and the value, only when it differs from the field's default in that step, and reads it back from the last separator in the value (Import Records' FieldOptions: `Invoices::Name=Import:0`). An entry with a suffix and no value takes `entryAttrDefault`. |
+| `defaultWhenTrue`  | On a `fieldFixedAttrs` field: a boolean option of the same step, `"<attrGroup param key>/<field key>"`, that switches the field's default to `defaultWhenTrueValue` while it is `True` (its own `defaultValue` when the step states none). Applies both ways: HR→XML writes it for an entry with no suffix, XML→HR leaves out a suffix equal to it. Import Records' FieldOptions is 2 (Perform auto-enter options) while `ImportOptions/AutoEnter` is True, as FileMaker's own dialog sets it; FileMaker turns 2 into 0 on a field without auto-enter options. HR → XML reads the option from its group's HR token, so that group must print the option whenever it is not its default. |
+| `defaultWhenTrueValue` | The default while the `defaultWhenTrue` option is True. |
 
 ```json
 {
@@ -235,7 +237,9 @@ Field-object keys:
       "kind": "attr",
       "xmlAttr": "FieldOptions",
       "defaultValue": "0",
-      "hrEntrySuffix": ":"
+      "hrEntrySuffix": ":",
+      "defaultWhenTrue": "ImportOptions/AutoEnter",
+      "defaultWhenTrueValue": "2"
     }
   ]
 }

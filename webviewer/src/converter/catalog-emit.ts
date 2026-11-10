@@ -52,6 +52,8 @@ import {
   resolveMirrorSource,
   resolveMirrorSibling,
   splitFieldEntrySuffix,
+  resolveBoolOption,
+  fieldFixedDefault,
 } from './catalog-grammar';
 
 // ---------------------------------------------------------------------------
@@ -1472,7 +1474,30 @@ function emitBitmaskGroup(param: GrammarParam, packed: string): string {
 }
 
 // ── fieldList ────────────────────────────────────────────────────────────────
-function emitFieldList(param: GrammarParam, hrValue: string, resolver: IdResolver): string {
+/** fieldFixedDefault with the option read from its group's HR body. */
+function fieldFixedDefaultHr(
+  ff: Record<string, unknown>,
+  entry: GrammarEntry | null,
+  values: string[] | null,
+): string {
+  let v: string | null = null;
+  const src = entry ? resolveBoolOption(entry, rawStr(ff, 'defaultWhenTrue')) : null;
+  if (entry && src && values) {
+    const oi = entry.params.indexOf(src.owner);
+    if (oi >= 0 && oi < values.length) {
+      v = parseGroupKV(values[oi]).get(lowerKey(String(src.field.key ?? ''))) ?? null;
+    }
+  }
+  return fieldFixedDefault(ff, entry, v);
+}
+
+function emitFieldList(
+  param: GrammarParam,
+  hrValue: string,
+  resolver: IdResolver,
+  entry: GrammarEntry,
+  values: string[],
+): string {
   let cattrs = '';
   for (const f of rawArr(param.raw, 'fields')) {
     cattrs += ` ${rawStr(f, 'xmlAttr')}="${escXmlAttr(rawStr(f, 'defaultValue'))}"`;
@@ -1500,7 +1525,7 @@ function emitFieldList(param: GrammarParam, hrValue: string, resolver: IdResolve
     let fattrs = '';
     for (const ff of fieldFixedAttrs) {
       const xattr = rawStr(ff, 'xmlAttr');
-      const fval = suffixed[xattr] || rawStr(ff, 'defaultValue');
+      const fval = suffixed[xattr] || fieldFixedDefaultHr(ff, entry, values);
       fattrs += ` ${xattr}="${escXmlAttr(fval)}"`;
     }
     if (entryAttr && !entryElement) fattrs += ` ${entryAttr}="${escXmlAttr(attrval)}"`;
@@ -1839,7 +1864,7 @@ export function convertStepWithCatalog(
     } else if (param.type === 'repeatGroup') {
       piece = emitRepeatGroup(param, hrValue, resolver);
     } else if (param.type === 'fieldList') {
-      if (trim(hrValue)) piece = emitFieldList(param, hrValue, resolver);
+      if (trim(hrValue)) piece = emitFieldList(param, hrValue, resolver, entry, values);
     } else if (param.type === 'namedCalc') {
       if (hrValue !== '' || param.required) piece = emitNamedCalc(param, hrValue);
       // hrOmitAtDefault: no token is the catalog default, written back.

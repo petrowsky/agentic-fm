@@ -2070,6 +2070,9 @@ def _dec_import(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         ents = []
         if fld is not None:
             tf = v.param(xml="TargetFields")
+            # The suffix default follows the step's AutoEnter (defaultWhenTrue).
+            step_io = ET.Element("Step")
+            step_io.append(io)
             for m in fld.findall("Map"):
                 fr = m.find("FieldReference")
                 ref = _field_ref_token(fr) if fr is not None else ""
@@ -2079,7 +2082,7 @@ def _dec_import(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
                 if kind is None:
                     raise UnsupportedSaXML(f"{entry.name}: unknown field map kind {m.get('kind')!r}")
                 opts = ET.Element("Field", {"FieldOptions": m.get("Options", "0")})
-                ents.append(f"{ref}={kind}" + field_entry_suffix(tf, opts))
+                ents.append(f"{ref}={kind}" + field_entry_suffix(tf, opts, entry, step_io))
         v.set(", ".join(ents), xml="TargetFields")
     return v.list()
 

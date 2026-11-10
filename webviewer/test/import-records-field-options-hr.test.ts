@@ -3,8 +3,9 @@
  * stored import order.
  *
  * FileMaker keeps a FieldOptions number on every mapped `<Field>` and never
- * draws it; the HR writes it after the map, `Invoices::Date=Import:2`, when it
- * is not 0 (the catalog's `hrEntrySuffix`). The cases in
+ * draws it; the HR writes it after the map, `Invoices::Name=Import:0`, when it
+ * is not the step's default (the catalog's `hrEntrySuffix`): 2 while AutoEnter
+ * is True, 0 while it is False (`defaultWhenTrue`). The cases in
  * agent/fixtures/converter/import-records-field-options-fm.json were pasted into
  * FileMaker Pro 26.0.3 and copied back; XML -> HR -> XML of FileMaker's copy
  * keeps the mapping (field ids and tables aside: unresolved without the file).
@@ -102,12 +103,31 @@ describe('Import Records field options and stored order', () => {
   });
 
   it('prints the field options after the map', () => {
+    // With AutoEnter True the default is 2 (defaultWhenTrue): FileMaker's 2 on an
+    // auto-enter field prints nothing, its 0 on any other field prints `:0`.
     const line = xmlToHr(snippet(ALL.find((c) => c.id === 'FO-3')!.fm));
-    expect(line).toContain('Name=Import:1, Date=Import:3, PrimaryKey=DoNotImport:2');
-    expect(line).toContain('ForeignKeyClient=DoNotImport,');
-    const xml = hrToXml('Import Records [ Table: T ; Import fields: T::A=Import:2, T::B=:16, T::C=Match ]').xml;
+    expect(line).toContain('Name=Import:1, Date=Import:3, PrimaryKey=DoNotImport,');
+    expect(line).toContain('ForeignKeyClient=DoNotImport:0,');
+    const xml = hrToXml('Import Records [ Table: T ; Import fields: T::A=Import:2, T::B=:16, T::C=Match:0 ]').xml;
     expect(xml).toContain('FieldOptions="2" map="Import"');
     expect(xml).toContain('FieldOptions="16" map="Import"');
     expect(xml).toContain('FieldOptions="0" map="Match"');
+    // With AutoEnter False the default is 0 and 2 prints.
+    const off = xmlToHr(snippet(ALL.find((c) => c.id === 'ROFF-FULL')!.fm));
+    expect(off).toContain('AutoEnter=False');
+    expect(off).toContain('Status=Import:2');
+  });
+
+  it('gives a field named without a suffix the auto-enter default', () => {
+    // Written 0, a UUID primary key named DoNotImport stays empty on every
+    // imported record (run, FileMaker Pro 26.0.3); FileMaker turns the 2 into 0
+    // on a field without auto-enter options.
+    const on = hrToXml('Import Records [ Table: T ; Import fields: T::A, T::B=DoNotImport ]').xml;
+    expect(on.split('FieldOptions="2"').length - 1).toBe(2);
+    const off = hrToXml(
+      'Import Records [ Table: T ; Import options: AutoEnter=False ; Import fields: T::A, T::B=DoNotImport:2 ]',
+    ).xml;
+    expect(off).toContain('FieldOptions="0" map="Import"');
+    expect(off).toContain('FieldOptions="2" map="DoNotImport"');
   });
 });

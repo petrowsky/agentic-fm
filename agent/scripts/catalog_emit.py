@@ -71,6 +71,8 @@ from catalog_grammar import (
     hr_param_order,
     is_driven_discriminator,
     is_governing_discriminator,
+    field_fixed_default,
+    resolve_bool_option,
     split_field_entry_suffix,
     param_key,
     positional_token_fits_param,
@@ -1688,7 +1690,20 @@ def _emit_bitmask_group(param: StepParam, packed: str) -> str:
 
 
 # ── fieldList ────────────────────────────────────────────────────────────────
-def _emit_field_list(param: StepParam, hr_value: str, resolver: IdResolver) -> str:
+def _field_fixed_default_hr(ff: dict, entry: CatalogEntry | None, values: list[str] | None) -> str:
+    """:func:`field_fixed_default` with the option read from its group's HR body."""
+    v = None
+    src = resolve_bool_option(entry, _raw_str(ff, "defaultWhenTrue")) if entry is not None else None
+    if src is not None and values is not None:
+        owner, fld = src
+        oi = next(i for i, q in enumerate(entry.params) if q is owner)
+        if oi < len(values):
+            v = _parse_group_kv(values[oi]).get(_lower_key(str(fld.get("key", ""))))
+    return field_fixed_default(ff, entry, v)
+
+
+def _emit_field_list(param: StepParam, hr_value: str, resolver: IdResolver,
+                     entry: CatalogEntry, values: list[str]) -> str:
     cattrs = ""
     for f in _raw_arr(param.raw, "fields"):
         cattrs += " " + _raw_str(f, "xmlAttr") + '="' + esc_xml_attr(_raw_str(f, "defaultValue")) + '"'
@@ -1713,7 +1728,7 @@ def _emit_field_list(param: StepParam, hr_value: str, resolver: IdResolver) -> s
         fattrs = ""
         for ff in field_fixed_attrs:
             xattr = _raw_str(ff, "xmlAttr")
-            fval = suffixed.get(xattr) or _raw_str(ff, "defaultValue")
+            fval = suffixed.get(xattr) or _field_fixed_default_hr(ff, entry, values)
             fattrs += " " + xattr + '="' + esc_xml_attr(fval) + '"'
         if entry_attr and not entry_element:
             fattrs += " " + entry_attr + '="' + esc_xml_attr(attrval) + '"'
@@ -2078,7 +2093,7 @@ def convert_step_with_catalog(
             piece = _emit_repeat_group(param, hr_value, resolver)
         elif param.type == "fieldList":
             if _trim(hr_value):
-                piece = _emit_field_list(param, hr_value, resolver)
+                piece = _emit_field_list(param, hr_value, resolver, entry, values)
         elif param.type == "namedCalc":
             if hr_value != "" or param.required:
                 piece = _emit_named_calc(param, hr_value)

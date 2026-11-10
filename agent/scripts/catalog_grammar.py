@@ -1245,17 +1245,67 @@ def _render_repeat_group_positional(container: ET.Element, param: StepParam) -> 
     return _hr_join(tokens, " ; ")
 
 
-def field_entry_suffix(param: StepParam, field_node: ET.Element) -> str:
+def resolve_bool_option(entry: CatalogEntry, path: str) -> tuple[StepParam, dict] | None:
+    """The boolean option a ``fieldFixedAttrs`` ``defaultWhenTrue`` names:
+    ``"<group param key>/<field key>"``, an ``attr`` field of a sibling attrGroup.
+    ``None`` when the path does not resolve (the attribute then keeps its plain
+    ``defaultValue``)."""
+    segs = [s for s in str(path or "").split("/") if s]
+    if len(segs) != 2:
+        return None
+    owner = next((q for q in entry.params if q.type == "attrGroup" and not q.group_fields
+                  and param_key(q) == segs[0]), None)
+    if owner is None:
+        return None
+    hit = next((f for f in owner.raw.get("fields", []) or []
+                if f.get("kind") == "attr" and _ci_equals(str(f.get("key", "")), segs[1])), None)
+    return (owner, hit) if hit is not None else None
+
+
+def field_fixed_default(ff: dict, entry: CatalogEntry | None, option_value: str | None) -> str:
+    """The default of a ``fieldFixedAttrs`` attribute in one step: its
+    ``defaultWhenTrueValue`` while the option ``defaultWhenTrue`` names is True,
+    else its ``defaultValue``. ``option_value`` is the option as the step states
+    it, ``None`` or ``""`` when it states none (the option's own default)."""
+    plain = ff.get("defaultValue", "")
+    if entry is None or not ff.get("defaultWhenTrue"):
+        return plain
+    src = resolve_bool_option(entry, ff["defaultWhenTrue"])
+    if src is None:
+        return plain
+    v = (option_value or "").strip() or str(src[1].get("defaultValue", ""))
+    return ff.get("defaultWhenTrueValue", "") if v.lower() == "true" else plain
+
+
+def _field_fixed_default_xml(ff: dict, entry: CatalogEntry | None,
+                             step: ET.Element | None) -> str:
+    """:func:`field_fixed_default` with the option read from the step's XML."""
+    src = resolve_bool_option(entry, ff.get("defaultWhenTrue", "")) if entry is not None else None
+    v = None
+    if src is not None and step is not None:
+        owner, fld = src
+        scope = step if not owner.parent_element else step.find(owner.parent_element)
+        g = scope.find(owner.xml_element) if scope is not None else None
+        if g is not None:
+            v = g.get(str(fld.get("xmlAttr", "")))
+    return field_fixed_default(ff, entry, v)
+
+
+def field_entry_suffix(param: StepParam, field_node: ET.Element,
+                       entry: CatalogEntry, step: ET.Element) -> str:
     """The HR suffix of a fieldList entry: each ``fieldFixedAttrs`` attribute that
-    declares ``hrEntrySuffix`` and differs from its default, as ``<suffix><value>``
-    after the entry's value (Import Records ``Invoices::Date=Import:2``)."""
+    declares ``hrEntrySuffix`` and differs from its default in this step, as
+    ``<suffix><value>`` after the entry's value. Import Records' FieldOptions
+    defaults to 2 while the step's AutoEnter is True (``defaultWhenTrue``), so
+    ``Invoices::Name=Import:0`` there and ``Invoices::Date=Import:2`` with
+    AutoEnter False."""
     out = ""
     for ff in param.raw.get("fieldFixedAttrs", []) or []:
         sep = ff.get("hrEntrySuffix", "")
         if not sep:
             continue
         v = field_node.get(ff.get("xmlAttr", ""))
-        if v is not None and v != ff.get("defaultValue", ""):
+        if v is not None and v != _field_fixed_default_xml(ff, entry, step):
             out += sep + v
     return out
 
@@ -1276,7 +1326,8 @@ def split_field_entry_suffix(param: StepParam, value: str) -> tuple[str, dict[st
     return value.strip(), found
 
 
-def _render_field_list(container: ET.Element, param: StepParam) -> str:
+def _render_field_list(container: ET.Element, param: StepParam,
+                       entry: CatalogEntry, step: ET.Element) -> str:
     entry_el = param.raw.get("entryElement", "")
     entry_attr = param.raw.get("entryAttr", "")
     field_wrapper = param.raw.get("fieldWrapper", "")
@@ -1294,7 +1345,7 @@ def _render_field_list(container: ET.Element, param: StepParam) -> str:
             attr_node = field_node if not entry_el else entry_node
             if attr_node is not None:
                 value = attr_node.get(entry_attr, "") or ""
-        suffix = field_entry_suffix(param, field_node)
+        suffix = field_entry_suffix(param, field_node, entry, step)
         if entry_attr or suffix:
             token += "=" + value + suffix
         tokens.append(token)
@@ -1470,7 +1521,7 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
     elif ptype == "fieldList":
         container = base.find(param.xml_element)
         if container is not None:
-            inner = _render_field_list(container, param)
+            inner = _render_field_list(container, param, entry, step)
             if inner:
                 val = inner if not label else (label + ": " + inner)
     elif ptype == "namedCalc":

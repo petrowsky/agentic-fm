@@ -21,6 +21,7 @@
 <!-- ImportOptions method: "Add" (HR: Add) | "UpdateOnMatch" (HR: Update) | "Update" (HR: Replace). Note: HR "Update" = XML "UpdateOnMatch", HR "Replace" = XML "Update". -->
 <!-- ImportOptions attributes: CharacterSet, PreserveContainer, MatchFieldNames, AutoEnter, SplitRepetitions, AddRemainingRecords. -->
 <!-- Field map attribute: "Import" | "DoNotImport" | "Match" (for UpdateOnMatch key fields). -->
+<!-- Field FieldOptions: the field's own import options. 2 = Perform auto-enter options, which FileMaker's dialog sets on every field while ImportOptions AutoEnter is "True" and turns into 0 on a field without auto-enter options. A field with auto-enter options written 0 does not auto-enter on import (a UUID primary key stays empty). -->
 <!-- Profile: varies by DataSourceType. File: DataType codes (FMPR, TABS, COMS, MRGE, XLS, XLSX, DBF). Folder: ImportByReference, PictureAndMovieImport, IncludeEnclosedFolders, FolderName. XMLSource: XMLType/XSLType with File/Http/Calculation child elements. -->
 <!-- Optional: NoInteract, Restore, VerifySSLCertificates, Profile, ImportOptions, Table (target table), TargetFields (field mapping). -->
 <!-- Imports records from specified file or data source. -->

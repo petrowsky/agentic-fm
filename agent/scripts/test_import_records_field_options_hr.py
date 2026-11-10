@@ -3,8 +3,9 @@
 import options and, with Restore off, its stored import order.
 
 FileMaker keeps a ``FieldOptions`` number on every mapped ``<Field>`` and never
-draws it; the HR writes it after the map, ``Invoices::Date=Import:2``, when it
-is not 0 (the catalog's ``hrEntrySuffix``). The cases in
+draws it; the HR writes it after the map, ``Invoices::Name=Import:0``, when it
+is not the step's default (the catalog's ``hrEntrySuffix``): 2 while AutoEnter
+is True, 0 while it is False (``defaultWhenTrue``). The cases in
 ``agent/fixtures/converter/import-records-field-options-fm.json`` were pasted
 into FileMaker Pro 26.0.3 and copied back; XML -> HR -> XML of FileMaker's copy
 keeps the mapping (field ids and tables aside: unresolved without the file).
@@ -76,14 +77,33 @@ def test_restore_off_keeps_the_stored_order():
 
 
 def test_field_options_print_after_the_map():
+    # With AutoEnter True the default is 2 (defaultWhenTrue): FileMaker's 2 on an
+    # auto-enter field prints nothing, its 0 on any other field prints `:0`.
     by = {c["id"]: c for c in _FIXTURE["cases"]}
     line = _line(by["FO-3"]["fm"])
-    assert "Name=Import:1, Date=Import:3, PrimaryKey=DoNotImport:2" in line, line
-    assert "ForeignKeyClient=DoNotImport," in line, line
-    xml = _emit("Import Records [ Table: T ; Import fields: T::A=Import:2, T::B=:16, T::C=Match ]")
+    assert "Name=Import:1, Date=Import:3, PrimaryKey=DoNotImport," in line, line
+    assert "ForeignKeyClient=DoNotImport:0," in line, line
+    xml = _emit("Import Records [ Table: T ; Import fields: T::A=Import:2, T::B=:16, T::C=Match:0 ]")
     assert 'FieldOptions="2" map="Import"' in xml, xml
     assert 'FieldOptions="16" map="Import"' in xml, xml
     assert 'FieldOptions="0" map="Match"' in xml, xml
+    # With AutoEnter False the default is 0 and 2 prints.
+    line = _line(by["ROFF-FULL"]["fm"])
+    assert "AutoEnter=False" in line and "Status=Import:2" in line, line
+
+
+def test_unsuffixed_field_takes_the_auto_enter_default():
+    # A field named without a suffix performs its auto-enter options while
+    # AutoEnter is True, as FileMaker's own dialog sets it: written 0, a UUID
+    # primary key named DoNotImport stays empty on every imported record (run,
+    # FileMaker Pro 26.0.3). FileMaker turns the 2 into 0 on a field without
+    # auto-enter options.
+    xml = _emit("Import Records [ Table: T ; Import fields: T::A, T::B=DoNotImport ]")
+    assert xml.count('FieldOptions="2"') == 2, xml
+    xml = _emit("Import Records [ Table: T ; Import options: AutoEnter=False ; "
+                "Import fields: T::A, T::B=DoNotImport:2 ]")
+    assert 'FieldOptions="0" map="Import"' in xml, xml
+    assert 'FieldOptions="2" map="DoNotImport"' in xml, xml
 
 
 if __name__ == "__main__":

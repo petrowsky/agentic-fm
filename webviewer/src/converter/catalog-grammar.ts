@@ -858,17 +858,82 @@ function renderRepeatGroupPositional(container: Element, param: GrammarParam): s
 }
 
 /**
- * The HR suffix of a fieldList entry: each `fieldFixedAttrs` attribute that
- * declares `hrEntrySuffix` and differs from its default, as `<suffix><value>`
- * after the entry's value (Import Records `Invoices::Date=Import:2`).
+ * The boolean option a `fieldFixedAttrs` `defaultWhenTrue` names:
+ * `<group param key>/<field key>`, an `attr` field of a sibling attrGroup. Null
+ * when the path does not resolve (the attribute then keeps its plain
+ * `defaultValue`). Mirrors Python `resolve_bool_option`.
  */
-export function fieldEntrySuffix(param: GrammarParam, fieldNode: Element): string {
+export function resolveBoolOption(
+  entry: GrammarEntry,
+  path: string,
+): { owner: GrammarParam; field: Record<string, unknown> } | null {
+  const segs = String(path ?? '').split('/').filter((s) => s);
+  if (segs.length !== 2) return null;
+  const owner = entry.params.find(
+    (q) => q.type === 'attrGroup' && groupFieldsOf(q).length === 0 && paramKey(q) === segs[0],
+  );
+  if (!owner) return null;
+  const field = ((owner.raw.fields as Record<string, unknown>[]) ?? []).find(
+    (f) => f.kind === 'attr' && ciEquals(String(f.key ?? ''), segs[1]),
+  );
+  return field ? { owner, field } : null;
+}
+
+/**
+ * The default of a `fieldFixedAttrs` attribute in one step: its
+ * `defaultWhenTrueValue` while the option `defaultWhenTrue` names is True, else
+ * its `defaultValue`. `optionValue` is the option as the step states it, null or
+ * '' when it states none (the option's own default). Mirrors Python
+ * `field_fixed_default`.
+ */
+export function fieldFixedDefault(
+  ff: Record<string, unknown>,
+  entry: GrammarEntry | null,
+  optionValue: string | null,
+): string {
+  const plain = (ff.defaultValue as string) ?? '';
+  if (!entry || !ff.defaultWhenTrue) return plain;
+  const src = resolveBoolOption(entry, String(ff.defaultWhenTrue));
+  if (!src) return plain;
+  const v = (optionValue ?? '').trim() || String(src.field.defaultValue ?? '');
+  return v.toLowerCase() === 'true' ? ((ff.defaultWhenTrueValue as string) ?? '') : plain;
+}
+
+function fieldFixedDefaultXml(
+  ff: Record<string, unknown>,
+  entry: GrammarEntry | null,
+  step: Element | null,
+): string {
+  const src = entry ? resolveBoolOption(entry, String(ff.defaultWhenTrue ?? '')) : null;
+  let v: string | null = null;
+  if (src && step) {
+    const scope = src.owner.parentElement ? findChild(step, src.owner.parentElement) : step;
+    const g = findChild(scope, src.owner.xmlElement);
+    if (g) v = g.getAttribute(String(src.field.xmlAttr ?? ''));
+  }
+  return fieldFixedDefault(ff, entry, v);
+}
+
+/**
+ * The HR suffix of a fieldList entry: each `fieldFixedAttrs` attribute that
+ * declares `hrEntrySuffix` and differs from its default in this step, as
+ * `<suffix><value>` after the entry's value. Import Records' FieldOptions
+ * defaults to 2 while the step's AutoEnter is True (`defaultWhenTrue`), so
+ * `Invoices::Name=Import:0` there and `Invoices::Date=Import:2` with AutoEnter
+ * False.
+ */
+export function fieldEntrySuffix(
+  param: GrammarParam,
+  fieldNode: Element,
+  entry: GrammarEntry,
+  step: Element,
+): string {
   let out = '';
   for (const ff of (param.raw.fieldFixedAttrs as Record<string, unknown>[] | undefined) ?? []) {
     const sep = (ff.hrEntrySuffix as string) ?? '';
     if (!sep) continue;
     const v = fieldNode.getAttribute((ff.xmlAttr as string) ?? '');
-    if (v !== null && v !== ((ff.defaultValue as string) ?? '')) out += sep + v;
+    if (v !== null && v !== fieldFixedDefaultXml(ff, entry, step)) out += sep + v;
   }
   return out;
 }
@@ -896,7 +961,12 @@ export function splitFieldEntrySuffix(
   return { value: value.trim(), found };
 }
 
-function renderFieldList(container: Element, param: GrammarParam): string {
+function renderFieldList(
+  container: Element,
+  param: GrammarParam,
+  entry: GrammarEntry,
+  step: Element,
+): string {
   const entryEl = (param.raw.entryElement as string) ?? '';
   const entryAttr = (param.raw.entryAttr as string) ?? '';
   const fieldWrapper = (param.raw.fieldWrapper as string) ?? '';
@@ -913,7 +983,7 @@ function renderFieldList(container: Element, param: GrammarParam): string {
       const attrNode = !entryEl ? fieldNode : entryNode;
       if (attrNode !== null) value = attrNode.getAttribute(entryAttr) ?? '';
     }
-    const suffix = fieldEntrySuffix(param, fieldNode);
+    const suffix = fieldEntrySuffix(param, fieldNode, entry, step);
     if (entryAttr || suffix) token += '=' + value + suffix;
     tokens.push(token);
   };
@@ -1090,7 +1160,7 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
   } else if (ptype === 'fieldList') {
     const container = findChild(base, param.xmlElement);
     if (container !== null) {
-      const inner = renderFieldList(container, param);
+      const inner = renderFieldList(container, param, entry, step);
       if (inner) val = !label ? inner : label + ': ' + inner;
     }
   } else if (ptype === 'namedCalc') {
