@@ -67,6 +67,8 @@ from catalog_grammar import (
     _group_unquote_value,
     candidate_hr_labels,
     closed_vocab_enum,
+    reads_as_field_token,
+    shape_discriminated_field,
     governing_discriminator_for,
     hr_param_order,
     is_driven_discriminator,
@@ -1139,6 +1141,17 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                 missing_slots > 0
                 and not closed_vocab_enum(entry.params[pi])
                 and names_later_closed_enum(oi, token)
+            ):
+                missing_slots -= 1
+                continue
+            # An optional field left out (FileMaker draws no slot for it): a token
+            # without a field's shape belongs to the next param. Only a deficit
+            # enables the skip; an empty token is the converter's own empty slot.
+            if (
+                missing_slots > 0
+                and shape_discriminated_field(entry.params[pi])
+                and token
+                and not reads_as_field_token(token)
             ):
                 missing_slots -= 1
                 continue

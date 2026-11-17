@@ -225,7 +225,7 @@
   },
   "editing/Set Selection.xml": {
     "hr": "Set Selection [ Start Position: 100 ; End Position: 300 ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"130\" name=\"Set Selection\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <StartPosition>\n      <Calculation><![CDATA[100]]></Calculation>\n    </StartPosition>\n    <EndPosition>\n      <Calculation><![CDATA[300]]></Calculation>\n    </EndPosition>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"130\" name=\"Set Selection\">\n    <StartPosition>\n      <Calculation><![CDATA[100]]></Calculation>\n    </StartPosition>\n    <EndPosition>\n      <Calculation><![CDATA[300]]></Calculation>\n    </EndPosition>\n  </Step>\n</fmxmlsnippet>"
   },
   "editing/Undo-Redo.xml": {
     "hr": "Undo/Redo [ Undo ]",
@@ -233,7 +233,7 @@
   },
   "fields/Export Field Contents.xml": {
     "hr": "Export Field Contents [  ; “$path” ; Create folders: On ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"132\" name=\"Export Field Contents\">\n    <CreateDirectories state=\"True\"/>\n    <AutoOpen state=\"False\"/>\n    <CreateEmail state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"132\" name=\"Export Field Contents\">\n    <CreateDirectories state=\"True\"/>\n    <AutoOpen state=\"False\"/>\n    <CreateEmail state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert Audio_Video.xml": {
     "hr": "Insert Audio/Video [ “$path” ; Reference ]",
@@ -277,11 +277,11 @@
   },
   "fields/Insert from Index.xml": {
     "hr": "Insert from Index [ Select ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"11\" name=\"Insert from Index\">\n    <SelectAll state=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"11\" name=\"Insert from Index\">\n    <SelectAll state=\"True\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert from Last Visited.xml": {
     "hr": "Insert from Last Visited [ Select ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"12\" name=\"Insert from Last Visited\">\n    <SelectAll state=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"12\" name=\"Insert from Last Visited\">\n    <SelectAll state=\"True\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert from URL.xml": {
     "hr": "Insert from URL [ Select ; With dialog: Off ; Target: $file ; $url ; Verify SSL Certificates ; cURL options: \"--flags\" ]",
@@ -289,7 +289,7 @@
   },
   "fields/Relookup Field Contents.xml": {
     "hr": "Relookup Field Contents [ With dialog: Off ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"40\" name=\"Relookup Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"40\" name=\"Relookup Field Contents\">\n    <NoInteract state=\"True\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Replace Field Contents.xml": {
     "hr": "Replace Field Contents [ With dialog: Off ;  ; \"value\" ]",
@@ -301,11 +301,11 @@
   },
   "fields/Set Field.xml": {
     "hr": "Set Field",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"76\" name=\"Set Field\">\n    <Calculation><![CDATA[]]></Calculation>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"76\" name=\"Set Field\">\n    <Calculation><![CDATA[]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Set Next Serial Value.xml": {
     "hr": "Set Next Serial Value [  ; 100 ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"116\" name=\"Set Next Serial Value\">\n    <Calculation><![CDATA[100]]></Calculation>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"116\" name=\"Set Next Serial Value\">\n    <Calculation><![CDATA[100]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Close Data File.xml": {
     "hr": "Close Data File [ File ID: $fileID ]",
@@ -405,7 +405,7 @@
   },
   "found sets/Find Matching Records.xml": {
     "hr": "Find Matching Records [ Replace ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"155\" name=\"Find Matching Records\">\n    <FindMatchingRecordsByField value=\"FindMatchingReplace\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"155\" name=\"Find Matching Records\">\n    <FindMatchingRecordsByField value=\"FindMatchingReplace\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "found sets/Modify Last Find.xml": {
     "hr": "Modify Last Find",
@@ -437,7 +437,7 @@
   },
   "found sets/Sort Records by Field.xml": {
     "hr": "Sort Records by Field [ Ascending ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"154\" name=\"Sort Records by Field\">\n    <SortRecordsByField value=\"SortAscending\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"154\" name=\"Sort Records by Field\">\n    <SortRecordsByField value=\"SortAscending\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "found sets/Sort Records.xml": {
     "hr": "Sort Records [ With dialog: Off ; Sort: =Ascending ]",
@@ -509,7 +509,7 @@
   },
   "miscellaneous/Install Plug-In File.xml": {
     "hr": "Install Plug-In File",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"157\" name=\"Install Plug-In File\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"157\" name=\"Install Plug-In File\">\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Open URL.xml": {
     "hr": "Open URL [ With dialog: Off ; In external browser ; \"https://example.com/\" ]",
@@ -581,7 +581,7 @@
   },
   "navigation/Go to Field.xml": {
     "hr": "Go to Field [ Select/perform ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"17\" name=\"Go to Field\">\n    <SelectAll state=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"17\" name=\"Go to Field\">\n    <SelectAll state=\"True\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "navigation/Go to Layout.xml": {
     "hr": "Go to Layout [ <unknown> ]",

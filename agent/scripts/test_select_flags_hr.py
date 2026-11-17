@@ -50,9 +50,8 @@ def _state(xml: str, el: str) -> str | None:
 
 
 def _field(xml: str) -> tuple[str, str] | None:
-    """The field reference, or None for none at all. A step stored with no <Field>
-    (``Copy [ Select ]``) emits an empty one; that absent-field round trip is a
-    separate gap, so the cases compare the field only where FileMaker stored one."""
+    """The field reference, or None for none at all (a step stored with no
+    <Field>, drawn ``Copy [ Select ]``)."""
     m = re.search(r'<Field table="([^"]*)" id="\d+" name="([^"]*)"', xml)
     return (m.group(1), m.group(2)) if m else None
 
@@ -75,8 +74,7 @@ def test_filemakers_line_converts_back_to_the_stored_step():
             if el == "LinkAvail" and want is not None:
                 want = "False"  # FileMaker's line does not carry it
             assert _state(xml, el) == want, (c["fmLine"], el)
-        if _field(c["xml"]):
-            assert _field(xml) == _field(c["xml"]), c["fmLine"]
+        assert _field(xml) == _field(c["xml"]), c["fmLine"]
 
 
 def test_xml_to_hr_prints_filemakers_line():
@@ -92,8 +90,7 @@ def test_our_line_converts_back_to_the_stored_step():
         xml = _emit(line)
         for el in FLAGS:
             assert _state(xml, el) == _state(c["xml"], el), (line, el)
-        if _field(c["xml"]):
-            assert _field(xml) == _field(c["xml"]), line
+        assert _field(xml) == _field(c["xml"]), line
 
 
 if __name__ == "__main__":

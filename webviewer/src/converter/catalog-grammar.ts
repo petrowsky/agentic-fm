@@ -1392,6 +1392,29 @@ function emptyHoldsSlot(entry: GrammarEntry, param: GrammarParam): boolean {
 }
 
 /**
+ * An optional field (a `field` param with `omitWhenEmpty`): FileMaker keeps the
+ * step with no <Field> and draws no field token for it (`Set Field [ 1 ]`), so
+ * the token in its slot may be the next param's.
+ */
+export function shapeDiscriminatedField(param: GrammarParam): boolean {
+  return param.type === 'field' && param.omitWhenEmpty === true;
+}
+
+/**
+ * Whether `token` has the shape of a field reference: FileMaker always draws a
+ * field qualified (`Table::Field`, `Table::Field[2]`, `Table::<Field Missing>`)
+ * or as the `<Table Missing>` sentinel. A quoted string, a `$variable`, a number
+ * or an expression is a calculation or a path.
+ */
+export function readsAsFieldToken(token: string): boolean {
+  const t = token.trim();
+  if (t.length >= 2 && t.startsWith('<') && t.endsWith('>')) return true;
+  if (!t || t.startsWith('$')) return false;
+  for (const bad of ['"', '\u201c', '&', '(', '\u00b6']) if (t.includes(bad)) return false;
+  return t.includes('::');
+}
+
+/**
  * An enum that declares its vocabulary (`enumValues`): the only kind the positional
  * pass checks a token against, so a token naming one of its values identifies it.
  * Port of ClosedVocabEnum.
@@ -1408,6 +1431,8 @@ interface HrToken {
   holdsSlot: boolean;
   /** A closed-vocabulary enum's value (closedVocabEnum). */
   closedVocab?: boolean;
+  /** An optional field: the parser tells its token by shape (shapeDiscriminatedField). */
+  fieldShape?: boolean;
 }
 
 function paramToken(entry: GrammarEntry, param: GrammarParam, val: string): HrToken {
@@ -1416,7 +1441,13 @@ function paramToken(entry: GrammarEntry, param: GrammarParam, val: string): HrTo
     const label = param.hrLabel || '';
     positional = !label || !val.toLowerCase().startsWith((label + ':').toLowerCase());
   }
-  return { text: val, positional, holdsSlot: emptyHoldsSlot(entry, param), closedVocab: closedVocabEnum(param) };
+  return {
+    text: val,
+    positional,
+    holdsSlot: emptyHoldsSlot(entry, param),
+    closedVocab: closedVocabEnum(param),
+    fieldShape: shapeDiscriminatedField(param),
+  };
 }
 
 /** A governing discriminator's HR tokens. Port of RenderDiscriminatorGroupTokens. */
@@ -1655,10 +1686,15 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
   if (mirrored !== null) return renderStepHr(entry, mirrored);
   const parts: string[] = [];
   const fmEmpty = new Set<number>(); // indexes of hrEmptySlotWith empty slots
-  let pendingEmpty = 0;
+  // Pending empty slots, each true for an optional field's slot.
+  let pendingEmpty: boolean[] = [];
+  const flushPending = (): void => {
+    for (let i = 0; i < pendingEmpty.length; i++) parts.push('');
+    pendingEmpty = [];
+  };
   const add = (tok: HrToken): void => {
     if (!tok.text) {
-      if (tok.holdsSlot) pendingEmpty++;
+      if (tok.holdsSlot) pendingEmpty.push(tok.fieldShape === true);
       return;
     }
     if (tok.positional) {
@@ -1666,8 +1702,12 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
       // free params left out ahead of it (the missing-slot rule in
       // matchParamValues), so those empty slots are not written, as on
       // FileMaker's line (Save a Copy as `[ copy of current file ; … ]`).
-      if (tok.closedVocab) pendingEmpty = 0;
-      for (; pendingEmpty > 0; pendingEmpty--) parts.push('');
+      if (tok.closedVocab) pendingEmpty = [];
+      // An absent optional field draws no slot, as on FileMaker's line
+      // (`Set Field [ 1 ]`): the parser leaves the field out for a token without
+      // a field's shape. A token that reads as a field keeps the slot.
+      if (!readsAsFieldToken(tok.text)) pendingEmpty = pendingEmpty.filter((shape) => !shape);
+      flushPending();
     }
     parts.push(tok.text);
   };
@@ -1690,7 +1730,7 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
         // FileMaker draws this param's empty slot, even last, when the sibling it
         // stands for is present (Export Records with no path but a <Profile>:
         // `Create folders: On ; ]`).
-        for (; pendingEmpty > 0; pendingEmpty--) parts.push('');
+        flushPending();
         fmEmpty.add(parts.length);
         parts.push('');
         continue;

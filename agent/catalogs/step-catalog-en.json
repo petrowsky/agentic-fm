@@ -558,7 +558,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ Select ; field ]",
@@ -589,7 +591,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ Select ; field ]",
@@ -1685,7 +1689,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "Copy [ Select ; {field} ]",
@@ -1792,7 +1798,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "Cut [ Select ; {field} ]",
@@ -2546,7 +2554,8 @@
         "type": "field",
         "hrLabel": null,
         "required": false,
-        "notes": "Supports repetition attribute, shown in HR as [rep].",
+        "omitWhenEmpty": true,
+        "notes": "Supports repetition attribute, shown in HR as [rep]. With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape.",
         "hrSlot": 0
       }
     ],
@@ -2795,7 +2804,8 @@
         "type": "field",
         "hrLabel": null,
         "required": false,
-        "notes": "Supports repetition attribute, shown in HR as [rep]."
+        "omitWhenEmpty": true,
+        "notes": "Supports repetition attribute, shown in HR as [rep]. With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "Find Matching Records [ {Replace|Constrain|Extend} ; {field} ]",
@@ -3370,7 +3380,8 @@
         "type": "field",
         "hrLabel": null,
         "required": false,
-        "notes": "When omitted, exits the current field and implicitly commits the record if open for editing"
+        "omitWhenEmpty": true,
+        "notes": "When omitted, exits the current field and implicitly commits the record if open for editing. With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ Select/perform ; Table::Field ]",
@@ -4802,7 +4813,8 @@
         "type": "field",
         "hrLabel": null,
         "required": false,
-        "notes": "Target field. Supports repetition attribute. When omitted, uses active field. Field references only (no variables)."
+        "omitWhenEmpty": true,
+        "notes": "Target field. Supports repetition attribute. When omitted, uses active field. Field references only (no variables). With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ Select ; Table::Field ]",
@@ -4834,7 +4846,8 @@
         "type": "field",
         "hrLabel": null,
         "required": false,
-        "notes": "Target field. Supports repetition attribute. When omitted, uses active field. Field references only (no variables)."
+        "omitWhenEmpty": true,
+        "notes": "Target field. Supports repetition attribute. When omitted, uses active field. Field references only (no variables). With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ Select ; Table::Field ]",
@@ -5124,7 +5137,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ <container field> ]",
@@ -6028,7 +6043,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": "Table::Field",
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ <Select> ; <No style> ; <Table::Field> ]",
@@ -7391,7 +7408,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": true
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ With dialog: <On/Off> ; <Table::Field> ]",
@@ -9164,8 +9183,9 @@
         "type": "field",
         "hrLabel": null,
         "required": false,
+        "omitWhenEmpty": true,
         "hrSlot": 0,
-        "notes": "Supports repetition attribute, shown in HR as [rep]."
+        "notes": "Supports repetition attribute, shown in HR as [rep]. With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ Table::Field ; value ]",
@@ -9273,8 +9293,10 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": "Field",
-        "required": true,
-        "hrSlot": 0
+        "required": false,
+        "omitWhenEmpty": true,
+        "hrSlot": 0,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ <field> ; <Next value> ]",
@@ -9320,7 +9342,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": "Field",
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       },
       {
         "xmlElement": "Calculation",
@@ -9943,7 +9967,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no field FileMaker stores no <Field> and draws no field token; the empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back). omitWhenEmpty: an HR line with no field token writes no <Field>, and HR->XML tells this field's token from a following calculation or path by its shape."
       }
     ],
     "hrSignature": "[ <Ascending/Descending/Associated value list> ; <field> ]",

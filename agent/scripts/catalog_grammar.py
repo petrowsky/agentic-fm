@@ -1792,6 +1792,29 @@ def positional_token_fits_param(param: StepParam, token: str) -> bool:
     return any(label and t == label.lower() for label in param.hr_enum_values.values())
 
 
+def shape_discriminated_field(param: StepParam) -> bool:
+    """An optional field (a ``field`` param with ``omitWhenEmpty``): FileMaker
+    keeps the step with no <Field> and draws no field token for it (``Set Field
+    [ 1 ]``), so the token in its slot may be the next param's."""
+    return param.type == "field" and bool(param.omit_when_empty)
+
+
+def reads_as_field_token(token: str) -> bool:
+    """Whether ``token`` has the shape of a field reference: FileMaker always
+    draws a field qualified (``Table::Field``, ``Table::Field[2]``,
+    ``Table::<Field Missing>``) or as the ``<Table Missing>`` sentinel. A quoted
+    string, a ``$variable``, a number or an expression is a calculation or a
+    path."""
+    t = token.strip()
+    if len(t) >= 2 and t[0] == "<" and t[-1] == ">":
+        return True
+    if not t or t[0] == "$":
+        return False
+    if any(bad in t for bad in ('"', "\u201c", "&", "(", "\u00b6")):
+        return False
+    return "::" in t
+
+
 def empty_holds_slot(entry: CatalogEntry, param: StepParam) -> bool:
     """Whether an EMPTY value of ``param`` renders as an empty slot when a later
     positional token follows. A closed-vocabulary enum is excluded: the parser only
@@ -2037,14 +2060,19 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
         return render_step_hr(entry, mirrored)
     parts: list[str] = []
     fm_empty: set[int] = set()  # indexes of hrEmptySlotWith empty slots
-    pending_empty = 0
+    # Pending empty slots, each True for an optional field's slot
+    # (shape_discriminated_field). HrToken carries no param, so the loop below
+    # records the param whose tokens it is adding.
+    pending_empty: list[bool] = []
+    current_param: list[StepParam | None] = [None]
 
     def add(tok: HrToken) -> None:
         nonlocal pending_empty
         text, positional, holds_slot, closed_vocab = tok
         if not text:
             if holds_slot:
-                pending_empty += 1
+                cur = current_param[0]
+                pending_empty.append(cur is not None and shape_discriminated_field(cur))
             return
         if positional:
             # A closed-vocabulary enum's value names its own slot: the parser skips
@@ -2052,13 +2080,19 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
             # match_param_values), so those empty slots are not written, as on
             # FileMaker's line (Save a Copy as ``[ copy of current file ; … ]``).
             if closed_vocab:
-                pending_empty = 0
-            parts.extend([""] * pending_empty)
-            pending_empty = 0
+                pending_empty = []
+            # An absent optional field draws no slot, as on FileMaker's line
+            # (``Set Field [ 1 ]``): the parser leaves the field out for a token
+            # without a field's shape. A token that reads as a field keeps it.
+            if not reads_as_field_token(text):
+                pending_empty = [shape for shape in pending_empty if not shape]
+            parts.extend([""] * len(pending_empty))
+            pending_empty = []
         parts.append(text)
 
     for pi in hr_param_order(entry):
         param = entry.params[pi]
+        current_param[0] = param
         if param.hr_hidden:
             if param.raw.get("hrOffKeepsGated") and param.type == "boolean":
                 off = off_kept_token(entry, step, param)
@@ -2078,8 +2112,8 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
                 # FileMaker draws this param's empty slot, even last, when the
                 # sibling it stands for is present (Export Records with no path
                 # but a <Profile>: ``Create folders: On ; ]``).
-                parts.extend([""] * pending_empty)
-                pending_empty = 0
+                parts.extend([""] * len(pending_empty))
+                pending_empty = []
                 fm_empty.add(len(parts))
                 parts.append("")
                 continue

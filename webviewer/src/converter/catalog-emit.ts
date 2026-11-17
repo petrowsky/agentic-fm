@@ -45,6 +45,8 @@ import {
   candidateHrLabels,
   hrParamOrder,
   closedVocabEnum,
+  readsAsFieldToken,
+  shapeDiscriminatedField,
   rendersBareInHr,
   shapeRoutedValues,
   groupQuoteValue,
@@ -989,6 +991,18 @@ function matchParamValues(
       // values; anything else belongs to a later bare param.
       if (!positionalTokenFitsParam(entry.params[pi], token)) continue;
       if (missingSlots > 0 && !closedVocabEnum(entry.params[pi]) && namesLaterClosedEnum(oi, token)) {
+        missingSlots--;
+        continue;
+      }
+      // An optional field left out (FileMaker draws no slot for it): a token
+      // without a field's shape belongs to the next param. Only a deficit enables
+      // the skip; an empty token is the converter's own empty slot.
+      if (
+        missingSlots > 0 &&
+        shapeDiscriminatedField(entry.params[pi]) &&
+        token &&
+        !readsAsFieldToken(token)
+      ) {
         missingSlots--;
         continue;
       }

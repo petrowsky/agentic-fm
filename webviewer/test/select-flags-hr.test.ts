@@ -41,9 +41,8 @@ const LINK = 'Link if available ; ';
 const state = (xml: string, el: string): string | null =>
   new RegExp(`<${el} state="(\\w+)"`).exec(xml)?.[1] ?? null;
 
-// The field reference, or null for none at all. A step stored with no <Field>
-// (`Copy [ Select ]`) emits an empty one; that absent-field round trip is a
-// separate gap, so the cases compare the field only where FileMaker stored one.
+// The field reference, or null for none at all (a step stored with no <Field>,
+// drawn `Copy [ Select ]`).
 const field = (xml: string): string | null => {
   const m = /<Field table="([^"]*)" id="\d+" name="([^"]*)"/.exec(xml);
   return m ? `${m[1]}::${m[2]}` : null;
@@ -59,7 +58,7 @@ describe('Select flag HR', () => {
       if (el === 'LinkAvail' && want !== null) want = 'False'; // FileMaker's line does not carry it
       expect(state(xml, el), el).toBe(want);
     }
-    if (field(c.xml)) expect(field(xml)).toBe(field(c.xml));
+    expect(field(xml)).toBe(field(c.xml));
   });
 
   it.each(CASES)("XML→HR prints FileMaker's line ($fmLine)", (c) => {
@@ -72,6 +71,6 @@ describe('Select flag HR', () => {
     const line = xmlToHr(snippet(c.xml)).trim();
     const xml = hrToXml(line).xml;
     for (const el of FLAGS) expect(state(xml, el), el).toBe(state(c.xml, el));
-    if (field(c.xml)) expect(field(xml)).toBe(field(c.xml));
+    expect(field(xml)).toBe(field(c.xml));
   });
 });
