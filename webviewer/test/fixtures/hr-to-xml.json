@@ -293,7 +293,7 @@
   },
   "fields/Replace Field Contents.xml": {
     "hr": "Replace Field Contents [ With dialog: Off ;  ; \"value\" ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"False\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <With value=\"Calculation\"/>\n    <Calculation><![CDATA[\"value\"]]></Calculation>\n    <SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"False\"/>\n    <With value=\"Calculation\"/>\n    <Calculation><![CDATA[\"value\"]]></Calculation>\n    <SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Set Field By Name.xml": {
     "hr": "Set Field By Name",

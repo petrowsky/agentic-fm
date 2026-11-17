@@ -3945,7 +3945,7 @@
           "Folder",
           "XMLSource"
         ],
-        "notes": "Determines Profile structure. See shared-enums.md for details. FileMaker never draws it on its line, for File, Folder or XMLSource (fmLineHidden; FM 26.0.3)."
+        "notes": "Determines Profile structure. See shared-enums.md for details. FileMaker never draws it on its line, for File, Folder or XMLSource (fmLineHidden; FM 26.0.3). A step pasted with no <DataSourceType> draws the same line; HR->XML writes File for it (FM 26.0.3, pasted and read back)."
       },
       {
         "xmlElement": "Profile",
@@ -7465,7 +7465,9 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": null,
-        "required": true
+        "required": false,
+        "omitWhenEmpty": true,
+        "note": "With no target field the step acts on the active field: FileMaker stores no <Field> and draws no field token (`Replace Field Contents [ With dialog: Off ; Current contents ]`). The empty reference <Field table=\"\" id=\"0\" name=\"\"/> is a different step, drawn `<Table Missing>` (FM 26.0.3, pasted and read back), so an HR line with no field token writes no <Field> (omitWhenEmpty) and `<Table Missing>` writes the empty reference."
       },
       {
         "xmlElement": "With",
@@ -8008,7 +8010,8 @@
           "CurrentRecord": "Current record"
         },
         "hrSlot": 5,
-        "enumValues": ["BrowsedRecords", "CurrentRecord"]
+        "enumValues": ["BrowsedRecords", "CurrentRecord"],
+        "note": "A step pasted with no <SaveType> draws the same line as BrowsedRecords; HR->XML writes BrowsedRecords for it, as the Steps panel does (FM 26.0.3, pasted and read back)."
       },
       {
         "xmlElement": "UseFieldNames",
@@ -8624,12 +8627,12 @@
           { "key": "CopyResultToClipboard", "kind": "attr", "xmlAttr": "CopyResultToClipboard", "defaultValue": "False" },
           { "key": "WaitForCompletion", "kind": "attr", "xmlAttr": "WaitForCompletion", "defaultValue": "True" },
           { "key": "BringTargetToForeground", "kind": "attr", "xmlAttr": "BringTargetToForeground", "defaultValue": "False" },
-          { "key": "TargetType", "kind": "attr", "xmlAttr": "TargetType", "defaultValue": "NUTD" },
-          { "key": "TargetName", "kind": "attr", "xmlAttr": "TargetName", "defaultValue": "<unknown>" },
-          { "key": "id", "kind": "attr", "xmlAttr": "id", "defaultValue": "dosc" },
-          { "key": "class", "kind": "attr", "xmlAttr": "class", "defaultValue": "misc" }
+          { "key": "TargetType", "kind": "attr", "xmlAttr": "TargetType", "optional": true },
+          { "key": "TargetName", "kind": "attr", "xmlAttr": "TargetName", "optional": true },
+          { "key": "id", "kind": "attr", "xmlAttr": "id", "optional": true },
+          { "key": "class", "kind": "attr", "xmlAttr": "class", "optional": true }
         ],
-        "note": "Self-closing attribute-bearing element (attrGroup, childless → self-close)."
+        "note": "Self-closing attribute-bearing element (attrGroup, childless → self-close). The target attributes are optional: a step pasted with no target keeps only the first three (drawn `Send Event [ ]`), and the Steps-panel default (`TargetType=\"NUTD\" TargetName=\"<unknown>\" id=\"dosc\" class=\"misc\"`, drawn `[ “<unknown>” ; “misc” ; “dosc” ]`) is a different step, so HR->XML writes a target attribute only when the HR names it (FM 26.0.3, pasted and read back). FileMaker itself adds `TargetName=\"\"` to a Text step with no target and drops an empty <Text> from a step with no target."
       }
     ],
     "hrSignature": "[ <content type> ; Calculation: <calc> ; Event: <attrs> ]",
