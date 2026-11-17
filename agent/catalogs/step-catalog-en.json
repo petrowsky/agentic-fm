@@ -2531,7 +2531,9 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "hrSlot": 1
+        "hrSlot": 1,
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       },
       {
         "xmlElement": "Field",
@@ -3229,7 +3231,9 @@
         "type": "text",
         "hrLabel": null,
         "hrQuoted": true,
-        "required": true
+        "required": true,
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, filemac:/Macintosh HD/x/a b.txt draws “a b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       },
       {
         "xmlElement": "Field",
@@ -4266,6 +4270,7 @@
         "xmlAttr": "state",
         "hrHidden": true,
         "required": false,
+        "hrSlot": 0,
         "defaultValue": "False",
         "note": "Internal flag FM always serializes (live copy-back: <Option state=\"False\"/> ahead of LLMEmbedding); renders NO HR token (hrHidden). FM re-canonicalizes it on paste, so the hidden default round-trips (Perform SQL Query by Natural Language / Perform Find precedent)."
       },
@@ -4274,7 +4279,8 @@
         "type": "fieldOrVariable",
         "hrLabel": "Target",
         "required": false,
-        "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field></Field> for variable. Supports repetition attribute. When omitted, uses active field.",
+        "hrSlot": 4,
+        "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field></Field> for variable. Supports repetition attribute. When omitted, uses active field. FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3).",
         "emitEmptyDefault": true
       },
       {
@@ -4283,7 +4289,9 @@
         "hrLabel": "Account Name",
         "wrapperElement": "AccountName",
         "parentElement": "LLMEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 1,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -4291,7 +4299,9 @@
         "hrLabel": "Embedding Model",
         "wrapperElement": "Model",
         "parentElement": "LLMEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 2,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -4299,7 +4309,9 @@
         "hrLabel": "Input",
         "wrapperElement": "InputText",
         "parentElement": "LLMEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 3,
+        "fmLineEmptyAs": "  "
       }
     ],
     "hrSignature": "[ Account Name: calc ; Embedding Model: calc ; Input: calc ; Target: Table::Field| ]",
@@ -10668,7 +10680,8 @@
         "type": "fieldOrVariable",
         "hrLabel": "Target",
         "required": false,
-        "notes": "Target sibling outside LLMEmbedding: <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable. When omitted, uses active field.",
+        "hrSlot": 3,
+        "notes": "Target sibling outside LLMEmbedding: <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable. When omitted, uses active field. FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3).",
         "emitEmptyDefault": true
       },
       {
@@ -10677,7 +10690,9 @@
         "hrLabel": "Account Name",
         "wrapperElement": "AccountName",
         "parentElement": "LLMEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 0,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -10685,7 +10700,9 @@
         "hrLabel": "Model",
         "wrapperElement": "Model",
         "parentElement": "LLMEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 1,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -10694,6 +10711,8 @@
         "wrapperElement": "InputText",
         "parentElement": "LLMEmbedding",
         "required": true,
+        "hrSlot": 2,
+        "fmLineEmptyAs": "  ",
         "notes": "Expression returning the image data in container format (serialized as InputText)."
       }
     ],
