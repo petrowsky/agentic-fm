@@ -52,7 +52,7 @@
     "hr": "Generate Response from Model [ Account Name: \"account\" ; Model: \"model\" ; User Prompt: \"user-prompt\" ; Agentic mode ; Response: $response ; Tool Calls from Model: $Tool_Calls_from_Model ; Instructions: \"Instructions\" ; Messages: $Messages ; Save Message History To: $Save_Message_History_To ; Message History Count: $count ; Include tool calls in message history ; Temperature: \"Temperature\" ; Tool Definitions: \"Tool_Definitions\" ; Stream ; Parameters: \"Parameters\" ; Web Viewer: $object_name ; Function Name: $function_name ]"
   },
   "artificial intelligence/Insert Embedding in Found Set.xml": {
-    "hr": "Insert Embedding in Found Set [ Target Field: <Table Missing> ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Source Field: <Table Missing> ; Replace target contents ; Continue on error ; Show summary ; Parameters: \"parameters\" ]",
+    "hr": "Insert Embedding in Found Set [ Account Name: \"account_name\" ; Embedding Model: \"model\" ; Source Field: <Table Missing> ; Target Field: <Table Missing> ; Replace target contents ; Continue on error ; Show summary ; Parameters: \"parameters\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMBulkEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <Field table=\"\" id=\"0\" name=\"\"/>\n      <Overwrite/>\n      <ContinueOnError/>\n      <ShowSummary/>\n      <Parameters>\n        <Calculation><![CDATA[\"parameters\"]]></Calculation>\n      </Parameters>\n    </LLMBulkEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Insert Embedding.xml": {
@@ -64,7 +64,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"241\" name=\"Insert Image Caption\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <InputText>\n        <Calculation><![CDATA[\"input\"]]></Calculation>\n      </InputText>\n    </LLMEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Insert Image Captions in Found Set.xml": {
-    "hr": "Insert Image Captions in Found Set [ Target Field: <Table Missing> ; Account Name: \"account_name\" ; Model: \"model\" ; Source Field: <Table Missing> ; Replace target contents ; Continue on error ; Parameters: \"parameters\" ]",
+    "hr": "Insert Image Captions in Found Set [ Account Name: \"account_name\" ; Model: \"model\" ; Source Field: <Table Missing> ; Target Field: <Table Missing> ; Replace target contents ; Continue on error ; Parameters: \"parameters\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMBulkEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <Field table=\"\" id=\"0\" name=\"\"/>\n      <Overwrite/>\n      <ContinueOnError/>\n      <Parameters>\n        <Calculation><![CDATA[\"parameters\"]]></Calculation>\n      </Parameters>\n    </LLMBulkEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Perform Find by Natural Language.xml": {
@@ -532,7 +532,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"180\" name=\"Refresh Portal\">\n    <ObjectName>\n      <Calculation><![CDATA[$object]]></Calculation>\n    </ObjectName>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Save a Copy as Add-on Package.xml": {
-    "hr": "Save a Copy as Add-on Package [ Replace UUIDs: On ; Get ( WindowName ) ]",
+    "hr": "Save a Copy as Add-on Package [ Window name: Get ( WindowName ) ; Replace UUIDs: On ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"96\" name=\"Save a Copy as Add-on Package\">\n    <LinkAvail state=\"True\"/>\n    <Calculation><![CDATA[Get ( WindowName )]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Send DDE Execute.xml": {

@@ -532,7 +532,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"180\" name=\"Refresh Portal\">\n    <ObjectName>\n      <Calculation><![CDATA[$object]]></Calculation>\n    </ObjectName>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Save a Copy as Add-on Package.xml": {
-    "hr": "Save a Copy as Add-on Package [ Replace UUIDs: On ; Get ( WindowName ) ]",
+    "hr": "Save a Copy as Add-on Package [ Window name: Get ( WindowName ) ; Replace UUIDs: On ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"96\" name=\"Save a Copy as Add-on Package\">\n    <LinkAvail state=\"True\"/>\n    <Calculation><![CDATA[Get ( WindowName )]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Send DDE Execute.xml": {

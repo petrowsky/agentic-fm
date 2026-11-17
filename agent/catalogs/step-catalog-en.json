@@ -611,7 +611,9 @@
         "type": "calculation",
         "hrLabel": "File ID",
         "required": false,
-        "omitWhenEmpty": true
+        "omitWhenEmpty": true,
+        "fmLineEmptyAs": "",
+        "notes": "FileMaker's line draws an empty File ID as the label alone (`Close Data File [ File ID: ]`; fmLineEmptyAs; FM 26.0.3)."
       }
     ],
     "hrSignature": "[ File ID: calc ]",
@@ -1263,7 +1265,8 @@
         "hrLabel": "RAG Account Name",
         "wrapperElement": "RAGAccountName",
         "parentElement": "ConfigureRAGAccount",
-        "required": false
+        "required": false,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -1271,7 +1274,8 @@
         "hrLabel": "Endpoint",
         "wrapperElement": "Endpoint",
         "parentElement": "ConfigureRAGAccount",
-        "required": false
+        "required": false,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -1279,7 +1283,8 @@
         "hrLabel": "API key",
         "wrapperElement": "AccessAPIKey",
         "parentElement": "ConfigureRAGAccount",
-        "required": false
+        "required": false,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "VerifySSLCertificates",
@@ -1860,7 +1865,8 @@
         "hrLabel": "Target file",
         "hrQuoted": true,
         "hrLabeled": true,
-        "required": true
+        "required": true,
+        "fmLineEmptyAs": ""
       }
     ],
     "hrSignature": "Delete File [ Target file: {path} ]",
@@ -2895,7 +2901,8 @@
         "required": false,
         "hrNoTableBlank": true,
         "hrSlot": 4,
-        "notes": "Inside <FineTuneLLM>. Field ref only (table/id/name) in practice; DataTable source only. Uses the fieldOrVariable grammar (not the bare `field` type) so it renders WITH its label; parentElement=FineTuneLLM scopes the read to the wrapper, disambiguating it from the top-level Response Target <Field>. Live-verified against FM 26.0.2 copy-back."
+        "notes": "Inside <FineTuneLLM>. Field ref only (table/id/name) in practice; DataTable source only. Uses the fieldOrVariable grammar (not the bare `field` type) so it renders WITH its label; parentElement=FineTuneLLM scopes the read to the wrapper, disambiguating it from the top-level Response Target <Field>. Live-verified against FM 26.0.2 copy-back.",
+        "fmLineDrawEmpty": true
       }
     ],
     "hrSignature": "Fine-Tune Model [ Account Name: {calc} ; Base Model: {calc} ; Training Data: {Table|File} ; {table|path} ; Completion Field: {field} ; Response Target: {field|$variable} ; Parameters: {calc} ]",
@@ -3071,7 +3078,8 @@
         "required": false,
         "hrNoTableBlank": true,
         "notes": "Inside LLMRequestWithTools with type='Messages'. Variable only.",
-        "hrSlot": 7
+        "hrSlot": 7,
+        "fmLineDrawEmpty": true
       },
       {
         "xmlElement": "SlidingWindowVariable",
@@ -3134,7 +3142,8 @@
         "required": false,
         "hrNoTableBlank": true,
         "notes": "Inside LLMRequestWithTools with type='ToolCalls'. Variable only.",
-        "hrSlot": 5
+        "hrSlot": 5,
+        "fmLineDrawEmpty": true
       },
       {
         "xmlElement": "Calculation",
@@ -3209,7 +3218,8 @@
         "type": "fieldOrVariable",
         "hrLabel": "Target",
         "required": false,
-        "notes": "Dual format: field ref (table/id/name) or variable (<Field>$variable</Field> with <Text/>). Supports repetition."
+        "notes": "Dual format: field ref (table/id/name) or variable (<Field>$variable</Field> with <Text/>). Supports repetition.",
+        "fmLineEmptyAs": ""
       }
     ],
     "hrSignature": "Get Data File Position [ File ID: {calc} ; Target: {field|$variable} ]",
@@ -4311,7 +4321,13 @@
         "parentElement": "LLMEmbedding",
         "required": true,
         "hrSlot": 3,
-        "fmLineEmptyAs": "  "
+        "fmLineEmptyAs": "  ",
+        "fmLineHiddenWhen": [
+          { "param": "AccountName", "empty": true },
+          { "param": "Model", "empty": true },
+          { "param": "InputText", "empty": true }
+        ],
+        "notes": "FileMaker leaves Input off its line when the step holds no account, model or input (`[ Account Name:    ; Model:    ; Target: $t ]`; fmLineHiddenWhen; FM 26.0.3)."
       }
     ],
     "hrSignature": "[ Account Name: calc ; Embedding Model: calc ; Input: calc ; Target: Table::Field| ]",
@@ -4334,7 +4350,8 @@
         "hrLabel": "Target Field",
         "hrLabeled": true,
         "required": false,
-        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field."
+        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field.",
+        "hrSlot": 3
       },
       {
         "xmlElement": "Calculation",
@@ -4342,7 +4359,9 @@
         "hrLabel": "Account Name",
         "wrapperElement": "AccountName",
         "parentElement": "LLMBulkEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 0,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -4350,7 +4369,9 @@
         "hrLabel": "Embedding Model",
         "wrapperElement": "Model",
         "parentElement": "LLMBulkEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 1,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Field",
@@ -4359,7 +4380,8 @@
         "hrLabeled": true,
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Source field inside LLMBulkEmbedding"
+        "notes": "Source field inside LLMBulkEmbedding",
+        "hrSlot": 2
       },
       {
         "xmlElement": "Overwrite",
@@ -4367,7 +4389,8 @@
         "hrLabel": "Replace target contents",
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Flag element: present = on, absent = off"
+        "notes": "Flag element: present = on, absent = off",
+        "hrSlot": 4
       },
       {
         "xmlElement": "ContinueOnError",
@@ -4375,7 +4398,8 @@
         "hrLabel": "Continue on error",
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Flag element: present = on, absent = off"
+        "notes": "Flag element: present = on, absent = off",
+        "hrSlot": 5
       },
       {
         "xmlElement": "ShowSummary",
@@ -4383,7 +4407,8 @@
         "hrLabel": "Show summary",
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Flag element: present = on, absent = off"
+        "notes": "Flag element: present = on, absent = off",
+        "hrSlot": 6
       },
       {
         "xmlElement": "Calculation",
@@ -4391,7 +4416,8 @@
         "hrLabel": "Parameters",
         "wrapperElement": "Parameters",
         "parentElement": "LLMBulkEmbedding",
-        "required": false
+        "required": false,
+        "hrSlot": 7
       }
     ],
     "hrSignature": "[ Account Name: calc ; Embedding Model: calc ; Source Field: Table::Field ; Target Field: Table::Field ; Replace target contents ; Continue on error ; Show summary ; Parameters: calc ]",
@@ -6316,7 +6342,8 @@
         "type": "namedCalc",
         "hrLabel": "Object Name",
         "wrapperElement": "ObjectName",
-        "required": false
+        "required": false,
+        "fmLineEmptyAs": "<Active Object>"
       },
       {
         "xmlElement": "Calculation",
@@ -6822,7 +6849,8 @@
         "emitEmptyDefault": true,
         "required": false,
         "hrNoTableBlank": true,
-        "note": "The <Field> inside <SaveResult> (nested in LLMSemanticFind) — dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field refs, or <Field>$var</Field> for variables. emitEmptyDefault keeps FM's empty placeholder so the unconfigured SaveResult round-trips. Variable form also emits a <Text/> at step level before the outer Target field (FM's variable-target marker)."
+        "note": "The <Field> inside <SaveResult> (nested in LLMSemanticFind) — dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field refs, or <Field>$var</Field> for variables. emitEmptyDefault keeps FM's empty placeholder so the unconfigured SaveResult round-trips. Variable form also emits a <Text/> at step level before the outer Target field (FM's variable-target marker).",
+        "fmLineDrawEmpty": true
       }
     ],
     "hrSignature": "[ Query by: <Natural language | Vector data | Image> ; Account Name: <name> ; Embedding Model: <model> ; Text: <text> ; Record set: <All records | Current found set> ; Target field: <field> ; Return count: <n> ; Cosine similarity condition: <condition> ; Cosine similarity value: <value> ; Save result: <field or variable> ]",
@@ -7277,7 +7305,8 @@
         "type": "namedCalc",
         "hrLabel": "Repetition",
         "wrapperElement": "Repetition",
-        "required": false
+        "required": false,
+        "fmLineEmptyAs": ""
       }
     ],
     "hrSignature": "[ Object Name: <value> ; Repetition: <value> ]",
@@ -7385,7 +7414,8 @@
         "hrLabel": "Source file",
         "hrQuoted": true,
         "hrLabeled": true,
-        "required": true
+        "required": true,
+        "fmLineEmptyAs": ""
       },
       {
         "xmlElement": "Calculation",
@@ -7723,14 +7753,18 @@
         "hrEnumValues": {
           "True": "On",
           "False": "Off"
-        }
+        },
+        "hrSlot": 1
       },
       {
         "xmlElement": "Calculation",
         "type": "calculation",
         "hrLabel": "Window name",
         "required": false,
-        "note": "Window name of open file to save. If omitted, uses file for current window."
+        "note": "Window name of open file to save. If omitted, uses file for current window.",
+        "hrLabeled": true,
+        "hrSlot": 0,
+        "fmLineEmptyAs": "  "
       }
     ],
     "hrSignature": "[ Window name: <calc> ; Replace UUIDs: <On/Off> ]",
@@ -7794,7 +7828,8 @@
         "hrLabeled": true,
         "required": true,
         "hrSlot": 1,
-        "note": "Destination file path for the XML output. Stored before Window name but displayed after it, labeled (hrSlot, hrLabeled; FM 26.0.3)."
+        "note": "Destination file path for the XML output. Stored before Window name but displayed after it, labeled (hrSlot, hrLabeled; FM 26.0.3).",
+        "fmLineEmptyAs": "<unknown>"
       },
       {
         "xmlElement": "Calculation",
@@ -7803,7 +7838,8 @@
         "hrLabeled": true,
         "required": true,
         "hrSlot": 0,
-        "note": "Window name of the open file to export. FileMaker draws it first, labeled (hrSlot, hrLabeled; FM 26.0.3)."
+        "note": "Window name of the open file to export. FileMaker draws it first, labeled (hrSlot, hrLabeled; FM 26.0.3).",
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -9316,7 +9352,8 @@
         "xmlElement": "Calculation",
         "type": "calculation",
         "hrLabel": "Session identifier",
-        "required": true
+        "required": true,
+        "fmLineEmptyAs": "  "
       }
     ],
     "hrSignature": "[ <calc> ]",
@@ -10713,7 +10750,12 @@
         "required": true,
         "hrSlot": 2,
         "fmLineEmptyAs": "  ",
-        "notes": "Expression returning the image data in container format (serialized as InputText)."
+        "fmLineHiddenWhen": [
+          { "param": "AccountName", "empty": true },
+          { "param": "Model", "empty": true },
+          { "param": "InputText", "empty": true }
+        ],
+        "notes": "Expression returning the image data in container format (serialized as InputText). FileMaker leaves Input off its line when the step holds no account, model or input (`[ Account Name:    ; Model:    ; Target: $t ]`; fmLineHiddenWhen; FM 26.0.3)."
       }
     ],
     "hrSignature": "[ Account Name: calc ; Model: calc ; Input: calc ; Target: Table::Field| ]",
@@ -10736,7 +10778,8 @@
         "hrLabel": "Target Field",
         "hrLabeled": true,
         "required": false,
-        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field."
+        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field.",
+        "hrSlot": 3
       },
       {
         "xmlElement": "Calculation",
@@ -10744,7 +10787,9 @@
         "hrLabel": "Account Name",
         "wrapperElement": "AccountName",
         "parentElement": "LLMBulkEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 0,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Calculation",
@@ -10752,7 +10797,9 @@
         "hrLabel": "Model",
         "wrapperElement": "Model",
         "parentElement": "LLMBulkEmbedding",
-        "required": true
+        "required": true,
+        "hrSlot": 1,
+        "fmLineEmptyAs": "  "
       },
       {
         "xmlElement": "Field",
@@ -10761,7 +10808,8 @@
         "hrLabeled": true,
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Source container field inside LLMBulkEmbedding"
+        "notes": "Source container field inside LLMBulkEmbedding",
+        "hrSlot": 2
       },
       {
         "xmlElement": "Overwrite",
@@ -10769,7 +10817,8 @@
         "hrLabel": "Replace target contents",
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Flag element: present = on, absent = off"
+        "notes": "Flag element: present = on, absent = off",
+        "hrSlot": 4
       },
       {
         "xmlElement": "ContinueOnError",
@@ -10777,7 +10826,8 @@
         "hrLabel": "Continue on error",
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Flag element: present = on, absent = off"
+        "notes": "Flag element: present = on, absent = off",
+        "hrSlot": 5
       },
       {
         "xmlElement": "Calculation",
@@ -10786,7 +10836,8 @@
         "wrapperElement": "Parameters",
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "JSON: MaxRecPerCall (1-500, default 20), MaxRetryPerWorker (1-100, default 5), RetryOnError (0|1, default 1)."
+        "notes": "JSON: MaxRecPerCall (1-500, default 20), MaxRetryPerWorker (1-100, default 5), RetryOnError (0|1, default 1).",
+        "hrSlot": 6
       }
     ],
     "hrSignature": "[ Account Name: calc ; Model: calc ; Source Field: Table::Field ; Target Field: Table::Field ; Replace target contents ; Continue on error ; Parameters: calc ]",
