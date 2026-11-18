@@ -1638,7 +1638,8 @@
         "hrQuoted": true,
         "omitWhenEmpty": true,
         "required": false,
-        "notes": "Source file path or URL. Can be a variable. FileMaker writes no element when there is no path, and none for an XML source, whose sources are in the Profile (omitWhenEmpty; FM 26.0.3)."
+        "notes": "Source file path or URL. Can be a variable. FileMaker writes no element when there is no path, and none for an XML source, whose sources are in the Profile (omitWhenEmpty; FM 26.0.3). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "ImportOptions",
@@ -1755,7 +1756,9 @@
         "type": "text",
         "hrLabel": null,
         "hrQuoted": true,
-        "required": true
+        "required": true,
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       },
       {
         "xmlElement": "CreateDirectories",
@@ -1874,7 +1877,9 @@
         "hrQuoted": true,
         "hrLabeled": true,
         "required": true,
-        "fmLineEmptyAs": ""
+        "fmLineEmptyAs": "",
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       }
     ],
     "hrSignature": "Delete File [ Target file: {path} ]",
@@ -2656,8 +2661,9 @@
         "omitWhenEmpty": true,
         "hrEmptySlotWith": "Profile",
         "required": false,
-        "note": "With no path FileMaker writes no <UniversalPathList>; it then draws an empty slot, even last, exactly when the step has a <Profile>: `Create folders: On ; ; Unicode (UTF-8)`, `Create folders: On ; ]` (hrEmptySlotWith; FM 26.0.3). An empty <UniversalPathList></UniversalPathList> is not the same step: FileMaker then draws no slot.",
-        "hrSlot": 3
+        "note": "With no path FileMaker writes no <UniversalPathList>; it then draws an empty slot, even last, exactly when the step has a <Profile>: `Create folders: On ; ; Unicode (UTF-8)`, `Create folders: On ; ]` (hrEmptySlotWith; FM 26.0.3). An empty <UniversalPathList></UniversalPathList> is not the same step: FileMaker then draws no slot. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "hrSlot": 3,
+        "fmLineFileName": true
       },
       {
         "xmlElement": "ExportOptions",
@@ -3282,7 +3288,9 @@
         "type": "text",
         "hrLabel": null,
         "hrQuoted": true,
-        "required": true
+        "required": true,
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       },
       {
         "xmlElement": "Field",
@@ -4115,7 +4123,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source file path. If omitted, user is prompted with a dialog."
+        "notes": "Source file path. If omitted, user is prompted with a dialog. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "UniversalPathList/@type",
@@ -4451,7 +4460,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source file path (direct text content of UniversalPathList). If omitted, user is prompted. Carries the type attribute via the UniversalPathList/@type param (G11)."
+        "notes": "Source file path (direct text content of UniversalPathList). If omitted, user is prompted. Carries the type attribute via the UniversalPathList/@type param (G11). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "UniversalPathList/@type",
@@ -4949,7 +4959,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source file path (direct text content of UniversalPathList). File path must begin with \"image\", \"imagemac\", \"imagewin\", or \"imagelinux\". Optional; if omitted, user is prompted."
+        "notes": "Source file path (direct text content of UniversalPathList). File path must begin with \"image\", \"imagemac\", \"imagewin\", or \"imagelinux\". Optional; if omitted, user is prompted. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "UniversalPathList/@type",
@@ -4986,7 +4997,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source file path (direct text content of UniversalPathList). File path must begin with \"image\", \"imagemac\", \"imagewin\", or \"imagelinux\". Optional; if omitted, user is prompted."
+        "notes": "Source file path (direct text content of UniversalPathList). File path must begin with \"image\", \"imagemac\", \"imagewin\", or \"imagelinux\". Optional; if omitted, user is prompted. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "UniversalPathList/@type",
@@ -5604,7 +5616,9 @@
         "type": "text",
         "hrLabel": null,
         "hrQuoted": true,
-        "required": true
+        "required": true,
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       },
       {
         "xmlElement": "Field",
@@ -7295,7 +7309,9 @@
         "type": "text",
         "hrLabel": null,
         "hrQuoted": true,
-        "required": false
+        "required": false,
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       }
     ],
     "hrSignature": "[ With dialog: <On/Off> ; <path> ]",
@@ -7436,7 +7452,9 @@
         "hrQuoted": true,
         "hrLabeled": true,
         "required": true,
-        "fmLineEmptyAs": ""
+        "fmLineEmptyAs": "",
+        "fmLineFileName": true,
+        "notes": "FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
       },
       {
         "xmlElement": "Calculation",
@@ -7749,7 +7767,8 @@
         "hrQuoted": true,
         "required": false,
         "hrSlot": 0,
-        "note": "Text content is the file path (variable or literal). If omitted, Save As dialog is shown. FileMaker draws it first, quoted and unlabeled (hrSlot; FM 26.0.3)."
+        "note": "Text content is the file path (variable or literal). If omitted, Save As dialog is shown. FileMaker draws it first, quoted and unlabeled (hrSlot; FM 26.0.3). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       }
     ],
     "hrSignature": "[ <path> ; <copy type> ; <Automatically open> ; <Create email> ; Create folders: <On/Off> ]",
@@ -7851,8 +7870,9 @@
         "hrLabeled": true,
         "required": true,
         "hrSlot": 1,
-        "note": "Destination file path for the XML output. Stored before Window name but displayed after it, labeled (hrSlot, hrLabeled; FM 26.0.3).",
-        "fmLineEmptyAs": "<unknown>"
+        "note": "Destination file path for the XML output. Stored before Window name but displayed after it, labeled (hrSlot, hrLabeled; FM 26.0.3). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineEmptyAs": "<unknown>",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Calculation",
@@ -7976,8 +7996,9 @@
         "required": false,
         "omitWhenEmpty": true,
         "hrEmptySlotWith": "Profile",
-        "note": "Output file path. If omitted, Save Records as Excel dialog is shown. With no path FileMaker writes no <UniversalPathList>; it then draws an empty slot exactly when the step has a <Profile> (`With dialog: Off ; ; Records being browsed`, hrEmptySlotWith; FM 26.0.3); an empty <UniversalPathList></UniversalPathList> is not the same step (FileMaker then draws neither the slot nor the option flags).",
-        "hrSlot": 2
+        "note": "Output file path. If omitted, Save Records as Excel dialog is shown. With no path FileMaker writes no <UniversalPathList>; it then draws an empty slot exactly when the step has a <Profile> (`With dialog: Off ; ; Records being browsed`, hrEmptySlotWith; FM 26.0.3); an empty <UniversalPathList></UniversalPathList> is not the same step (FileMaker then draws neither the slot nor the option flags). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "hrSlot": 2,
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Calculation",
@@ -8135,8 +8156,9 @@
         "hrLabel": "Output path",
         "hrQuoted": true,
         "required": false,
-        "note": "Output file path. If omitted, Save Records as JSONL dialog is shown.",
-        "hrSlot": 7
+        "note": "Output file path. If omitted, Save Records as JSONL dialog is shown. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "hrSlot": 7,
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Table",
@@ -8299,8 +8321,9 @@
         "omitWhenEmpty": true,
         "required": false,
         "visibleWhen": { "param": "PDFOptions#PDFSaveType", "values": ["File"] },
-        "note": "Output file path. If omitted, Save Records as PDF dialog is shown. With no path FileMaker draws no slot (`Save to: File ; Create folders: On`); with Save to: Target it draws no path, Append, Create folders, With dialog or option flags although it keeps them (visibleWhen; FM 26.0.3).",
-        "hrSlot": 3
+        "note": "Output file path. If omitted, Save Records as PDF dialog is shown. With no path FileMaker draws no slot (`Save to: File ; Create folders: On`); with Save to: Target it draws no path, Append, Create folders, With dialog or option flags although it keeps them (visibleWhen; FM 26.0.3). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "hrSlot": 3,
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Calculation",
@@ -8460,8 +8483,9 @@
         "hrLabel": "Output path",
         "hrQuoted": true,
         "required": false,
-        "note": "Output file path. If omitted, Save Records as Snapshot Link dialog is shown.",
-        "hrSlot": 0
+        "note": "Output file path. If omitted, Save Records as Snapshot Link dialog is shown. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "hrSlot": 0,
+        "fmLineFileName": true
       }
     ],
     "hrSignature": "[ <path> ; <Create email> ; <SaveType> ; Create folders: <On/Off> ]",
@@ -8692,7 +8716,8 @@
         "parentElement": "Attachment",
         "omitWhenEmpty": true,
         "required": false,
-        "note": "Attachment file path(s), wrapped <Attachment><UniversalPathList>; one path per line."
+        "note": "Attachment file path(s), wrapped <Attachment><UniversalPathList>; one path per line. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "To",
@@ -9096,7 +9121,8 @@
         "hrQuoted": true,
         "hrLabeled": true,
         "required": false,
-        "note": "Path to user dictionary file. If omitted, no user dictionary is used."
+        "note": "Path to user dictionary file. If omitted, no user dictionary is used. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       }
     ],
     "hrSignature": "[ Spelling Language: <language> ; User Dictionary: <path> ]",
@@ -10474,7 +10500,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source file path (PDFSaveType=File)"
+        "notes": "Source file path (PDFSaveType=File). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Field",
@@ -10535,7 +10562,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source file path (PDFSaveType=File)"
+        "notes": "Source file path (PDFSaveType=File). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Field",
@@ -10617,7 +10645,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Output file path (PDFSaveType=File)"
+        "notes": "Output file path (PDFSaveType=File). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "Field",
@@ -10720,7 +10749,8 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source PDF path (File mode); Source-mode container ref not captured."
+        "notes": "Source PDF path (File mode); Source-mode container ref not captured. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "fmLineFileName": true
       },
       {
         "xmlElement": "PrintSettings",
