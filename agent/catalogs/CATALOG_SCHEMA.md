@@ -210,6 +210,7 @@ Field-object keys:
 | `fields`       | Nested field list when `kind: "group"`.                                 |
 | `requireAttr`  | Marks an attribute FileMaker always serializes.                         |
 | `optional`     | Marks a field that may be absent.                                       |
+| `hint`         | A short meaning of the field's value for an agent writing the step (Import Records' `FieldNameRow`: 0-based, a first row of field names is 0). For tools that list a step's keys; no converter reads it. |
 
 `fieldList`-specific entry keys:
 

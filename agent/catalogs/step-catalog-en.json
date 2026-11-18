@@ -3990,8 +3990,8 @@
         "fields": [
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
-          { "key": "FieldNameRow", "kind": "attr", "xmlAttr": "FieldNameRow", "defaultValue": "-1" },
-          { "key": "DataType", "kind": "attr", "xmlAttr": "DataType", "defaultValue": "    " },
+          { "key": "FieldNameRow", "kind": "attr", "xmlAttr": "FieldNameRow", "defaultValue": "-1", "hint": "0-based index of the source record that holds the field names, -1 for none: a first row of field names is 0, never 1. FileMaker skips that record and every record before it." },
+          { "key": "DataType", "kind": "attr", "xmlAttr": "DataType", "defaultValue": "    ", "hint": "The source format: TABS, COMS, FMPR, ...; \"XML \" for an XML source." },
           { "key": "table", "kind": "attr", "xmlAttr": "table", "optional": true },
           { "key": "XMLType", "kind": "attr", "xmlAttr": "XMLType", "optional": true },
           { "key": "XSLType", "kind": "attr", "xmlAttr": "XSLType", "optional": true },
