@@ -936,6 +936,17 @@ function matchParamValues(
       const gval = values[gi] === '' ? (gov.defaultValue ?? '') : values[gi];
       if (!valueRevealsCompanion(gov, gval, paramKey(entry.params[pi]))) return false;
     }
+    // A param its `visibleWhen` gate hides is drawn by FileMaker as nothing, so it
+    // takes no bare token: Fine-Tune Model draws its training table and its
+    // training file path in the same slot after `Training Data:`, and the
+    // DataSource value picks which. Only a gate read from this HR line decides
+    // here; one with no token of its own (a hidden boolean derived from its
+    // companions after this pass) does not.
+    const vw = entry.params[pi].visibleWhen;
+    if (vw !== null && vw.param) {
+      const gi = entry.params.findIndex((q) => paramKey(q) === vw.param);
+      if (gi >= 0 && gotToken[gi] && !paramVisibleHr(entry, values, entry.params[pi])) return false;
+    }
     return true;
   };
   const order = hrParamOrder(entry);

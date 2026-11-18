@@ -1088,6 +1088,20 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
             gval = (gov.default_value or "") if values[gi] == "" else values[gi]
             if not value_reveals_companion(gov, gval, param_key(entry.params[pi])):
                 return False
+        # A param its ``visibleWhen`` gate hides is drawn by FileMaker as nothing,
+        # so it takes no bare token: Fine-Tune Model draws its training table and
+        # its training file path in the same slot after ``Training Data:``, and
+        # the DataSource value picks which. Only a gate read from this HR line
+        # decides here; one with no token of its own (a hidden boolean derived
+        # from its companions after this pass) does not.
+        vw = entry.params[pi].visible_when
+        if vw is not None and vw.param:
+            for gi, q in enumerate(entry.params):
+                if param_key(q) != vw.param:
+                    continue
+                if got_token[gi] and not _param_visible_hr(entry, values, entry.params[pi]):
+                    return False
+                break
         return True
 
     order = hr_param_order(entry)

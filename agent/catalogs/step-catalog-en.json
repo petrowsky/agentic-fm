@@ -2840,11 +2840,26 @@
       },
       {
         "xmlElement": "UniversalPathList",
-        "type": "complex",
+        "type": "text",
         "hrLabel": null,
+        "hrQuoted": true,
+        "omitWhenEmpty": true,
+        "visibleWhen": { "param": "DataSource", "values": ["TrainingFile"] },
         "required": false,
         "hrSlot": 3,
-        "notes": "type='Embedded' for DataTable source. type='Reference' for TrainingFile source (with file path)."
+        "fmLineFileName": true,
+        "notes": "The training file path list of the TrainingFile source, drawn quoted after `Training Data: File` (`Training Data: File ; “file:dir/a.txt”`); visibleWhen keeps the DataTable branch's table token out of this slot. The DataTable source stores an empty <UniversalPathList type=\"Embedded\"/>, which FileMaker restores on paste when absent, so omitWhenEmpty writes none. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3)."
+      },
+      {
+        "xmlElement": "UniversalPathList/@type",
+        "type": "enum",
+        "hrLabel": null,
+        "hrHidden": true,
+        "xmlAttr": "type",
+        "required": false,
+        "defaultValue": "Reference",
+        "enumValues": ["Embedded", "Reference"],
+        "notes": "G11 attribute-on-element: the type FileMaker writes on a training file path list, always Reference. Written only with a path (the body param above), so it never touches the DataTable source's Embedded element. No HR token."
       },
       {
         "xmlElement": "Table",
