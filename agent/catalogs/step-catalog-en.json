@@ -7293,7 +7293,8 @@
           "2": "UTF-8",
           "3": "Bytes"
         },
-        "unknownValueBlanks": true
+        "unknownValueBlanks": true,
+        "absentValueBlanks": true
       }
     ],
     "hrSignature": "[ File ID: <value> ; Amount (bytes): <value> ; Target: <field/variable> ; Read as: <UTF-16/UTF-8/Bytes> ]",
@@ -10355,7 +10356,8 @@
           "1": "UTF-16",
           "2": "UTF-8"
         },
-        "unknownValueBlanks": true
+        "unknownValueBlanks": true,
+        "absentValueBlanks": true
       },
       {
         "xmlElement": "AppendLineFeed",
