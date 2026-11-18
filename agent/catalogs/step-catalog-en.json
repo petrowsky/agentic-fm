@@ -5187,7 +5187,8 @@
           "Min": "Minimum"
         },
         "fmMin": "20.1",
-        "fmMinSource": "measured"
+        "fmMinSource": "measured",
+        "unknownValueBlanks": true
       }
     ],
     "hrSignature": "Loop [ Collapsed: {Off|On} ; Flush: {Always|Minimum|Defer} ]",
@@ -7262,7 +7263,8 @@
           "1": "UTF-16",
           "2": "UTF-8",
           "3": "Bytes"
-        }
+        },
+        "unknownValueBlanks": true
       }
     ],
     "hrSignature": "[ File ID: <value> ; Amount (bytes): <value> ; Target: <field/variable> ; Read as: <UTF-16/UTF-8/Bytes> ]",
@@ -10311,7 +10313,8 @@
         "hrEnumValues": {
           "1": "UTF-16",
           "2": "UTF-8"
-        }
+        },
+        "unknownValueBlanks": true
       },
       {
         "xmlElement": "AppendLineFeed",
