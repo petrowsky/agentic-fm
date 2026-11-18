@@ -236,7 +236,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"132\" name=\"Export Field Contents\">\n    <CreateDirectories state=\"True\"/>\n    <AutoOpen state=\"False\"/>\n    <CreateEmail state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert Audio_Video.xml": {
-    "hr": "Insert Audio/Video [ “$path” ; Reference ]",
+    "hr": "Insert Audio/Video [ Reference ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"159\" name=\"Insert Audio/Video\">\n    <UniversalPathList type=\"Reference\">$path</UniversalPathList>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert Calculated Result.xml": {
@@ -256,7 +256,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"60\" name=\"Insert Current User Name\">\n    <SelectAll state=\"True\"/>\n    <Text/>\n    <Field>$variable</Field>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert File.xml": {
-    "hr": "Insert File [ “$path” ; Target: $file ; Dialog: asFile=True, enable=True, Title=\"Dialog title\", Storage=(type=InsertOnly), Compress=(type=WhenPossible), FilterList=() ]",
+    "hr": "Insert File [ Dialog: asFile=True, enable=True, Title=\"Dialog title\", Storage=(type=InsertOnly), Compress=(type=WhenPossible), FilterList=() ; Target: $file ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"131\" name=\"Insert File\">\n    <UniversalPathList type=\"Embedded\">$path</UniversalPathList>\n    <Text/>\n    <Field>$file</Field>\n    <DialogOptions asFile=\"True\" enable=\"True\">\n      <Title>\n        <Calculation><![CDATA[\"Dialog title\"]]></Calculation>\n      </Title>\n      <Storage type=\"InsertOnly\"/>\n      <Compress type=\"WhenPossible\"/>\n      <FilterList/>\n    </DialogOptions>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert PDF.xml": {
@@ -544,7 +544,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"57\" name=\"Send Event\">\n    <ContentType value=\"Text\"/>\n    <Text></Text>\n    <Event CopyResultToClipboard=\"False\" WaitForCompletion=\"True\" BringTargetToForeground=\"False\" TargetType=\"NUTD\" TargetName=\"&lt;unknown&gt;\" id=\"dosc\" class=\"misc\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Send Mail.xml": {
-    "hr": "Send Mail [ With dialog: Off ; Attachment path: “$attachmentFilePathList” ; To: useFoundSet=False, value=$to ; CC: useFoundSet=False, value=$cc ; BCC: useFoundSet=False, value=$bcc ; Subject: $subject ; Message: $message ; Server name: $name ; From address: $from ; Reply address: $replyTo ; SMTP server: $smtp ; Port: 587 ; Username: $username ; Password: $password ; OAuth name: $name ; OAuth from address: $from ; OAuth reply address: $replyTo ; Admin user ID: $adminUserEmail ; Service account email: $serviceAccountEmail ; Private key: $privateKey ; Send via: Off ; Send via: On ; SMTPEncryptionTLS ; SMTPAuthenticationPlain ; OAuthProviderGoogle ]",
+    "hr": "Send Mail [ Send via: Off ; Send via: On ; With dialog: Off ; To: useFoundSet=False, value=$to ; CC: useFoundSet=False, value=$cc ; BCC: useFoundSet=False, value=$bcc ; Subject: $subject ; Message: $message ; Server name: $name ; From address: $from ; Reply address: $replyTo ; SMTP server: $smtp ; Port: 587 ; Username: $username ; Password: $password ; OAuth name: $name ; OAuth from address: $from ; OAuth reply address: $replyTo ; Admin user ID: $adminUserEmail ; Service account email: $serviceAccountEmail ; Private key: $privateKey ; SMTPEncryptionTLS ; SMTPAuthenticationPlain ; OAuthProviderGoogle ; Attachment path: “$attachmentFilePathList” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"63\" name=\"Send Mail\">\n    <NoInteract state=\"True\"/>\n    <Attachment>\n    <UniversalPathList>$attachmentFilePathList</UniversalPathList>\n    </Attachment>\n    <To UseFoundSet=\"False\">\n      <Calculation><![CDATA[$to]]></Calculation>\n    </To>\n    <Cc UseFoundSet=\"False\">\n      <Calculation><![CDATA[$cc]]></Calculation>\n    </Cc>\n    <Bcc UseFoundSet=\"False\">\n      <Calculation><![CDATA[$bcc]]></Calculation>\n    </Bcc>\n    <Subject>\n      <Calculation><![CDATA[$subject]]></Calculation>\n    </Subject>\n    <Message>\n      <Calculation><![CDATA[$message]]></Calculation>\n    </Message>\n    <SMTPNameDescription>\n      <Calculation><![CDATA[$name]]></Calculation>\n    </SMTPNameDescription>\n    <SMTPEmailAddress>\n      <Calculation><![CDATA[$from]]></Calculation>\n    </SMTPEmailAddress>\n    <SMTPReplyAddress>\n      <Calculation><![CDATA[$replyTo]]></Calculation>\n    </SMTPReplyAddress>\n    <SMTPServer>\n      <Calculation><![CDATA[$smtp]]></Calculation>\n    </SMTPServer>\n    <SMTPPort>\n      <Calculation><![CDATA[587]]></Calculation>\n    </SMTPPort>\n    <SMTPUserName>\n      <Calculation><![CDATA[$username]]></Calculation>\n    </SMTPUserName>\n    <SMTPPassword>\n      <Calculation><![CDATA[$password]]></Calculation>\n    </SMTPPassword>\n    <OAuthNameDescription>\n      <Calculation><![CDATA[$name]]></Calculation>\n    </OAuthNameDescription>\n    <OAuthEmailAddress>\n      <Calculation><![CDATA[$from]]></Calculation>\n    </OAuthEmailAddress>\n    <OAuthReplyAddress>\n      <Calculation><![CDATA[$replyTo]]></Calculation>\n    </OAuthReplyAddress>\n    <OAuthUserID>\n      <Calculation><![CDATA[$adminUserEmail]]></Calculation>\n    </OAuthUserID>\n    <OAuthAccountEmail>\n      <Calculation><![CDATA[$serviceAccountEmail]]></Calculation>\n    </OAuthAccountEmail>\n    <OAuthPrivateKey>\n      <Calculation><![CDATA[$privateKey]]></Calculation>\n    </OAuthPrivateKey>\n    <MultipleEmails state=\"False\"/>\n    <SendViaSMTP state=\"False\"/>\n    <SendViaOAuthAuthentication state=\"True\"/>\n    <SMTPEncryptionType type=\"SMTPEncryptionTLS\"/>\n    <SMTPAuthenticationType type=\"SMTPAuthenticationPlain\"/>\n    <OAuthProvider type=\"OAuthProviderGoogle\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Set Session Identifier.xml": {
@@ -680,7 +680,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"172\" name=\"Open Upload to Host\"/>\n</fmxmlsnippet>"
   },
   "pdf files/Append PDF.xml": {
-    "hr": "Append PDF [ “$path” ; From: File ]",
+    "hr": "Append PDF [ From: File ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"244\" name=\"Append PDF\">\n    <Option state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <AppendPDFFile>\n    <PDFSaveType>File</PDFSaveType>\n    </AppendPDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Cancel PDF.xml": {
@@ -688,7 +688,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"247\" name=\"Cancel PDF\">\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Close PDF.xml": {
-    "hr": "Close PDF [ Create folders: Off ; “$path” ; Save to: File ]",
+    "hr": "Close PDF [ Save to: File ; “$path” ; Create folders: Off ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"245\" name=\"Close PDF\">\n    <CreateDirectories state=\"False\"/>\n    <AutoOpen state=\"False\"/>\n    <CreateEmail state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <ClosePDFFile>\n    <PDFSaveType>File</PDFSaveType>\n    </ClosePDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Create PDF.xml": {
@@ -696,11 +696,11 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"243\" name=\"Create PDF\">\n    <Restore state=\"False\"/>\n    <CreatePDFFile>\n    <Document>\n      <Pages AllPages=\"True\">\n        <NumberFrom>\n          <Calculation><![CDATA[1]]></Calculation>\n        </NumberFrom>\n        <PageRange>\n          <From>\n            <Calculation><![CDATA[1]]></Calculation>\n          </From>\n          <To>\n            <Calculation><![CDATA[1]]></Calculation>\n          </To>\n        </PageRange>\n      </Pages>\n    </Document>\n    <Security allowScreenReader=\"True\" enableCopying=\"True\" controlEditing=\"AnyExceptExtractingPages\" controlPrinting=\"HighResolution\" requireOpenPassword=\"False\" requireControlEditPassword=\"False\"/>\n    <View magnification=\"100\" pageLayout=\"SinglePage\" show=\"PagesPanelAndPage\"/>\n    </CreatePDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Open PDF.xml": {
-    "hr": "Open PDF [ “$path” ; From: File ]",
+    "hr": "Open PDF [ From: File ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"246\" name=\"Open PDF\">\n    <Option state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <OpenPDFFile>\n    <PDFSaveType>File</PDFSaveType>\n    </OpenPDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Print PDF.xml": {
-    "hr": "Print PDF [ With dialog: Off ; “$path” ]",
+    "hr": "Print PDF [ “$path” ; With dialog: Off ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"242\" name=\"Print PDF\">\n    <NoInteract state=\"True\"/>\n    <Option state=\"False\"/>\n    <UsePrintOptionsFromEnabled state=\"False\"/>\n    <SavePrintOptionsToEnabled state=\"False\"/>\n    <Restore state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n  </Step>\n</fmxmlsnippet>"
   },
   "records/Commit Records_Requests.xml": {

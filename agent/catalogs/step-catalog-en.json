@@ -4139,7 +4139,8 @@
         "hrQuoted": true,
         "required": false,
         "notes": "Source file path. If omitted, user is prompted with a dialog. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 1
       },
       {
         "xmlElement": "UniversalPathList/@type",
@@ -4153,7 +4154,8 @@
           "Embedded",
           "Reference"
         ],
-        "notes": "G11 attribute-on-element. Flag-style: \"Reference\" shown when type=\"Reference\", omitted when \"Embedded\""
+        "notes": "G11 attribute-on-element. Flag-style: \"Reference\" shown when type=\"Reference\", omitted when \"Embedded\"",
+        "hrSlot": 0
       }
     ],
     "hrSignature": "[ Reference ; path ]",
@@ -4476,7 +4478,8 @@
         "hrQuoted": true,
         "required": false,
         "notes": "Source file path (direct text content of UniversalPathList). If omitted, user is prompted. Carries the type attribute via the UniversalPathList/@type param (G11). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 3
       },
       {
         "xmlElement": "UniversalPathList/@type",
@@ -4490,14 +4493,17 @@
           "Embedded",
           "Reference"
         ],
-        "notes": "G11 attribute-on-element. Flag-style: HR shows \"Reference\" only when stored as a reference; Embedded (default) is hidden. Reflects the embed-vs-reference storage choice."
+        "notes": "G11 attribute-on-element. Flag-style: HR shows \"Reference\" only when stored as a reference; Embedded (default) is hidden. Reflects the embed-vs-reference storage choice.",
+        "hrSlot": 1,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Target",
         "required": false,
-        "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field>$var</Field> for variable. When omitted, uses active container field."
+        "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field>$var</Field> for variable. When omitted, uses active container field.",
+        "hrSlot": 2
       },
       {
         "xmlElement": "DialogOptions",
@@ -4516,10 +4522,22 @@
             { "key": "type", "kind": "attr", "xmlAttr": "type", "defaultValue": "UserChoice" }
           ] },
           { "key": "FilterList", "kind": "group", "element": "FilterList", "fields": [] }
+        ],
+        "hrSlot": 0,
+        "fmLineHiddenWhen": [
+          { "param": "DialogOptions", "field": "enable", "values": ["False"] }
+        ],
+        "fmLineTokenWhen": [
+          { "param": "DialogOptions", "field": "Storage/type", "values": ["InsertOnly"], "token": "Insert" },
+          { "param": "DialogOptions", "field": "Storage/type", "values": ["ReferenceOnly"], "token": "Reference" },
+          { "param": "DialogOptions", "field": "asFile", "values": ["False"], "token": "Display content" },
+          { "param": "DialogOptions", "field": "Compress/type", "values": ["WhenPossible"], "token": "Compress when possible" },
+          { "param": "DialogOptions", "field": "Compress/type", "values": ["Never"], "token": "Never compress" },
+          { "param": "DialogOptions", "field": "enable", "values": ["True"], "token": "" }
         ]
       }
     ],
-    "hrSignature": "Insert File [ <path> ; <Reference ;> Target: Table::Field|$var ; Dialog: asFile=<True|False>, enable=<True|False>, Title=<calc>, Storage=( type=<token> ), Compress=( type=<token> ), FilterList=() ]",
+    "hrSignature": "Insert File [ Dialog: asFile=<True|False>, enable=<True|False>, Title=<calc>, Storage=( type=<token> ), Compress=( type=<token> ), FilterList=() ; <Reference ;> Target: Table::Field|$var ; <path> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/insert-file.html",
@@ -8722,7 +8740,12 @@
           "True": "Off",
           "False": "On"
         },
-        "note": "HR label differs by mode: 'With dialog' for email client, 'No dialog' for SMTP/OAuth"
+        "note": "HR label differs by mode: 'With dialog' for email client, 'No dialog' for SMTP/OAuth",
+        "hrSlot": 2,
+        "fmLineTokenWhen": [
+          { "param": "SendViaSMTP", "values": ["True"], "token": "No dialog" },
+          { "param": "SendViaOAuthAuthentication", "values": ["True"], "token": "No dialog" }
+        ]
       },
       {
         "xmlElement": "UniversalPathList",
@@ -8733,7 +8756,9 @@
         "omitWhenEmpty": true,
         "required": false,
         "note": "Attachment file path(s), wrapped <Attachment><UniversalPathList>; one path per line. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 29,
+        "fmLineLabel": ""
       },
       {
         "xmlElement": "To",
@@ -8742,9 +8767,11 @@
         "required": false,
         "fields": [
           { "key": "useFoundSet", "kind": "attr", "xmlAttr": "UseFoundSet", "defaultValue": "False" },
-          { "key": "value", "kind": "calc", "childElement": "" }
+          { "key": "value", "kind": "calc", "childElement": "", "fmLineDraw": "value" }
         ],
-        "note": "UseFoundSet=True collects addresses across found set; False uses current record"
+        "note": "UseFoundSet=True collects addresses across found set; False uses current record",
+        "hrSlot": 3,
+        "fmLineLabel": "To"
       },
       {
         "xmlElement": "Cc",
@@ -8753,8 +8780,10 @@
         "required": false,
         "fields": [
           { "key": "useFoundSet", "kind": "attr", "xmlAttr": "UseFoundSet", "defaultValue": "False" },
-          { "key": "value", "kind": "calc", "childElement": "" }
-        ]
+          { "key": "value", "kind": "calc", "childElement": "", "fmLineDraw": "value" }
+        ],
+        "hrSlot": 4,
+        "fmLineLabel": "CC"
       },
       {
         "xmlElement": "Bcc",
@@ -8763,71 +8792,89 @@
         "required": false,
         "fields": [
           { "key": "useFoundSet", "kind": "attr", "xmlAttr": "UseFoundSet", "defaultValue": "False" },
-          { "key": "value", "kind": "calc", "childElement": "" }
-        ]
+          { "key": "value", "kind": "calc", "childElement": "", "fmLineDraw": "value" }
+        ],
+        "hrSlot": 5,
+        "fmLineLabel": "BCC"
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Subject",
         "wrapperElement": "Subject",
-        "required": false
+        "required": false,
+        "hrSlot": 6
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Message",
         "wrapperElement": "Message",
-        "required": false
+        "required": false,
+        "hrSlot": 7
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Server name",
         "wrapperElement": "SMTPNameDescription",
-        "required": false
+        "required": false,
+        "hrSlot": 8,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "From address",
         "wrapperElement": "SMTPEmailAddress",
-        "required": false
+        "required": false,
+        "hrSlot": 9,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Reply address",
         "wrapperElement": "SMTPReplyAddress",
-        "required": false
+        "required": false,
+        "hrSlot": 10,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "SMTP server",
         "wrapperElement": "SMTPServer",
-        "required": false
+        "required": false,
+        "hrSlot": 11,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Port",
         "wrapperElement": "SMTPPort",
-        "required": false
+        "required": false,
+        "hrSlot": 12,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Username",
         "wrapperElement": "SMTPUserName",
-        "required": false
+        "required": false,
+        "hrSlot": 13,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Password",
         "wrapperElement": "SMTPPassword",
-        "required": false
+        "required": false,
+        "hrSlot": 14,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8842,7 +8889,9 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 15,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8857,7 +8906,9 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 16,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8872,7 +8923,9 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 17,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8887,7 +8940,9 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 18,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8902,7 +8957,9 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 19,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8917,7 +8974,9 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 20,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8925,7 +8984,9 @@
         "hrLabel": "Principal name",
         "wrapperElement": "OAuthPrincipalName",
         "required": false,
-        "note": "Microsoft OAuth only"
+        "note": "Microsoft OAuth only",
+        "hrSlot": 21,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8933,7 +8994,9 @@
         "hrLabel": "Tenant ID",
         "wrapperElement": "OAuthTenantID",
         "required": false,
-        "note": "Microsoft OAuth only"
+        "note": "Microsoft OAuth only",
+        "hrSlot": 22,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8941,7 +9004,9 @@
         "hrLabel": "Client ID",
         "wrapperElement": "OAuthClientID",
         "required": false,
-        "note": "Microsoft OAuth only"
+        "note": "Microsoft OAuth only",
+        "hrSlot": 23,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "Calculation",
@@ -8949,7 +9014,9 @@
         "hrLabel": "Client secret",
         "wrapperElement": "OAuthClientSecret",
         "required": false,
-        "note": "Microsoft OAuth only"
+        "note": "Microsoft OAuth only",
+        "hrSlot": 24,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "MultipleEmails",
@@ -8959,7 +9026,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "note": "True sends one email per found set record"
+        "note": "True sends one email per found set record",
+        "hrSlot": 25
       },
       {
         "xmlElement": "SendViaSMTP",
@@ -8968,7 +9036,13 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "note": "True = Send via SMTP Server"
+        "note": "True = Send via SMTP Server",
+        "hrSlot": 0,
+        "fmLineTokenWhen": [
+          { "param": "SendViaSMTP", "values": ["True"], "token": "Send via SMTP Server" },
+          { "param": "SendViaOAuthAuthentication", "values": ["True"], "token": "" },
+          { "param": "SendViaSMTP", "values": ["False"], "token": "Send via E-mail Client" }
+        ]
       },
       {
         "xmlElement": "SendViaOAuthAuthentication",
@@ -8979,21 +9053,31 @@
         "defaultValue": "False",
         "note": "True = Send via OAuth 2.0",
         "fmMin": "20.1",
-        "fmMinSource": "measured"
+        "fmMinSource": "measured",
+        "hrSlot": 1,
+        "fmLineTokenWhen": [
+          { "param": "SendViaSMTP", "values": ["True"], "token": "" },
+          { "param": "SendViaOAuthAuthentication", "values": ["True"], "token": "Send via OAuth 2.0" },
+          { "param": "SendViaOAuthAuthentication", "values": ["False"], "token": "" }
+        ]
       },
       {
         "xmlElement": "SMTPEncryptionType",
         "type": "enum",
         "hrLabel": null,
         "xmlAttr": "type",
-        "required": false
+        "required": false,
+        "hrSlot": 26,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "SMTPAuthenticationType",
         "type": "enum",
         "hrLabel": null,
         "xmlAttr": "type",
-        "required": false
+        "required": false,
+        "hrSlot": 27,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "OAuthProvider",
@@ -9008,10 +9092,12 @@
           "values": [
             "True"
           ]
-        }
+        },
+        "hrSlot": 28,
+        "fmLineHidden": true
       }
     ],
-    "hrSignature": "[ Send via E-mail Client/SMTP Server/OAuth 2.0 ; With dialog/No dialog: <On/Off> ; Attachment path: <path> ; To: useFoundSet=<True/False>, value=<calc> ; CC: … ; BCC: … ; Subject: <calc> ; Message: <calc> ; <SMTP/OAuth fields> ]",
+    "hrSignature": "[ Send via: <On/Off> (SMTP) ; Send via: <On/Off> (OAuth) ; With dialog: <On/Off> ; To: useFoundSet=<True/False>, value=<calc> ; CC: … ; BCC: … ; Subject: <calc> ; Message: <calc> ; <SMTP/OAuth fields> ; <encryption> ; <authentication> ; <OAuth provider> ; Attachment path: <path> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/send-mail.html",
@@ -10509,7 +10595,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own; FM shows a masked Password token when True. DERIVED: handed False alongside an OpenPassword, FM re-canonicalized it to True (live copy-back), so emitting the catalog default here is repaired by FM."
+        "notes": "Renders no HR token of its own; FM shows a masked Password token when True. DERIVED: handed False alongside an OpenPassword, FM re-canonicalized it to True (live copy-back), so emitting the catalog default here is repaired by FM.",
+        "hrSlot": 3
       },
       {
         "xmlElement": "UniversalPathList",
@@ -10518,14 +10605,22 @@
         "hrQuoted": true,
         "required": false,
         "notes": "Source file path (PDFSaveType=File). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 1,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["Target"] }
+        ]
       },
       {
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Source",
         "required": false,
-        "notes": "Source container (PDFSaveType=Target): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable."
+        "notes": "Source container (PDFSaveType=Target): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable.",
+        "hrSlot": 2,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["File"] }
+        ]
       },
       {
         "xmlElement": "PDFSaveType",
@@ -10537,7 +10632,11 @@
           "File",
           "Target"
         ],
-        "notes": "Source discriminator. File = path source; Target = container source (UI label \"Source\")."
+        "notes": "Source discriminator. File = path source; Target = container source (UI label \"Source\").",
+        "hrSlot": 0,
+        "fmLineTokenWhen": [
+          { "param": "PDFSaveType", "values": ["Target"], "token": "From: Source" }
+        ]
       },
       {
         "xmlElement": "Calculation",
@@ -10546,7 +10645,13 @@
         "wrapperElement": "OpenPassword",
         "parentElement": "AppendPDFFile",
         "required": false,
-        "notes": "Password for an encrypted source PDF (File mode)."
+        "notes": "Password for an encrypted source PDF (File mode).",
+        "hrSlot": 4,
+        "fmLineTokenWhen": [
+          { "param": "Option", "values": ["True"], "token": "Password: ••••••••" },
+          { "param": "OpenPassword", "empty": true, "token": "" },
+          { "param": "Option", "values": ["False"], "token": "Password: ••••••••" }
+        ]
       }
     ],
     "hrSignature": "[ From: <File|Target> ; <path>|Source: <container> ; Password: <calc> ]",
@@ -10571,7 +10676,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own; FM shows a masked Password token when True. DERIVED: handed False alongside an OpenPassword, FM re-canonicalized it to True (live copy-back), so emitting the catalog default here is repaired by FM."
+        "notes": "Renders no HR token of its own; FM shows a masked Password token when True. DERIVED: handed False alongside an OpenPassword, FM re-canonicalized it to True (live copy-back), so emitting the catalog default here is repaired by FM.",
+        "hrSlot": 3
       },
       {
         "xmlElement": "UniversalPathList",
@@ -10580,14 +10686,22 @@
         "hrQuoted": true,
         "required": false,
         "notes": "Source file path (PDFSaveType=File). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 1,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["Target"] }
+        ]
       },
       {
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Source",
         "required": false,
-        "notes": "Source container (PDFSaveType=Target): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable."
+        "notes": "Source container (PDFSaveType=Target): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable.",
+        "hrSlot": 2,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["File"] }
+        ]
       },
       {
         "xmlElement": "PDFSaveType",
@@ -10599,7 +10713,11 @@
           "File",
           "Target"
         ],
-        "notes": "Source discriminator. File = path source; Target = container source (UI label \"Source\")."
+        "notes": "Source discriminator. File = path source; Target = container source (UI label \"Source\").",
+        "hrSlot": 0,
+        "fmLineTokenWhen": [
+          { "param": "PDFSaveType", "values": ["Target"], "token": "From: Source" }
+        ]
       },
       {
         "xmlElement": "Calculation",
@@ -10608,7 +10726,13 @@
         "wrapperElement": "OpenPassword",
         "parentElement": "OpenPDFFile",
         "required": false,
-        "notes": "Password for an encrypted source PDF (both modes)."
+        "notes": "Password for an encrypted source PDF (both modes).",
+        "hrSlot": 4,
+        "fmLineTokenWhen": [
+          { "param": "Option", "values": ["True"], "token": "Password: ••••••••" },
+          { "param": "OpenPassword", "empty": true, "token": "" },
+          { "param": "Option", "values": ["False"], "token": "Password: ••••••••" }
+        ]
       }
     ],
     "hrSignature": "[ From: <File|Target> ; <path>|Source: <container> ; Password: <calc> ]",
@@ -10636,7 +10760,11 @@
           "True": "On",
           "False": "Off"
         },
-        "notes": "Create new folders in the output path (File mode)."
+        "notes": "Create new folders in the output path (File mode).",
+        "hrSlot": 4,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["Target"] }
+        ]
       },
       {
         "xmlElement": "AutoOpen",
@@ -10645,7 +10773,9 @@
         "xmlAttr": "state",
         "flagStyle": true,
         "required": false,
-        "defaultValue": "False"
+        "defaultValue": "False",
+        "hrSlot": 5,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "CreateEmail",
@@ -10654,7 +10784,9 @@
         "xmlAttr": "state",
         "flagStyle": true,
         "required": false,
-        "defaultValue": "False"
+        "defaultValue": "False",
+        "hrSlot": 6,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "UniversalPathList",
@@ -10663,14 +10795,22 @@
         "hrQuoted": true,
         "required": false,
         "notes": "Output file path (PDFSaveType=File). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 1,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["Target"] }
+        ]
       },
       {
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Target",
         "required": false,
-        "notes": "Destination container (PDFSaveType=Target): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable."
+        "notes": "Destination container (PDFSaveType=Target): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable.",
+        "hrSlot": 2,
+        "fmLineHiddenWhen": [
+          { "param": "PDFSaveType", "values": ["File"] }
+        ]
       },
       {
         "xmlElement": "PDFSaveType",
@@ -10682,7 +10822,8 @@
           "File",
           "Target"
         ],
-        "notes": "Destination discriminator. File = path; Target = container."
+        "notes": "Destination discriminator. File = path; Target = container.",
+        "hrSlot": 0
       },
       {
         "xmlElement": "Calculation",
@@ -10691,10 +10832,11 @@
         "wrapperElement": "PDFName",
         "parentElement": "ClosePDFFile",
         "required": false,
-        "notes": "Stored filename when saving to a container (Target mode)."
+        "notes": "Stored filename when saving to a container (Target mode).",
+        "hrSlot": 3
       }
     ],
-    "hrSignature": "[ Save to: <File|Target> ; <path>|Target: <container> ; Filename: <calc> ; Create folders: <On/Off> ]",
+    "hrSignature": "[ Save to: <File|Target> ; <path>|Target: <container> ; Filename: <calc> ; Create folders: <On/Off> ; <Automatically open> ; <Create email> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/close-pdf.html",
@@ -10719,7 +10861,8 @@
         "hrEnumValues": {
           "True": "Off",
           "False": "On"
-        }
+        },
+        "hrSlot": 2
       },
       {
         "xmlElement": "Option",
@@ -10729,7 +10872,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when stored print options are attached. FM obeys the flag and drops the PrintSettings child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way."
+        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when stored print options are attached. FM obeys the flag and drops the PrintSettings child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
+        "hrSlot": 3
       },
       {
         "xmlElement": "UsePrintOptionsFromEnabled",
@@ -10739,7 +10883,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are read from a container (PrintSettings/UsePrintOptionsFrom). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way."
+        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are read from a container (PrintSettings/UsePrintOptionsFrom). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
+        "hrSlot": 4
       },
       {
         "xmlElement": "SavePrintOptionsToEnabled",
@@ -10749,7 +10894,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are saved to a container (PrintSettings/SavePrintOptionsTo). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way."
+        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are saved to a container (PrintSettings/SavePrintOptionsTo). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
+        "hrSlot": 5
       },
       {
         "xmlElement": "Restore",
@@ -10758,7 +10904,11 @@
         "xmlAttr": "state",
         "flagStyle": true,
         "required": false,
-        "defaultValue": "False"
+        "defaultValue": "False",
+        "hrSlot": 1,
+        "fmLineTokenWhen": [
+          { "param": "Restore", "values": ["True"], "token": "Restore:  " }
+        ]
       },
       {
         "xmlElement": "UniversalPathList",
@@ -10767,17 +10917,21 @@
         "hrQuoted": true,
         "required": false,
         "notes": "Source PDF path (File mode); Source-mode container ref not captured. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "fmLineFileName": true,
+        "hrSlot": 0,
+        "fmLineLead": "From: File",
+        "fmLineEmptyAs": "From: Source"
       },
       {
         "xmlElement": "PrintSettings",
         "type": "complex",
         "hrLabel": null,
         "required": false,
-        "notes": "Stored print configuration (same shape as the native Print step). Carries SavePrintOptionsTo/UsePrintOptionsFrom (Field), Password (Calculation), SaveType, and machine-specific PlatformData CDATA — cannot be authored by hand."
+        "notes": "Stored print configuration (same shape as the native Print step). Carries SavePrintOptionsTo/UsePrintOptionsFrom (Field), Password (Calculation), SaveType, and machine-specific PlatformData CDATA — cannot be authored by hand.",
+        "hrSlot": 6
       }
     ],
-    "hrSignature": "[ <Restore> ; With dialog: <On/Off> ; <path> ]",
+    "hrSignature": "[ <path> ; <Restore> ; With dialog: <On/Off> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/print-pdf.html",
