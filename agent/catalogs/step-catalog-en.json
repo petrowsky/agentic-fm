@@ -10434,7 +10434,7 @@
         "hrLabel": "Write as",
         "xmlAttr": "value",
         "required": false,
-        "defaultValue": "2",
+        "defaultValue": "1",
         "enumValues": [
           "1",
           "2"
@@ -10453,7 +10453,7 @@
         "xmlAttr": "state",
         "flagStyle": true,
         "required": false,
-        "defaultValue": "False"
+        "defaultValue": "True"
       }
     ],
     "hrSignature": "[ File ID: <calc> ; Data source: <field/variable> ; Write as: <UTF-16/UTF-8> ; Append line feed ]",
