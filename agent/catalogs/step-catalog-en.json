@@ -8770,7 +8770,7 @@
           { "key": "value", "kind": "calc", "childElement": "", "fmLineDraw": "value" }
         ],
         "note": "UseFoundSet=True collects addresses across found set; False uses current record",
-        "hrSlot": 3,
+        "hrSlot": 4,
         "fmLineLabel": "To"
       },
       {
@@ -8782,7 +8782,7 @@
           { "key": "useFoundSet", "kind": "attr", "xmlAttr": "UseFoundSet", "defaultValue": "False" },
           { "key": "value", "kind": "calc", "childElement": "", "fmLineDraw": "value" }
         ],
-        "hrSlot": 4,
+        "hrSlot": 5,
         "fmLineLabel": "CC"
       },
       {
@@ -8794,7 +8794,7 @@
           { "key": "useFoundSet", "kind": "attr", "xmlAttr": "UseFoundSet", "defaultValue": "False" },
           { "key": "value", "kind": "calc", "childElement": "", "fmLineDraw": "value" }
         ],
-        "hrSlot": 5,
+        "hrSlot": 6,
         "fmLineLabel": "BCC"
       },
       {
@@ -8803,7 +8803,7 @@
         "hrLabel": "Subject",
         "wrapperElement": "Subject",
         "required": false,
-        "hrSlot": 6
+        "hrSlot": 7
       },
       {
         "xmlElement": "Calculation",
@@ -8811,7 +8811,7 @@
         "hrLabel": "Message",
         "wrapperElement": "Message",
         "required": false,
-        "hrSlot": 7
+        "hrSlot": 8
       },
       {
         "xmlElement": "Calculation",
@@ -8819,7 +8819,7 @@
         "hrLabel": "Server name",
         "wrapperElement": "SMTPNameDescription",
         "required": false,
-        "hrSlot": 8,
+        "hrSlot": 9,
         "fmLineHidden": true
       },
       {
@@ -8828,7 +8828,7 @@
         "hrLabel": "From address",
         "wrapperElement": "SMTPEmailAddress",
         "required": false,
-        "hrSlot": 9,
+        "hrSlot": 10,
         "fmLineHidden": true
       },
       {
@@ -8837,7 +8837,7 @@
         "hrLabel": "Reply address",
         "wrapperElement": "SMTPReplyAddress",
         "required": false,
-        "hrSlot": 10,
+        "hrSlot": 11,
         "fmLineHidden": true
       },
       {
@@ -8846,7 +8846,7 @@
         "hrLabel": "SMTP server",
         "wrapperElement": "SMTPServer",
         "required": false,
-        "hrSlot": 11,
+        "hrSlot": 12,
         "fmLineHidden": true
       },
       {
@@ -8855,7 +8855,7 @@
         "hrLabel": "Port",
         "wrapperElement": "SMTPPort",
         "required": false,
-        "hrSlot": 12,
+        "hrSlot": 13,
         "fmLineHidden": true
       },
       {
@@ -8864,7 +8864,7 @@
         "hrLabel": "Username",
         "wrapperElement": "SMTPUserName",
         "required": false,
-        "hrSlot": 13,
+        "hrSlot": 14,
         "fmLineHidden": true
       },
       {
@@ -8873,7 +8873,7 @@
         "hrLabel": "Password",
         "wrapperElement": "SMTPPassword",
         "required": false,
-        "hrSlot": 14,
+        "hrSlot": 15,
         "fmLineHidden": true
       },
       {
@@ -8890,7 +8890,7 @@
             "True"
           ]
         },
-        "hrSlot": 15,
+        "hrSlot": 16,
         "fmLineHidden": true
       },
       {
@@ -8907,7 +8907,7 @@
             "True"
           ]
         },
-        "hrSlot": 16,
+        "hrSlot": 17,
         "fmLineHidden": true
       },
       {
@@ -8924,7 +8924,7 @@
             "True"
           ]
         },
-        "hrSlot": 17,
+        "hrSlot": 18,
         "fmLineHidden": true
       },
       {
@@ -8941,7 +8941,7 @@
             "True"
           ]
         },
-        "hrSlot": 18,
+        "hrSlot": 19,
         "fmLineHidden": true
       },
       {
@@ -8958,7 +8958,7 @@
             "True"
           ]
         },
-        "hrSlot": 19,
+        "hrSlot": 20,
         "fmLineHidden": true
       },
       {
@@ -8975,7 +8975,7 @@
             "True"
           ]
         },
-        "hrSlot": 20,
+        "hrSlot": 21,
         "fmLineHidden": true
       },
       {
@@ -8985,7 +8985,7 @@
         "wrapperElement": "OAuthPrincipalName",
         "required": false,
         "note": "Microsoft OAuth only",
-        "hrSlot": 21,
+        "hrSlot": 22,
         "fmLineHidden": true
       },
       {
@@ -8995,7 +8995,7 @@
         "wrapperElement": "OAuthTenantID",
         "required": false,
         "note": "Microsoft OAuth only",
-        "hrSlot": 22,
+        "hrSlot": 23,
         "fmLineHidden": true
       },
       {
@@ -9005,7 +9005,7 @@
         "wrapperElement": "OAuthClientID",
         "required": false,
         "note": "Microsoft OAuth only",
-        "hrSlot": 23,
+        "hrSlot": 24,
         "fmLineHidden": true
       },
       {
@@ -9015,19 +9015,20 @@
         "wrapperElement": "OAuthClientSecret",
         "required": false,
         "note": "Microsoft OAuth only",
-        "hrSlot": 24,
+        "hrSlot": 25,
         "fmLineHidden": true
       },
       {
         "xmlElement": "MultipleEmails",
-        "hrHidden": true,
         "type": "boolean",
-        "hrLabel": null,
+        "hrLabel": "Multiple emails (one for each record in found set)",
         "xmlAttr": "state",
+        "flagStyle": true,
         "required": false,
         "defaultValue": "False",
-        "note": "True sends one email per found set record",
-        "hrSlot": 25
+        "note": "True sends one email per found set record. FileMaker's Send Mail Options dialog offers it as the radio choice “Multiple emails (one for each record in found set)” against “One email using data from the current record” (False); FileMaker's line never draws it (FM 26.0.3).",
+        "hrSlot": 3,
+        "fmLineHidden": true
       },
       {
         "xmlElement": "SendViaSMTP",
@@ -9097,7 +9098,7 @@
         "fmLineHidden": true
       }
     ],
-    "hrSignature": "[ Send via: <On/Off> (SMTP) ; Send via: <On/Off> (OAuth) ; With dialog: <On/Off> ; To: useFoundSet=<True/False>, value=<calc> ; CC: … ; BCC: … ; Subject: <calc> ; Message: <calc> ; <SMTP/OAuth fields> ; <encryption> ; <authentication> ; <OAuth provider> ; Attachment path: <path> ]",
+    "hrSignature": "[ Send via: <On/Off> (SMTP) ; Send via: <On/Off> (OAuth) ; With dialog: <On/Off> ; Multiple emails (one for each record in found set) ; To: useFoundSet=<True/False>, value=<calc> ; CC: … ; BCC: … ; Subject: <calc> ; Message: <calc> ; <SMTP/OAuth fields> ; <encryption> ; <authentication> ; <OAuth provider> ; Attachment path: <path> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/send-mail.html",
