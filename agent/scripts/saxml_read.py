@@ -184,6 +184,13 @@ def _params(step_el: ET.Element) -> list[ET.Element]:
     return step_el.findall("ParameterValues/Parameter")
 
 
+def _pv_children(step_el: ET.Element) -> list[ET.Element]:
+    """Every element directly under ``<ParameterValues>``: the ``<Parameter>``s and the
+    values FileMaker exports beside them (see ``_SAXML_ENUM_ATTRS``)."""
+    pv = step_el.find("ParameterValues")
+    return list(pv) if pv is not None else []
+
+
 def _field_ref_token(fr: ET.Element) -> str:
     """A ``<FieldReference>`` → ``Table::Field`` (or bare field name)."""
     tor = fr.find("TableOccurrenceReference")
@@ -681,6 +688,26 @@ _SAXML_FLAG_BOOLEANS: dict[str, dict[str, str]] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Enums FileMaker exports as an element attribute
+# ---------------------------------------------------------------------------
+# An enum whose SaXML is neither a ``<List>`` nor a ``<Parameter>``, but an attribute of
+# an element FileMaker writes beside the parameters, directly under
+# ``<ParameterValues>``. Each address uses the ``_SAXML_ATTR_GROUP_FIELDS`` syntax,
+# rooted at those elements (a ``<Parameter>`` by its type, any other element by its
+# tag). The attribute is the value FileMaker writes; a label is reversed as for a
+# ``<List>``. An export without the element is a changed shape and refuses the step,
+# rather than showing the catalog default as the step's value.
+#
+# ``Read from Data File`` / ``Write to Data File``: ``Read as`` / ``Write as`` is a bare
+# ``<Encoding type="1|2|3" name="UTF-16|UTF-8|Bytes"/>``, ``type`` being
+# ``DataSourceType``'s value (FileMaker Pro 26.0.3, every value).
+_SAXML_ENUM_ATTRS: dict[str, dict[str, str]] = {
+    "Read from Data File": {"DataSourceType": "Encoding@type"},
+    "Write to Data File": {"DataSourceType": "Encoding@type"},
+}
+
+
 def _take_labeled_boolean(
     sparams: list[ET.Element], consumed: list[bool], claimed: set[int], label: str
 ) -> ET.Element | None:
@@ -907,13 +934,15 @@ def _value_calcs(el: ET.Element, depth: int = 0) -> list[ET.Element]:
 # ---------------------------------------------------------------------------
 def _extract_simple(
     entry: CatalogEntry, param: StepParam, sparams: list[ET.Element], consumed: list[bool],
-    claimed: set[int] | None = None
+    claimed: set[int] | None = None, pv_children: list[ET.Element] | None = None
 ) -> str:
     """Extract one catalog param's values[] token from the SaXML params.
 
     Matches by type-correspondence, consuming SaXML params as it goes. Returns '' when
     the param has no source (the emitter then applies its default). Raises
-    ``UnsupportedSaXML`` for a composite facet with no decoder yet.
+    ``UnsupportedSaXML`` for a composite facet with no decoder yet. ``pv_children`` is
+    every element under the step's ``<ParameterValues>`` (``_pv_children``), read by
+    the ``_SAXML_ENUM_ATTRS`` addresses.
     """
     ptype = param.type
     if claimed is None:
@@ -1125,6 +1154,27 @@ def _extract_simple(
             # the emitter derives a gating sibling's state (Restore here).
             return "True" if b.get("value") == "True" else ""
 
+        def token_of(label: str) -> str:
+            # The SaXML label is the script editor's, and the value FileMaker writes is
+            # frequently a different string; translate before anything else looks at it.
+            value = _saxml_enum_value(entry, param, label)
+            # A governing discriminator is matched against the catalog's own value, so
+            # hand that over as-is — a branch value the emitter does not recognise
+            # silently hides every param the branch reveals, calculations included.
+            # A simple enum forward-maps to its HR label, which the emitter reverses.
+            if is_governing_discriminator(param):
+                return value
+            return param.hr_enum_values.get(value, value)
+
+        attr_address = _SAXML_ENUM_ATTRS.get(entry.name, {}).get(param_key(param))
+        if attr_address is not None:
+            raw = _take_addressed_attr(pv_children or [], claimed, attr_address)
+            if raw is None:
+                raise UnsupportedSaXML(
+                    f"{entry.name}: no SaXML value at {attr_address!r} for enum param "
+                    f"{param_key(param)!r}")
+            return token_of(raw)
+
         # <Animation> is its own SaXML element, not a <List>, and only ever belongs to
         # the param named for it — so it is matched by name and never competes for a
         # list with the layout-destination enum it sits beside.
@@ -1144,16 +1194,7 @@ def _extract_simple(
             return ""
 
         def token(lst: ET.Element) -> str:
-            # The SaXML label is the script editor's, and the value FileMaker writes is
-            # frequently a different string; translate before anything else looks at it.
-            value = _saxml_enum_value(entry, param, lst.get("name", "") or lst.get("value", ""))
-            # A governing discriminator is matched against the catalog's own value, so
-            # hand that over as-is — a branch value the emitter does not recognise
-            # silently hides every param the branch reveals, calculations included.
-            # A simple enum forward-maps to its HR label, which the emitter reverses.
-            if is_governing_discriminator(param):
-                return value
-            return param.hr_enum_values.get(value, value)
+            return token_of(lst.get("name", "") or lst.get("value", ""))
 
         def take(i: int, node: ET.Element) -> str:
             # An enum claims the LIST, not the whole <Parameter> that holds it — a
@@ -2407,7 +2448,8 @@ def read_saxml_step(
                     f"{entry.name}: no decoder for {param.type} param {param.xml_element!r}")
             values[pi] = builder(entry, param, step_el)
         else:
-            values[pi] = _extract_simple(entry, param, sparams, consumed, claimed)
+            values[pi] = _extract_simple(entry, param, sparams, consumed, claimed,
+                                         _pv_children(step_el))
     _reject_unaddressed_calcs(entry, sparams, claimed)
     return disabled, _keep_unread_flag_defaults(entry, values), resolver
 
