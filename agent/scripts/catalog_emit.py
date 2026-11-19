@@ -730,6 +730,18 @@ def _looks_like_layout_calculation(tok: str) -> bool:
     return "(" in tok or "&" in tok
 
 
+def _layout_ref_element(rid: int, rname: str) -> str:
+    """The ``<Layout>`` reference for a resolved or unresolved layout name.
+
+    Always carries an id attribute: FileMaker binds a pasted ``<Layout>`` by its
+    exact (case-sensitive) name whenever an id attribute is present, whatever the
+    id, but drops a name-only ``<Layout name="X"/>`` to ``<unknown>``
+    (``id="0" name=""``). So a name the index lacks is written ``id="0"`` and
+    FileMaker binds it on paste when the target file has that layout.
+    """
+    return '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
+
+
 def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str]:
     tok = _trim(hr_value)
     if _ci_equals(tok, "original layout") or _ci_equals(tok, "<original layout>"):
@@ -781,12 +793,7 @@ def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str
             + cdata(tok)
             + "</Calculation>\n    </Layout>",
         )
-    rid, rname = resolver.resolve_layout(_unquote(tok))
-    if rid == 0 and rname:
-        piece = '    <Layout name="' + esc_xml(rname) + '"/>'
-    else:
-        piece = '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
-    return "SelectedLayout", piece
+    return "SelectedLayout", _layout_ref_element(*resolver.resolve_layout(_unquote(tok)))
 
 
 # ---------------------------------------------------------------------------
@@ -2199,11 +2206,7 @@ def convert_step_with_catalog(
                 if layout_name == "" or _ci_equals(layout_name, "<unknown>"):
                     piece = '    <Layout id="0" name=""/>'
                 else:
-                    rid, rname = resolver.resolve_layout(layout_name)
-                    if rid == 0 and rname:
-                        piece = '    <Layout name="' + esc_xml(rname) + '"/>'
-                    else:
-                        piece = '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
+                    piece = _layout_ref_element(*resolver.resolve_layout(layout_name))
         elif param.type == "script":
             if not param.omit_when_empty or _trim(hr_value):
                 # Cross-file reference (Perform Script id 1): FM renders a call into

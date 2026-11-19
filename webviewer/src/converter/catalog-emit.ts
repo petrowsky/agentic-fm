@@ -600,6 +600,15 @@ function looksLikeLayoutCalculation(tok: string): boolean {
   return tok.includes('(') || tok.includes('&');
 }
 
+// The <Layout> reference for a resolved or unresolved layout name. Always carries
+// an id attribute: FileMaker binds a pasted <Layout> by its exact (case-sensitive)
+// name whenever an id attribute is present, whatever the id, but drops a name-only
+// <Layout name="X"/> to <unknown> (id="0" name=""). So a name the index lacks is
+// written id="0" and FileMaker binds it on paste when the target file has that layout.
+function layoutRefElement(resolved: { id: number; name: string }): string {
+  return `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
+}
+
 function resolveLayoutToken(
   hrValue: string,
   resolver: IdResolver,
@@ -651,11 +660,7 @@ function resolveLayoutToken(
       piece: `    <Layout>\n      <Calculation>${cdata(stripped.tok)}</Calculation>\n    </Layout>`,
     };
   }
-  const resolved = resolver.resolveLayout(unquote(stripped.tok));
-  const piece =
-    resolved.id === 0 && resolved.name
-      ? `    <Layout name="${escXml(resolved.name)}"/>`
-      : `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
+  const piece = layoutRefElement(resolver.resolveLayout(unquote(stripped.tok)));
   return { dest: 'SelectedLayout', piece };
 }
 
@@ -1962,12 +1967,7 @@ export function convertStepWithCatalog(
         if (layoutName === '' || ciEquals(layoutName, '<unknown>')) {
           piece = '    <Layout id="0" name=""/>';
         } else {
-          const resolved = resolver.resolveLayout(layoutName);
-          if (resolved.id === 0 && resolved.name) {
-            piece = `    <Layout name="${escXml(resolved.name)}"/>`;
-          } else {
-            piece = `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
-          }
+          piece = layoutRefElement(resolver.resolveLayout(layoutName));
         }
       }
     } else if (param.type === 'script') {
