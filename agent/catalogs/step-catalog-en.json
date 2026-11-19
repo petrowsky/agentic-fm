@@ -3440,7 +3440,7 @@
         "type": "layout",
         "hrLabel": null,
         "required": false,
-        "notes": "Sibling of LayoutDestination — NOT nested inside it. Must use explicit open/close tags: <Layout id=\"N\" name=\"Name\"></Layout>. Self-closing form is silently dropped by FileMaker on paste.",
+        "notes": "Sibling of LayoutDestination — NOT nested inside it. Must carry an id attribute: FileMaker binds the layout by its exact, case-sensitive name and ignores the id, so a layout whose id is unknown is written <Layout id=\"0\" name=\"Name\"/>; a name-only <Layout name=\"Name\"/> pastes as <unknown> (FileMaker 19.6 to 26). Self-closing and open/close forms paste alike (FileMaker 26.0.3, pasted and read back).",
         "discriminator": "LayoutDestination"
       },
       {
@@ -3455,7 +3455,7 @@
     "blockPair": null,
     "status": "complete",
     "notes": {
-      "gotchas": "Layout is a sibling of LayoutDestination, both direct children of Step — do NOT nest Layout inside LayoutDestination. Layout must use explicit open/close tags; self-closing form is silently dropped on paste into FileMaker."
+      "gotchas": "Layout is a sibling of LayoutDestination, both direct children of Step — do NOT nest Layout inside LayoutDestination. Layout must carry an id attribute (id=\"0\" when unknown): a name-only <Layout name=\"X\"/> pastes as <unknown>."
     },
     "helpUrl": "https://help.claris.com/en/pro-help/content/go-to-layout.html",
     "fmMin": "any",
