@@ -10862,7 +10862,7 @@
           "True": "Off",
           "False": "On"
         },
-        "hrSlot": 2
+        "hrSlot": 3
       },
       {
         "xmlElement": "Option",
@@ -10873,7 +10873,7 @@
         "required": false,
         "defaultValue": "False",
         "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when stored print options are attached. FM obeys the flag and drops the PrintSettings child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
-        "hrSlot": 3
+        "hrSlot": 4
       },
       {
         "xmlElement": "UsePrintOptionsFromEnabled",
@@ -10884,7 +10884,7 @@
         "required": false,
         "defaultValue": "False",
         "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are read from a container (PrintSettings/UsePrintOptionsFrom). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
-        "hrSlot": 4
+        "hrSlot": 5
       },
       {
         "xmlElement": "SavePrintOptionsToEnabled",
@@ -10895,7 +10895,7 @@
         "required": false,
         "defaultValue": "False",
         "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are saved to a container (PrintSettings/SavePrintOptionsTo). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
-        "hrSlot": 5
+        "hrSlot": 6
       },
       {
         "xmlElement": "Restore",
@@ -10905,7 +10905,7 @@
         "flagStyle": true,
         "required": false,
         "defaultValue": "False",
-        "hrSlot": 1,
+        "hrSlot": 2,
         "fmLineTokenWhen": [
           { "param": "Restore", "values": ["True"], "token": "Restore:  " }
         ]
@@ -10916,11 +10916,22 @@
         "hrLabel": null,
         "hrQuoted": true,
         "required": false,
-        "notes": "Source PDF path (File mode); Source-mode container ref not captured. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
+        "notes": "Source PDF path (From: File). FileMaker has no PDFSaveType here: its line draws `From: File` while a path is stored and `From: Source` otherwise, and the path wins over a stored source container. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
         "fmLineFileName": true,
         "hrSlot": 0,
         "fmLineLead": "From: File",
         "fmLineEmptyAs": "From: Source"
+      },
+      {
+        "xmlElement": "Field",
+        "type": "fieldOrVariable",
+        "hrLabel": "Source",
+        "required": false,
+        "notes": "Source container (From: Source): <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable. FileMaker keeps it beside a path but its line leaves it off while the path holds a value (`From: File ; “a.txt”`); with no path it draws `From: Source ; Source: $c` (FM 26.0.3).",
+        "hrSlot": 1,
+        "fmLineHiddenWhen": [
+          { "param": "UniversalPathList", "empty": false }
+        ]
       },
       {
         "xmlElement": "PrintSettings",
@@ -10928,10 +10939,10 @@
         "hrLabel": null,
         "required": false,
         "notes": "Stored print configuration (same shape as the native Print step). Carries SavePrintOptionsTo/UsePrintOptionsFrom (Field), Password (Calculation), SaveType, and machine-specific PlatformData CDATA — cannot be authored by hand.",
-        "hrSlot": 6
+        "hrSlot": 7
       }
     ],
-    "hrSignature": "[ <path> ; <Restore> ; With dialog: <On/Off> ]",
+    "hrSignature": "[ <path> ; Source: <container> ; <Restore> ; With dialog: <On/Off> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/print-pdf.html",
