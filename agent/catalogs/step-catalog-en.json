@@ -4327,8 +4327,7 @@
         "hrLabel": "Target",
         "required": false,
         "hrSlot": 4,
-        "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field></Field> for variable. Supports repetition attribute. When omitted, uses active field. FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3).",
-        "emitEmptyDefault": true
+        "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field></Field> for variable. Supports repetition attribute. When omitted, uses active field: FileMaker keeps a step pasted with no <Field> without one and draws no Target, so an omitted Target emits nothing (no emitEmptyDefault; `Target: <Table Missing>` emits the empty <Field>; FM 26.0.3). FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3)."
       },
       {
         "xmlElement": "Calculation",
@@ -10963,8 +10962,7 @@
         "hrLabel": "Target",
         "required": false,
         "hrSlot": 3,
-        "notes": "Target sibling outside LLMEmbedding: <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable. When omitted, uses active field. FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3).",
-        "emitEmptyDefault": true
+        "notes": "Target sibling outside LLMEmbedding: <Field table=\"\" id=\"0\" name=\"\"/> for a field, or <Text/><Field>$variable</Field> for a variable. When omitted, uses active field: FileMaker keeps a step pasted with no <Field> without one and draws no Target, so an omitted Target emits nothing (no emitEmptyDefault; `Target: <Table Missing>` emits the empty <Field>; FM 26.0.3). FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3)."
       },
       {
         "xmlElement": "Calculation",
