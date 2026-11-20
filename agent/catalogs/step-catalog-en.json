@@ -7248,6 +7248,8 @@
         "xmlAttr": "type",
         "parentElement": "LLMSemanticFind",
         "required": true,
+        "defaultValue": "1",
+        "note": "A step FileMaker inserts new is Natural language (1). Any other value, empty included, draws `Query by:` with no choice, so an HR line without Query by writes the default (FM 26.0.3).",
         "enumValues": [
           "1",
           "2",
@@ -7320,10 +7322,11 @@
         "fmLineTokenWhen": [
           { "param": "Condition", "values": ["0", ""], "token": "Cosine similarity condition:" }
         ],
-        "note": "FileMaker's line draws the label alone for no condition (type 0), `Cosine similarity condition: ;` (fmLineTokenWhen; FM 26.0.3).",
+        "note": "FileMaker's line draws the label alone for no condition (type 0), `Cosine similarity condition: ;` (fmLineTokenWhen; FM 26.0.3). A step FileMaker inserts new has no <Condition> and draws no condition; any value outside enumValues, empty and 0 included, draws the label with no choice. So no condition writes no <Condition> (omitWhenEmpty).",
         "xmlAttr": "type",
         "parentElement": "LLMSemanticFind",
         "required": false,
+        "omitWhenEmpty": true,
         "enumValues": [
           "1",
           "2",
@@ -7347,6 +7350,8 @@
         "xmlAttr": "type",
         "parentElement": "LLMSemanticFind",
         "required": true,
+        "defaultValue": "1",
+        "note": "A step FileMaker inserts new is All records (1). Any other value, empty included, draws `Record set:` with no choice, so an HR line without Record set writes the default (FM 26.0.3).",
         "enumValues": [
           "1",
           "2"
