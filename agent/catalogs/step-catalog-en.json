@@ -2621,11 +2621,12 @@
         "xmlElement": "Restore",
         "type": "boolean",
         "hrHidden": true,
-        "hrLabel": null,
+        "hrLabel": "Specify export order",
+        "hrOffKeepsGated": true,
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "True",
-        "notes": "Renders no HR token of its own; FM shows the stored export order's character set only when True (live copy-back: <ExportOptions CharacterSet> is serialized in BOTH states, so this gates RENDERING, not presence). FM does NOT re-canonicalize it from content — handed False with a non-default charset it kept False and reset the charset — so the converter derives the state from whether the gated companion carries an HR token.",
+        "notes": "FileMaker draws no token for it; it shows the stored export order's character set only when True (live copy-back: <ExportOptions> is serialized in BOTH states, so this gates RENDERING, not presence). FileMaker does not re-canonicalize it from content, so the converter derives the state from whether a gated companion carries an HR token. With Restore off FileMaker still keeps the character set and FormatUsingCurrentLayout it is given, and the export and summary fields, and draws none of them (all nine character sets, FM 26.0.3, pasted and read back): the HR then shows the options that differ from their defaults and writes `Specify export order: Off`, the label of FileMaker's own option (hrOffKeepsGated), which HR->XML reads as the explicit state.",
         "hrSlot": 2
       },
       {
@@ -2736,7 +2737,7 @@
         "hrSlot": 10
       }
     ],
-    "hrSignature": "Export Records [ With dialog: {On|Off} ; Create folders: {On|Off} ; {path} ; Automatically open ; Create email ; {characterSet} ]",
+    "hrSignature": "Export Records [ With dialog: {On|Off} ; Create folders: {On|Off} ; Specify export order: Off ; {path} ; Automatically open ; Create email ; {characterSet} ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/export-records.html",
