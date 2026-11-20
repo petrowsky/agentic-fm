@@ -7255,7 +7255,8 @@
           { "key": "PrintToFile", "kind": "attr", "xmlAttr": "PrintToFile", "defaultValue": "False" },
           { "key": "PageNumberingOffset", "kind": "attr", "xmlAttr": "PageNumberingOffset", "defaultValue": "0" }
         ],
-        "note": "attrGroup: <PrintSettings> carries the expressible print options (copies/collation/page range/print target). The machine-specific <PlatformData> CDATA blobs are intentionally NOT modeled — FM drops empty ones on paste and they cannot be authored by hand."
+        "opaqueChildren": ["PlatformData"],
+        "note": "attrGroup: <PrintSettings> carries the expressible print options (copies/collation/page range/print target). Its <PlatformData> children (opaqueChildren) are the machine's stored print ticket (printer, paper, presets; the M_PM one is a hex plist of about 25 KB): FileMaker keeps pasted ones byte for byte and its line then draws `Restore:` with the printer slot, drops empty ones, and stores none when they are left out (FM 26.0.3). No HR carries them: HR converted to new XML writes none, so only an edit that starts from the step's original XML keeps them."
       }
     ],
     "hrSignature": "[ Restore: <printer name> ; With dialog: <On/Off> ]",
@@ -7305,7 +7306,8 @@
           { "key": "PaperBottom", "kind": "attr", "xmlAttr": "PaperBottom", "defaultValue": "774" },
           { "key": "PaperRight", "kind": "attr", "xmlAttr": "PaperRight", "defaultValue": "594" }
         ],
-        "note": "attrGroup: <PageFormat> carries the expressible page-setup geometry (orientation/scale/printable area/paper margins). The machine-specific <PlatformData> CDATA blobs are intentionally NOT modeled — FM drops empty ones on paste and they cannot be authored by hand."
+        "opaqueChildren": ["PlatformData"],
+        "note": "attrGroup: <PageFormat> carries the expressible page-setup geometry (orientation/scale/printable area/paper margins). Its <PlatformData> children (opaqueChildren) are the machine's stored page format: FileMaker keeps pasted ones byte for byte, drops empty ones, and stores none when they are left out; its line is the same either way (FM 26.0.3). No HR carries them: HR converted to new XML writes none, so only an edit that starts from the step's original XML keeps them."
       }
     ],
     "hrSignature": "[ Restore ; With dialog: <On/Off> ]",
