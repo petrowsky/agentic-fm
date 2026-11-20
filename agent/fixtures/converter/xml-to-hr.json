@@ -152,7 +152,7 @@
   "navigation/Go to Portal Row.xml": "Go to Portal Row [ Select: Off ; With dialog: Off ; 1 ]",
   "navigation/Go to Previous Field.xml": "Go to Previous Field",
   "navigation/Go to Record-Request-Page.xml": "Go to Record/Request/Page [ With dialog: Off ; \"\" ]",
-  "navigation/Go to Related Record.xml": "Go to Related Record [ Show only related records ; Window style: Style=Document, Close=Yes, Minimize=Yes, Maximize=Yes, Resize=Yes, Styles=3606018 ; Using layout: <unknown> ]",
+  "navigation/Go to Related Record.xml": "Go to Related Record [ Show only related records ; Using layout: <unknown> ]",
   "open menu item/Open Edit Saved Finds.xml": "Open Edit Saved Finds",
   "open menu item/Open Favorites.xml": "Open Favorites",
   "open menu item/Open File Options.xml": "Open File Options",

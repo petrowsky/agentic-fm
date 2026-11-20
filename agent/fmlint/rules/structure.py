@@ -619,6 +619,22 @@ def _bm_known_bits(param):
     return known
 
 
+def _bm_compared_bits(param, style):
+    """The bits an integer must agree on to make the style's window.
+
+    FileMaker's own step inserted without its options dialog writes 3606018: no
+    base bit, and the Dim parent window bit set on a Document. Its "New Window"
+    Options dialog reads that as the Document with every control on, as it reads
+    1076299266 (measured FileMaker Pro 26.0.3 on New Window and Go to Related
+    Record), so neither the base bit nor a control the style cannot have is
+    compared."""
+    every = 0
+    for f in param.get("bitmaskFlags", []):
+        every |= int(f.get("bit", 0))
+    illegal = every & ~_bm_mask_for_flags(param, style.get("legalFlags", []))
+    return _bm_known_bits(param) & ~int(param.get("bitmaskBase", 0)) & ~illegal
+
+
 @rule
 class ComputedStyleInteger(LintRule):
     """Check a computed option integer agrees with the style it is written for."""
@@ -691,8 +707,9 @@ class ComputedStyleInteger(LintRule):
         legal = _bm_mask_for_flags(param, style.get("legalFlags", []))
         chrome = stated & legal
         expect = _bm_integer(param, style, chrome)
+        compared = _bm_compared_bits(param, style)
         if value is not None and value <= 0xFFFFFFFF and \
-                (value & _bm_known_bits(param)) == expect:
+                (value & compared) == (expect & compared):
             return []
 
         style_name = style.get("xmlValue", "")

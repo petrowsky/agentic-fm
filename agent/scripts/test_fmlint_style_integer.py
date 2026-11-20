@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """test_fmlint_style_integer.py — FMLint S015 (computed-style-integer).
 
-New Window stores its window style twice: as a ``Style`` name plus Yes/No
+New Window (and Go to Related Record / Go to List of Records, for their new-window
+option) stores its window style twice: as a ``Style`` name plus Yes/No
 toggles, and as the ``Styles`` integer that packs the same choices into bits.
 FileMaker reads only the integer on paste, so ``Style="Card"`` over the wrong
 integer silently pastes as a Document window (measured in FileMaker Pro
@@ -40,6 +41,11 @@ FM_WRITTEN = [
     'Minimize="No" Maximize="No" Resize="No" Styles="3222339600"/>',
 ]
 
+# A step inserted without its options dialog: no base bit, Dim parent window set on
+# a Document. The dialog reads it as the Document with every control on.
+FM_INSERTED = ('<NewWndStyles Style="Document" Close="Yes" Minimize="Yes" Maximize="Yes" '
+               'Resize="Yes" Styles="3606018"/>')
+
 
 def _snippet(group: str) -> str:
     return ('<fmxmlsnippet type="FMObjectList"><Step enable="True" id="122" name="New Window">'
@@ -54,6 +60,20 @@ def _s015(group: str) -> list:
 def test_filemaker_written_styles_pass():
     for group in FM_WRITTEN:
         assert _s015(group) == [], group
+
+
+def test_filemakers_inserted_step_passes_on_every_window_step():
+    assert _s015(FM_INSERTED) == []
+    for sid, name in (("74", "Go to Related Record"), ("228", "Go to List of Records")):
+        xml = (f'<fmxmlsnippet type="FMObjectList"><Step enable="True" id="{sid}" name="{name}">'
+               f'<ShowInNewWindow state="True"/>{FM_INSERTED}</Step></fmxmlsnippet>')
+        diags = [d for d in lint(xml, fmt="xml", project_root=REPO_ROOT).diagnostics
+                 if d.rule_id == "S015"]
+        assert diags == [], name
+        wrong = xml.replace('Styles="3606018"', 'Styles="3222339600"')
+        diags = [d for d in lint(wrong, fmt="xml", project_root=REPO_ROOT).diagnostics
+                 if d.rule_id == "S015"]
+        assert len(diags) == 1, name
 
 
 def test_card_over_wrong_integer_is_an_error():

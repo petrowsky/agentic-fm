@@ -4,7 +4,9 @@ These values apply to steps that support opening in a new window, including **Go
 
 ## NewWndStyles Attributes
 
-Used when `ShowInNewWindow state="True"`.
+Used when `ShowInNewWindow state="True"`; FileMaker keeps the element either way.
+FileMaker reads only `Styles`: the style and the Yes/No attributes are labels, and a step whose attributes disagree with `Styles` makes the integer's window.
+A step inserted without its options dialog writes `Style="Document" Close="Yes" Minimize="Yes" Maximize="Yes" Resize="Yes" Styles="3606018"`, which the dialog reads as a Document with every control on (FileMaker Pro 26.0.3).
 
 | Attribute | Values | Notes |
 |---|---|---|
@@ -16,7 +18,7 @@ Used when `ShowInNewWindow state="True"`.
 | `DimParentWindow` | `"Yes"`, `"No"` | Dim parent window (only with ShowInNewWindow) |
 | `Toolbars` | `"Yes"`, `"No"` | Show toolbars (only with ShowInNewWindow) |
 | `MenuBar` | `"Yes"`, `"No"` | Show menu bar (only with ShowInNewWindow) |
-| `Styles` | numeric bitmask | Internal style flags |
+| `Styles` | numeric bitmask | What FileMaker reads; the catalog's `bitmaskGroup` bit tables compute it |
 
 ## Window Style Types
 
@@ -33,7 +35,7 @@ Note: Document and Floating Document do not support DimParentWindow. Only Card s
 
 ## New Window Params
 
-When `ShowInNewWindow state="True"`, these additional sibling calc elements appear:
+The window's name, size and position are sibling calc elements. FileMaker keeps them whether or not `ShowInNewWindow` is True, writes none that is empty, and never draws them in the step's line:
 
 | Element | Notes |
 |---|---|

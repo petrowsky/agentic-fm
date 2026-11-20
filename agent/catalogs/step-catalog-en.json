@@ -3546,17 +3546,203 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Flag-style (live, FM 26.0.3): FileMaker draws a bare 'New window' when True, nothing when False. When True, HR shows 'New window' instead of Animation. Enables window params (Name, Height, Width, DistanceFromTop, DistanceFromLeft). See window-enums.md."
+        "notes": "Flag-style (live, FM 26.0.3): FileMaker draws a bare 'New window' when True, nothing when False. When True, HR shows 'New window' instead of Animation. FileMaker keeps NewWndStyles and the window calculations either way. See window-enums.md."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Name",
+        "wrapperElement": "Name",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 21,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Height",
+        "wrapperElement": "Height",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 22,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Width",
+        "wrapperElement": "Width",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 23,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Top",
+        "wrapperElement": "DistanceFromTop",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 24,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Left",
+        "wrapperElement": "DistanceFromLeft",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 25,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
       },
       {
         "xmlElement": "NewWndStyles",
-        "type": "complex",
-        "hrLabel": null,
-        "required": false,
-        "notes": "See window-enums.md for Style types and attributes."
+        "type": "bitmaskGroup",
+        "hrLabel": "Style",
+        "hrControlsLabel": "Controls",
+        "hrSlot": 20,
+        "hrOmitAtDefault": true,
+        "fmLineHidden": true,
+        "bitmaskStyleAttr": "Style",
+        "bitmaskValueAttr": "Styles",
+        "bitmaskResizeFlag": "Resize",
+        "bitmaskBase": 1073741824,
+        "bitmaskFixedBit": 2147483648,
+        "bitmaskAttrOrder": [
+          "DimParentWindow",
+          "Toolbars",
+          "MenuBar",
+          "Style",
+          "Close",
+          "Minimize",
+          "Maximize",
+          "Resize",
+          "Styles"
+        ],
+        "bitmaskFlags": [
+          {
+            "hrLabel": "Dim parent window",
+            "xmlAttr": "DimParentWindow",
+            "bit": 1048576
+          },
+          {
+            "hrLabel": "Toolbars",
+            "xmlAttr": "Toolbars",
+            "bit": 2097152
+          },
+          {
+            "hrLabel": "Menu Bar",
+            "xmlAttr": "MenuBar",
+            "bit": 1024
+          },
+          {
+            "hrLabel": "Close",
+            "xmlAttr": "Close",
+            "bit": 65536
+          },
+          {
+            "hrLabel": "Minimize",
+            "xmlAttr": "Minimize",
+            "bit": 131072
+          },
+          {
+            "hrLabel": "Maximize",
+            "xmlAttr": "Maximize",
+            "bit": 262144
+          },
+          {
+            "hrLabel": "Resize",
+            "xmlAttr": "Resize",
+            "bit": 512
+          }
+        ],
+        "bitmaskStyles": [
+          {
+            "hrToken": "Document",
+            "xmlValue": "Document",
+            "baseBit": 2,
+            "docResizable": true,
+            "legalFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ]
+          },
+          {
+            "hrToken": "Floating Document",
+            "xmlValue": "Floating",
+            "baseBit": 256,
+            "aliases": [
+              "Floating"
+            ],
+            "legalFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ]
+          },
+          {
+            "hrToken": "Dialog",
+            "xmlValue": "Dialog",
+            "baseBit": 4,
+            "legalFlags": [
+              "Close",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ]
+          },
+          {
+            "hrToken": "Card",
+            "xmlValue": "Card",
+            "baseBit": 16,
+            "legalFlags": [
+              "Close",
+              "Dim parent window"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Dim parent window"
+            ]
+          }
+        ],
+        "notes": "New-window style, the same bitmaskGroup as New Window's NewWndStyles (live, FM 26.0.3): FileMaker reads only the Styles integer, keeps the element whether or not ShowInNewWindow is True, fills 3606018 when it is absent, and its \"New Window\" Options dialog sets each style's defaultFlags. Never drawn on FileMaker's line (fmLineHidden); the converter prints it only off the default (hrOmitAtDefault)."
       }
     ],
-    "hrSignature": "Go to List of Records [ List of record IDs: {calc} ; Using layout: {layout} ; Animation: {type} | New window ]",
+    "hrSignature": "Go to List of Records [ List of record IDs: {calc} ; Using layout: {layout} ; Animation: {type} | New window ; Style: Card ; Name: \"name\" ; Height: 400 ; Width: 600 ; Top: 20 ; Left: 20 ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/go-to-list-of-records.html",
@@ -3814,7 +4000,7 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Flag-style: shown as \"New window\" when True. Enables window params and NewWndStyles. See window-enums.md."
+        "notes": "Flag-style: shown as \"New window\" when True. Gates nothing in XML: FileMaker keeps NewWndStyles and the window calculations either way (live, FM 26.0.3). See window-enums.md."
       },
       {
         "xmlElement": "Restore",
@@ -3843,19 +4029,197 @@
         "notes": "Driven discriminator for the sibling Layout (type:layout); see that param. Silent companion — encoded in the layout token, not rendered separately. Default is CurrentLayout, measured: a bare <Step id=\"74\"/> comes back <LayoutDestination value=\"CurrentLayout\"/>. OriginalLayout is NOT legal here (FM 26.0.1 coerces it to SelectedLayout). UseExternalTableLayouts is declared by FM's own docs but is refused from a pasted snippet even with Option state=\"True\", so it is readable but not authorable."
       },
       {
-        "xmlElement": "NewWndStyles",
-        "type": "attrGroup",
-        "hrLabel": "Window style",
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Name",
+        "wrapperElement": "Name",
         "required": false,
-        "fields": [
-          { "key": "Style", "kind": "attr", "xmlAttr": "Style", "defaultValue": "Document" },
-          { "key": "Close", "kind": "attr", "xmlAttr": "Close", "defaultValue": "Yes" },
-          { "key": "Minimize", "kind": "attr", "xmlAttr": "Minimize", "defaultValue": "Yes" },
-          { "key": "Maximize", "kind": "attr", "xmlAttr": "Maximize", "defaultValue": "Yes" },
-          { "key": "Resize", "kind": "attr", "xmlAttr": "Resize", "defaultValue": "Yes" },
-          { "key": "Styles", "kind": "attr", "xmlAttr": "Styles", "defaultValue": "3606018" }
+        "fmLineHidden": true,
+        "hrSlot": 21,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Height",
+        "wrapperElement": "Height",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 22,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Width",
+        "wrapperElement": "Width",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 23,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Top",
+        "wrapperElement": "DistanceFromTop",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 24,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Left",
+        "wrapperElement": "DistanceFromLeft",
+        "required": false,
+        "fmLineHidden": true,
+        "hrSlot": 25,
+        "notes": "New-window option (live, FM 26.0.3): FileMaker keeps the calculation whether or not ShowInNewWindow is True, writes none when it is empty, and never draws it on its line (fmLineHidden)."
+      },
+      {
+        "xmlElement": "NewWndStyles",
+        "type": "bitmaskGroup",
+        "hrLabel": "Style",
+        "hrControlsLabel": "Controls",
+        "hrSlot": 20,
+        "hrOmitAtDefault": true,
+        "fmLineHidden": true,
+        "bitmaskStyleAttr": "Style",
+        "bitmaskValueAttr": "Styles",
+        "bitmaskResizeFlag": "Resize",
+        "bitmaskBase": 1073741824,
+        "bitmaskFixedBit": 2147483648,
+        "bitmaskAttrOrder": [
+          "DimParentWindow",
+          "Toolbars",
+          "MenuBar",
+          "Style",
+          "Close",
+          "Minimize",
+          "Maximize",
+          "Resize",
+          "Styles"
         ],
-        "notes": "New-window styles, always serialized by FM. See window-enums.md."
+        "bitmaskFlags": [
+          {
+            "hrLabel": "Dim parent window",
+            "xmlAttr": "DimParentWindow",
+            "bit": 1048576
+          },
+          {
+            "hrLabel": "Toolbars",
+            "xmlAttr": "Toolbars",
+            "bit": 2097152
+          },
+          {
+            "hrLabel": "Menu Bar",
+            "xmlAttr": "MenuBar",
+            "bit": 1024
+          },
+          {
+            "hrLabel": "Close",
+            "xmlAttr": "Close",
+            "bit": 65536
+          },
+          {
+            "hrLabel": "Minimize",
+            "xmlAttr": "Minimize",
+            "bit": 131072
+          },
+          {
+            "hrLabel": "Maximize",
+            "xmlAttr": "Maximize",
+            "bit": 262144
+          },
+          {
+            "hrLabel": "Resize",
+            "xmlAttr": "Resize",
+            "bit": 512
+          }
+        ],
+        "bitmaskStyles": [
+          {
+            "hrToken": "Document",
+            "xmlValue": "Document",
+            "baseBit": 2,
+            "docResizable": true,
+            "legalFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ]
+          },
+          {
+            "hrToken": "Floating Document",
+            "xmlValue": "Floating",
+            "baseBit": 256,
+            "aliases": [
+              "Floating"
+            ],
+            "legalFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Minimize",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ]
+          },
+          {
+            "hrToken": "Dialog",
+            "xmlValue": "Dialog",
+            "baseBit": 4,
+            "legalFlags": [
+              "Close",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Maximize",
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
+            ]
+          },
+          {
+            "hrToken": "Card",
+            "xmlValue": "Card",
+            "baseBit": 16,
+            "legalFlags": [
+              "Close",
+              "Dim parent window"
+            ],
+            "defaultFlags": [
+              "Close",
+              "Dim parent window"
+            ]
+          }
+        ],
+        "notes": "New-window style, the same bitmaskGroup as New Window's NewWndStyles (live, FM 26.0.3): FileMaker reads only the Styles integer, keeps the element whether or not ShowInNewWindow is True, fills 3606018 when it is absent, and its \"New Window\" Options dialog sets each style's defaultFlags. Never drawn on FileMaker's line (fmLineHidden); the converter prints it only off the default (hrOmitAtDefault)."
       },
       {
         "xmlElement": "Table",
@@ -3872,7 +4236,7 @@
         "notes": "Presence + shape governed by the sibling LayoutDestination (discriminator): none for Current, <Layout id name/> for Selected, <Layout><Calculation/></Layout> for the by-calc forms. One self-describing HR token behind the \"Using layout\" label — the label belongs HERE, not on the discriminator, or the parse reads label-plus-payload as a literal layout name."
       }
     ],
-    "hrSignature": "[ Show only related records ; Match found set ; From table: \"table\" ; External ; Using layout: layout ; New window ; Window style: ... ]",
+    "hrSignature": "[ Show only related records ; Match found set ; From table: \"table\" ; External ; Using layout: layout ; New window ; Style: Card ; Controls: Close ; Name: \"name\" ; Height: 400 ; Width: 600 ; Top: 20 ; Left: 20 ]",
     "notesAnimation": "FileMaker Go's <Animation> is NOT modeled: desktop FM drops <Animation value=\"None\"/> on paste, so emitting it diverges from the FM baseline and its bare 'None' token mis-binds positionally to Layout.",
     "blockPair": null,
     "status": "complete",

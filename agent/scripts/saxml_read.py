@@ -738,7 +738,12 @@ _SAXML_FIELD_ADDRESSES: dict[str, dict[str, str]] = {
 # not read. FileMaker exports each only while its flag (``Password`` / ``Use print
 # options from`` / ``Save print options to``) is True, and resets a flag pasted True
 # without its value (FileMaker Pro 26.0.3).
+#
+# ``Go to List of Records``: its new-window style, name and bounds are three
+# ``<Parameter type="WindowReference">``s, exported only with New window on, and
+# nothing else in the export marks New window (FileMaker Pro 26.0.3).
 _SAXML_UNCARRIED_PARAMS: dict[str, frozenset[str]] = {
+    "Go to List of Records": frozenset({"WindowReference"}),
     "Print PDF": frozenset({"Password", "UsePrintOptionsFrom", "SavePrintOptionsTo"}),
 }
 
@@ -1566,13 +1571,12 @@ _NW_OPT_HR = {
 }
 
 
-@_decoder("New Window")
-def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
-    v = _Vals(entry)
-    p = _ptype(step_el, "WindowReference")
-    wr = p.find("WindowReference") if p is not None else None
-    if wr is None:
-        return v.list()
+def _set_window_reference(v: "_Vals", wr: ET.Element) -> None:
+    """A ``<WindowReference>``'s style + chrome, name and bounds into ``v``.
+
+    New Window and Go to Related Record export the same shape (FileMaker Pro
+    26.0.3): ``<Style name>``, ``<Options>`` with one True/False child per control,
+    ``<Name>`` and ``<Bounds>`` (height / width / top / left) calculations."""
     style = wr.find("Style")
     style_tok = style.get("name", "") if style is not None else ""
     opts = wr.find("Options")
@@ -1585,10 +1589,6 @@ def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
     nm = wr.find("Name")
     if nm is not None and _find_value_calc(nm) is not None:
         v.set(_calc_text(nm), wrap="Name")
-    lrc = wr.find("LayoutReferenceContainer")
-    lay = v.param(xml="Layout")
-    if lrc is not None and lay is not None:
-        v.set(_layout_token_from_lrc(lrc, _layout_destinations(entry, lay)), xml="Layout")
     bounds = wr.find("Bounds")
     if bounds is not None:
         for tag, wrap in (("height", "Height"), ("width", "Width"),
@@ -1596,6 +1596,20 @@ def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
             el = bounds.find(tag)
             if el is not None and _find_value_calc(el) is not None:
                 v.set(_calc_text(el), wrap=wrap)
+
+
+@_decoder("New Window")
+def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
+    v = _Vals(entry)
+    p = _ptype(step_el, "WindowReference")
+    wr = p.find("WindowReference") if p is not None else None
+    if wr is None:
+        return v.list()
+    _set_window_reference(v, wr)
+    lrc = wr.find("LayoutReferenceContainer")
+    lay = v.param(xml="Layout")
+    if lrc is not None and lay is not None:
+        v.set(_layout_token_from_lrc(lrc, _layout_destinations(entry, lay)), xml="Layout")
     return v.list()
 
 
@@ -1704,31 +1718,20 @@ def _dec_gtrr(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         lay = v.param(xml="Layout")
         v.set(_layout_token_from_lrc(lrc, _layout_destinations(entry, lay) if lay else None),
               xml="Layout")  # LayoutDestination derived on emit
-    # <WindowReference> present ⇒ result opens a new window.
-    if rel.find("WindowReference") is not None:
+    # <WindowReference> present ⇒ result opens a new window, with its style,
+    # name and bounds (exported only then: FileMaker Pro 26.0.3 keeps them in the
+    # step either way, but its export drops them with New window off).
+    wr = rel.find("WindowReference")
+    if wr is not None:
         v.set("On", xml="ShowInNewWindow")
+        _set_window_reference(v, wr)
     opts = rel.find("Options")
     if opts is not None and opts.get("matchFoundSet") == "True":
         v.set("On", xml="MatchAllRecords")
     # NB: <Options ShowRelated> does NOT map to the catalog's Option ("Show only
     # related records") — confirmed False in every sample while ShowRelated was True.
     # Its true source is unresolved (no live sample with Option on); left at default.
-    #
-    # NewWndStyles is always serialized by FM with field defaults even without a new
-    # window; synthesize a non-empty defaults token so the emitter fills them (an
-    # empty attrGroup token would be omitted). New-window styles are unverified.
-    nw = v.param(xml="NewWndStyles")
-    if nw is not None:
-        defaults = ", ".join(
-            _raw_field(f, "xmlAttr") + "=" + _raw_field(f, "defaultValue")
-            for f in (nw.raw.get("fields") or []) if _raw_field(f, "defaultValue")
-        )
-        v.set(defaults, xml="NewWndStyles")
     return v.list()
-
-
-def _raw_field(f: object, k: str) -> str:
-    return f.get(k, "") if isinstance(f, dict) and isinstance(f.get(k), str) else ""
 
 
 # ===========================================================================
@@ -1747,6 +1750,14 @@ def _cbuild(step: str, *xml_elements: str):
             _COMPOSITE_BUILDERS[(step, xe)] = fn
         return fn
     return reg
+
+
+@_cbuild("Go to List of Records", "NewWndStyles")
+def _cb_gtrl_window_style(entry: CatalogEntry, param: StepParam, step_el: ET.Element) -> str:
+    """No token: the catalog default. Reached only for an export with no
+    WindowReference (``_SAXML_UNCARRIED_PARAMS`` declines the rest), a step whose
+    style FileMaker never set."""
+    return ""
 
 
 # ── group-token construction helpers (inverse of catalog_emit's group parse) ──

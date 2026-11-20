@@ -1142,14 +1142,21 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
         if (yn !== null ? ciEquals(yn, 'Yes') : (unstated & bit) !== 0) chrome |= bit;
       }
       chrome &= bitmaskMaskForFlags(param, (st.legalFlags as string[]) ?? []);
+      const defaults = bitmaskMaskForFlags(param, (st.defaultFlags as string[]) ?? []);
       const parts: string[] = [];
-      if (label) parts.push(label + ': ' + ((st.hrToken as string) ?? ''));
-      if (chrome !== bitmaskMaskForFlags(param, (st.defaultFlags as string[]) ?? [])) {
-        const lst = ((param.raw.bitmaskFlags as Record<string, unknown>[]) ?? [])
-          .filter((f) => chrome & ((f.bit as number) ?? 0))
-          .map((f) => (f.hrLabel as string) ?? '');
-        const controlsLabel = (param.raw.hrControlsLabel as string) ?? '';
-        parts.push(controlsLabel + ': ' + (lst.length > 0 ? lst.join(', ') : 'None'));
+      // hrOmitAtDefault: a step whose line never draws the style (Go to Related
+      // Record) prints nothing while it is the first style at its default chrome,
+      // which HR -> XML with no token writes back.
+      const atDefault = st === styles[0] && chrome === defaults;
+      if (!(param.raw.hrOmitAtDefault === true && atDefault)) {
+        if (label) parts.push(label + ': ' + ((st.hrToken as string) ?? ''));
+        if (chrome !== defaults) {
+          const lst = ((param.raw.bitmaskFlags as Record<string, unknown>[]) ?? [])
+            .filter((f) => chrome & ((f.bit as number) ?? 0))
+            .map((f) => (f.hrLabel as string) ?? '');
+          const controlsLabel = (param.raw.hrControlsLabel as string) ?? '';
+          parts.push(controlsLabel + ': ' + (lst.length > 0 ? lst.join(', ') : 'None'));
+        }
       }
       val = parts.join(' ; ');
     }

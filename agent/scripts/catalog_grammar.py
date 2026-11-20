@@ -1500,17 +1500,23 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
                 if on:
                     chrome |= f.get("bit", 0)
             chrome &= _bitmask_mask_for_flags(param, st.get("legalFlags", []))
+            defaults = _bitmask_mask_for_flags(param, st.get("defaultFlags", []))
             parts: list[str] = []
-            if label:
-                parts.append(label + ": " + st.get("hrToken", ""))
-            if chrome != _bitmask_mask_for_flags(param, st.get("defaultFlags", [])):
-                lst = [
-                    f.get("hrLabel", "")
-                    for f in param.raw.get("bitmaskFlags", [])
-                    if chrome & f.get("bit", 0)
-                ]
-                controls_label = param.raw.get("hrControlsLabel", "")
-                parts.append(controls_label + ": " + (", ".join(lst) if lst else "None"))
+            # hrOmitAtDefault: a step whose line never draws the style (Go to
+            # Related Record) prints nothing while it is the first style at its
+            # default chrome, which HR -> XML with no token writes back.
+            at_default = st is styles[0] and chrome == defaults
+            if not (param.raw.get("hrOmitAtDefault") and at_default):
+                if label:
+                    parts.append(label + ": " + st.get("hrToken", ""))
+                if chrome != defaults:
+                    lst = [
+                        f.get("hrLabel", "")
+                        for f in param.raw.get("bitmaskFlags", [])
+                        if chrome & f.get("bit", 0)
+                    ]
+                    controls_label = param.raw.get("hrControlsLabel", "")
+                    parts.append(controls_label + ": " + (", ".join(lst) if lst else "None"))
             val = " ; ".join(parts)
     elif ptype == "repeatGroup":
         container = base.find(param.xml_element)
