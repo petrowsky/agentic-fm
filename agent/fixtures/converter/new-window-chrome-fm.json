@@ -1,0 +1,64 @@
+{
+  "_comment": "New Window's chrome as FileMaker Pro 26.0.3 makes it (macOS, 2026-11-19). DIALOG-* : a type-ahead insert, its options dialog opened, Window Style chosen, OK. FRESH-* : the type-ahead insert itself. PASTE-* : `pasted` put on the clipboard and pasted, `fm` copied back. FileMaker reads only the Styles integer: a toggle attribute the element leaves out takes the integer's bit. `fmLine` is the line FileMaker draws; `hr` is the converter's line for `fm` (and for `pasted`).",
+  "cases": [
+    {
+      "id": "DIALOG-DOCUMENT",
+      "how": "options dialog, Window Style Document, OK with every control as the dialog set it",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"No\" Toolbars=\"Yes\" MenuBar=\"Yes\" Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"1076299266\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Document ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Document ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "DIALOG-FLOATING",
+      "how": "options dialog, Window Style Floating Document, OK with every control as the dialog set it",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"No\" Toolbars=\"Yes\" MenuBar=\"Yes\" Style=\"Floating\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3223783168\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Floating Document ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Floating Document ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "DIALOG-DIALOG",
+      "how": "options dialog, Window Style Dialog, OK with every control as the dialog set it",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"No\" Toolbars=\"Yes\" MenuBar=\"Yes\" Style=\"Dialog\" Close=\"Yes\" Minimize=\"No\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3223651844\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Dialog ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Dialog ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "DIALOG-CARD",
+      "how": "options dialog, Window Style Card, OK with every control as the dialog set it",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"Yes\" Toolbars=\"No\" MenuBar=\"No\" Style=\"Card\" Close=\"Yes\" Minimize=\"No\" Maximize=\"No\" Resize=\"No\" Styles=\"3222339600\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Card ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Card ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "FRESH-DOCUMENT",
+      "how": "type-ahead insert, no dialog: no Toolbars, MenuBar or DimParentWindow attribute, every chrome bit set in Styles",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Document ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Document ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "PASTE-CARD-NO-DIM",
+      "how": "pasted without DimParentWindow over an integer with no dim bit",
+      "pasted": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><LayoutDestination value=\"CurrentLayout\"/><NewWndStyles Style=\"Card\" Close=\"Yes\" Styles=\"3221291024\"/></Step>",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"No\" Toolbars=\"No\" MenuBar=\"No\" Style=\"Card\" Close=\"Yes\" Minimize=\"No\" Maximize=\"No\" Resize=\"No\" Styles=\"3221291024\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Card ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Card ; Controls: Close ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "PASTE-CARD-DIM",
+      "how": "pasted without DimParentWindow over an integer with the dim bit",
+      "pasted": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><LayoutDestination value=\"CurrentLayout\"/><NewWndStyles Style=\"Card\" Close=\"Yes\" Styles=\"3222339600\"/></Step>",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"Yes\" Toolbars=\"No\" MenuBar=\"No\" Style=\"Card\" Close=\"Yes\" Minimize=\"No\" Maximize=\"No\" Resize=\"No\" Styles=\"3222339600\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Card ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Card ; Using layout: <Current Layout> ]"
+    },
+    {
+      "id": "PASTE-DOCUMENT-NO-TOOLBARS",
+      "how": "pasted without Toolbars and MenuBar over an integer with neither bit",
+      "pasted": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><LayoutDestination value=\"CurrentLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"1074201090\"/></Step>",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles DimParentWindow=\"No\" Toolbars=\"No\" MenuBar=\"No\" Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"1074201090\"></NewWndStyles></Step>",
+      "fmLine": "New Window [ Style: Document ; Using layout: <Current Layout> ]",
+      "hr": "New Window [ Style: Document ; Controls: Close, Minimize, Maximize, Resize ; Using layout: <Current Layout> ]"
+    }
+  ]
+}

@@ -671,22 +671,26 @@ class ComputedStyleInteger(LintRule):
                     line=line,
                 )]
 
-        # Toggles the element leaves out read as the style's defaults; toggles
-        # the style cannot have are dropped, as FileMaker drops them.
-        defaults = _bm_mask_for_flags(param, style.get("defaultFlags", []))
+        text = (raw_value or "").strip()
+        value = int(text) if text.isascii() and text.isdigit() else None
+
+        # FileMaker reads only the integer, so a toggle the element leaves out
+        # reads as the integer's bit (a step FileMaker inserts fresh writes no
+        # Toolbars, MenuBar or DimParentWindow), or as the style's default when
+        # there is no integer; toggles the style cannot have are dropped, as
+        # FileMaker drops them.
+        unstated = value if value is not None else \
+            _bm_mask_for_flags(param, style.get("defaultFlags", []))
         stated = 0
         for f in param.get("bitmaskFlags", []):
             bit = int(f.get("bit", 0))
             attr = group.get(f.get("xmlAttr", ""))
-            on = _ci_equal(attr, "Yes") if attr is not None else bool(defaults & bit)
+            on = _ci_equal(attr, "Yes") if attr is not None else bool(unstated & bit)
             if on:
                 stated |= bit
         legal = _bm_mask_for_flags(param, style.get("legalFlags", []))
         chrome = stated & legal
         expect = _bm_integer(param, style, chrome)
-
-        text = (raw_value or "").strip()
-        value = int(text) if text.isascii() and text.isdigit() else None
         if value is not None and value <= 0xFFFFFFFF and \
                 (value & _bm_known_bits(param)) == expect:
             return []

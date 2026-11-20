@@ -6,8 +6,8 @@ toggles, and as the ``Styles`` integer that packs the same choices into bits.
 FileMaker reads only the integer on paste, so ``Style="Card"`` over the wrong
 integer silently pastes as a Document window (measured in FileMaker Pro
 26.0.3). S015 checks the integer against the style and toggles using the
-catalog's ``bitmaskGroup`` tables. The four passing forms below are what
-FileMaker 26.0.3 wrote back for each style. Runs under pytest, or standalone:
+catalog's ``bitmaskGroup`` tables. The passing forms below are what
+FileMaker 26.0.3 wrote back. Runs under pytest, or standalone:
 ``python3 agent/scripts/test_fmlint_style_integer.py``.
 """
 
@@ -22,7 +22,9 @@ if REPO_ROOT not in sys.path:
 from agent.fmlint import lint
 from agent.fmlint.types import Severity
 
-# What FileMaker Pro 26.0.3 writes for each style at its default toggles.
+# What FileMaker Pro 26.0.3 writes back: Document and Card with chrome off
+# their defaults, and each style from its options dialog at the dialog's
+# defaults.
 FM_WRITTEN = [
     '<NewWndStyles DimParentWindow="No" Toolbars="No" MenuBar="No" Style="Document" Close="Yes" '
     'Minimize="Yes" Maximize="Yes" Resize="Yes" Styles="1074201090"/>',
@@ -32,6 +34,10 @@ FM_WRITTEN = [
     'Minimize="No" Maximize="Yes" Resize="Yes" Styles="3223651844"/>',
     '<NewWndStyles DimParentWindow="No" Toolbars="No" MenuBar="No" Style="Card" Close="Yes" '
     'Minimize="No" Maximize="No" Resize="No" Styles="3221291024"/>',
+    '<NewWndStyles DimParentWindow="No" Toolbars="Yes" MenuBar="Yes" Style="Document" Close="Yes" '
+    'Minimize="Yes" Maximize="Yes" Resize="Yes" Styles="1076299266"/>',
+    '<NewWndStyles DimParentWindow="Yes" Toolbars="No" MenuBar="No" Style="Card" Close="Yes" '
+    'Minimize="No" Maximize="No" Resize="No" Styles="3222339600"/>',
 ]
 
 
@@ -60,10 +66,12 @@ def test_card_over_wrong_integer_is_an_error():
 
 
 def test_missing_integer_is_an_error():
+    # With no integer, the toggles left out read as Card's default: Close and
+    # Dim parent window, as FileMaker's New Window options dialog sets them.
     diags = _s015('<NewWndStyles Style="Card" Close="Yes"/>')
     assert len(diags) == 1
     assert "Styles is missing" in diags[0].message
-    assert diags[0].fix_hint == 'Styles="3221291024"'
+    assert diags[0].fix_hint == 'Styles="3222339600"'
 
 
 def test_style_name_is_case_insensitive_and_toggles_default():

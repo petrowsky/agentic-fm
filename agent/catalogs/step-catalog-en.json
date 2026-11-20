@@ -5529,7 +5529,9 @@
               "Close",
               "Minimize",
               "Maximize",
-              "Resize"
+              "Resize",
+              "Menu Bar",
+              "Toolbars"
             ]
           },
           {
@@ -5584,7 +5586,8 @@
               "Dim parent window"
             ],
             "defaultFlags": [
-              "Close"
+              "Close",
+              "Dim parent window"
             ]
           }
         ]

@@ -1486,10 +1486,18 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
         if g is not None and styles:
             xml_style = g.get(param.raw.get("bitmaskStyleAttr", ""), "")
             st = _bitmask_style_by_xml(param, xml_style) or styles[0]
+            # FileMaker reads only the integer, so a toggle the element leaves
+            # out reads as the integer's bit (a step FileMaker inserts fresh
+            # writes no Toolbars, MenuBar or DimParentWindow), or as the style's
+            # default when there is no numeric integer.
+            raw = g.get(param.raw.get("bitmaskValueAttr", ""), "").strip()
+            unstated = int(raw) if raw.isascii() and raw.isdigit() else \
+                _bitmask_mask_for_flags(param, st.get("defaultFlags", []))
             chrome = 0
             for f in param.raw.get("bitmaskFlags", []):
-                yn = g.get(f.get("xmlAttr", ""), "No")
-                if _ci_equals(yn, "Yes"):
+                yn = g.get(f.get("xmlAttr", ""))
+                on = _ci_equals(yn, "Yes") if yn is not None else bool(unstated & f.get("bit", 0))
+                if on:
                     chrome |= f.get("bit", 0)
             chrome &= _bitmask_mask_for_flags(param, st.get("legalFlags", []))
             parts: list[str] = []

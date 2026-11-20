@@ -1127,10 +1127,19 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
     if (g !== null && styles.length > 0) {
       const xmlStyle = g.getAttribute((param.raw.bitmaskStyleAttr as string) ?? '') ?? '';
       const st = bitmaskStyleByXml(param, xmlStyle) ?? styles[0];
+      // FileMaker reads only the integer, so a toggle the element leaves out
+      // reads as the integer's bit (a step FileMaker inserts fresh writes no
+      // Toolbars, MenuBar or DimParentWindow), or as the style's default when
+      // there is no numeric integer.
+      const raw = (g.getAttribute((param.raw.bitmaskValueAttr as string) ?? '') ?? '').trim();
+      const unstated = /^[0-9]+$/.test(raw)
+        ? Number(raw)
+        : bitmaskMaskForFlags(param, (st.defaultFlags as string[]) ?? []);
       let chrome = 0;
       for (const f of (param.raw.bitmaskFlags as Record<string, unknown>[]) ?? []) {
-        const yn = g.getAttribute((f.xmlAttr as string) ?? '') ?? 'No';
-        if (ciEquals(yn, 'Yes')) chrome |= (f.bit as number) ?? 0;
+        const bit = (f.bit as number) ?? 0;
+        const yn = g.getAttribute((f.xmlAttr as string) ?? '');
+        if (yn !== null ? ciEquals(yn, 'Yes') : (unstated & bit) !== 0) chrome |= bit;
       }
       chrome &= bitmaskMaskForFlags(param, (st.legalFlags as string[]) ?? []);
       const parts: string[] = [];
