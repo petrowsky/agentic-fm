@@ -5,6 +5,9 @@ FileMaker keeps a single-field step with no <Field> (the active field, or none)
 and draws no field token for it: ``Set Field [ 1 ]``, ``Copy [ Select ]``,
 ``Replace Field Contents [ With dialog: Off ; "value" ]``. The empty reference
 <Field table="" id="0" name=""/> is a different step, drawn ``<Table Missing>``.
+The labeled field params behave the same way (Configure Machine Learning Model
+``From``, Perform Semantic Find ``Target field``, Insert Embedding / Insert
+Image Captions in Found Set ``Source Field`` and ``Target Field``).
 The catalog marks those field params ``omitWhenEmpty``: no field token writes no
 <Field>, and a line short of tokens leaves a token without a field's shape to
 the next param. The cases in agent/fixtures/converter/absent-field-fm-lines.json
@@ -39,10 +42,12 @@ with open(os.path.join(REPO_ROOT, "agent", "fixtures", "converter", "absent-fiel
     CASES = json.load(fh)["cases"]
 
 
-def _field(xml: str) -> tuple[str, str] | None:
-    """The field reference, or None for a step stored with no <Field>."""
-    m = re.search(r'<Field table="([^"]*)" id="\d+" name="([^"]*)"', xml)
-    return (m.group(1), m.group(2)) if m else None
+def _field(xml: str) -> list[tuple[str, str]] | None:
+    """The step's field references at any depth in document order, or None for
+    a step stored with no <Field> (Insert Embedding in Found Set keeps its
+    Source Field inside <LLMBulkEmbedding>)."""
+    refs = re.findall(r'<Field table="([^"]*)" id="\d+" name="([^"]*)"', xml)
+    return refs or None
 
 
 def _calcs(xml: str) -> list[str]:

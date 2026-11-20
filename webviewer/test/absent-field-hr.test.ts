@@ -5,6 +5,9 @@
  * none) and draws no field token for it: `Set Field [ 1 ]`, `Copy [ Select ]`,
  * `Replace Field Contents [ With dialog: Off ; "value" ]`. The empty reference
  * <Field table="" id="0" name=""/> is a different step, drawn `<Table Missing>`.
+ * The labeled field params behave the same way (Configure Machine Learning
+ * Model `From`, Perform Semantic Find `Target field`, Insert Embedding / Insert
+ * Image Captions in Found Set `Source Field` and `Target Field`).
  * The catalog marks those field params omitWhenEmpty: no field token writes no
  * <Field>, and a line short of tokens leaves a token without a field's shape to
  * the next param. The cases in agent/fixtures/converter/absent-field-fm-lines.json
@@ -48,10 +51,13 @@ const CASES: AbsentFieldCase[] = JSON.parse(
   ),
 ).cases;
 
-// The field reference, or null for a step stored with no <Field>.
+// The step's field references at any depth in document order, or null for a
+// step stored with no <Field> (Insert Embedding in Found Set keeps its Source
+// Field inside <LLMBulkEmbedding>).
 const field = (xml: string): string | null => {
-  const m = /<Field table="([^"]*)" id="\d+" name="([^"]*)"/.exec(xml);
-  return m ? `${m[1]}::${m[2]}` : null;
+  const refs = [...xml.matchAll(/<Field table="([^"]*)" id="\d+" name="([^"]*)"/g)]
+    .map((m) => `${m[1]}::${m[2]}`);
+  return refs.length ? refs.join(", ") : null;
 };
 
 // The step's non-empty calculations (FileMaker drops an empty one on paste).

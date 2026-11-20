@@ -1027,7 +1027,19 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": "From",
-        "required": false
+        "hrLabeled": true,
+        "required": false,
+        "omitWhenEmpty": true,
+        "fmLineDrawAbsent": true,
+        "fmLineHiddenWhen": [
+          {
+            "param": "Operation",
+            "values": [
+              "Uninstall"
+            ]
+          }
+        ],
+        "notes": "The model source field. FileMaker keeps a step pasted with no <Field> without one and draws the label alone (`From: `), so no field writes no <Field> (omitWhenEmpty, fmLineDrawAbsent); the empty reference draws `From: <Table Missing>`. With Operation Uninstall FileMaker drops the <Field> and draws no From (fmLineHiddenWhen; FM 26.0.3)."
       }
     ],
     "hrSignature": "[ Operation: Unload|Vision|General ; Name: calc ; From: field ]",
@@ -4386,7 +4398,8 @@
         "hrLabel": "Target Field",
         "hrLabeled": true,
         "required": false,
-        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field.",
+        "omitWhenEmpty": true,
+        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field: FileMaker keeps a step pasted with no <Field> without one and draws no Target Field, so no field writes no <Field> (omitWhenEmpty; the empty reference draws `Target Field: <Table Missing>`; FM 26.0.3).",
         "hrSlot": 3
       },
       {
@@ -4416,7 +4429,8 @@
         "hrLabeled": true,
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Source field inside LLMBulkEmbedding",
+        "omitWhenEmpty": true,
+        "notes": "Source field inside LLMBulkEmbedding. FileMaker keeps a step pasted with no <Field> without one and draws no Source Field, so no field writes no <Field> (omitWhenEmpty; the empty reference draws `Source Field: <Table Missing>`; FM 26.0.3).",
         "hrSlot": 2
       },
       {
@@ -6793,7 +6807,8 @@
         "hrLabel": "Target field",
         "hrLabeled": true,
         "required": false,
-        "note": "Outside LLMSemanticFind, placed before it. Field ref form: <Field table= id=0 name=/>. When SaveResult uses a variable, <Text/> appears at step level before this Field element."
+        "omitWhenEmpty": true,
+        "note": "Outside LLMSemanticFind, placed before it. Field ref form: <Field table= id=0 name=/>. FileMaker keeps a step pasted with no <Field> without one and draws no Target field, so no field writes no <Field> (omitWhenEmpty; the empty reference draws `Target field: <Table Missing>`; FM 26.0.3). When SaveResult uses a variable, <Text/> appears at step level before this Field element."
       },
       {
         "xmlElement": "Query",
@@ -11021,7 +11036,8 @@
         "hrLabel": "Target Field",
         "hrLabeled": true,
         "required": false,
-        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field.",
+        "omitWhenEmpty": true,
+        "notes": "Target field as sibling outside LLMBulkEmbedding. When omitted, uses active field: FileMaker keeps a step pasted with no <Field> without one and draws no Target Field, so no field writes no <Field> (omitWhenEmpty; the empty reference draws `Target Field: <Table Missing>`; FM 26.0.3).",
         "hrSlot": 3
       },
       {
@@ -11051,7 +11067,8 @@
         "hrLabeled": true,
         "parentElement": "LLMBulkEmbedding",
         "required": false,
-        "notes": "Source container field inside LLMBulkEmbedding",
+        "omitWhenEmpty": true,
+        "notes": "Source container field inside LLMBulkEmbedding. FileMaker keeps a step pasted with no <Field> without one and draws no Source Field, so no field writes no <Field> (omitWhenEmpty; the empty reference draws `Source Field: <Table Missing>`; FM 26.0.3).",
         "hrSlot": 2
       },
       {
