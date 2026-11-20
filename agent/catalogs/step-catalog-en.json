@@ -2668,9 +2668,16 @@
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
           { "key": "FieldNameRow", "kind": "attr", "xmlAttr": "FieldNameRow", "defaultValue": "-1" },
-          { "key": "DataType", "kind": "attr", "xmlAttr": "DataType", "defaultValue": "TABS" }
+          { "key": "DataType", "kind": "attr", "xmlAttr": "DataType", "defaultValue": "TABS" },
+          { "key": "XMLType", "kind": "attr", "xmlAttr": "XMLType", "optional": true, "hint": "XML export (DataType \"XML \") only: NoXML | XMLFile | XMLHttp | XMLCalculation, with the <XMLFile> or <XMLHttp> of its type." },
+          { "key": "XSLType", "kind": "attr", "xmlAttr": "XSLType", "optional": true, "hint": "XML export only: the XSL style sheet source, NoXSL | XSLFile | XSLHttp | XSLCalculation, held in XSLFile, XSLHttp or XSLCalc." },
+          { "key": "XMLFile", "kind": "text", "childElement": "XMLFile" },
+          { "key": "XMLHttp", "kind": "text", "childElement": "XMLHttp" },
+          { "key": "XSLFile", "kind": "text", "childElement": "XSLFile" },
+          { "key": "XSLHttp", "kind": "text", "childElement": "XSLHttp" },
+          { "key": "XSLCalc", "kind": "calc", "childElement": "XSLCalc" }
         ],
-        "notes": "Export format profile. DataType: TABS|COMS|DBF |MRGE|HTML|FMPR|XML |XLSX (see shared-enums.md). FieldDelimiter may be a tab (whitespace-quoted in HR). An XLSX profile also holds FileName, WorksheetName and SelectedSheet: FileMaker keeps the values it is given and writes \"\", \"\" and 0 for any left out (FM 26.0.3, pasted and read back). FileMaker's line never draws it (fmLineHidden; FM 26.0.3).",
+        "notes": "Export format profile. DataType: TABS|COMS|DBF |MRGE|HTML|FMPR|XML |XLSX (see shared-enums.md). FieldDelimiter may be a tab (whitespace-quoted in HR). An XLSX profile also holds FileName, WorksheetName and SelectedSheet: FileMaker keeps the values it is given and writes \"\", \"\" and 0 for any left out (FM 26.0.3, pasted and read back). An XML profile (DataType \"XML \") also holds XMLType (NoXML | XMLFile | XMLHttp | XMLCalculation) and XSLType (NoXSL | XSLFile | XSLHttp | XSLCalculation), the XSL style sheet source in <XSLFile> (file paths, one per line), <XSLHttp> (a URL) or <XSLCalc> (a calculation), and the <XMLFile> or <XMLHttp> of its XMLType. FileMaker keeps the child of each type and drops any other, writes an empty child for a type given none, drops <XMLCalc>, writes no step-level <Calculation> copy, reads an unknown type as NoXML / NoXSL, writes NoXSL for a missing XSLType, and with no XMLType writes XMLHttp and an empty <XMLHttp>; on any other DataType it drops them all (FM 26.0.3, pasted and read back). FileMaker's line never draws it, the XML options included (fmLineHidden; FM 26.0.3).",
         "fmLineHidden": true,
         "hrSlot": 8
       },
