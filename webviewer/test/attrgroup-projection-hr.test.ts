@@ -134,8 +134,8 @@ describe('Export Records / Save Records as Excel / PDF attrGroup HR', () => {
   it.each(CASES)('our line round-trips the whole step ($id)', (c) => {
     // Lossy by design, as on FileMaker's line: the PDF file options with Save to:
     // Target. Export Records keeps its options with Restore off (hrOffKeepsGated).
-    // FileMaker adds FileName / WorksheetName / SelectedSheet to an XLSX Profile
-    // on its own.
+    // FileMaker writes an XLSX Profile's FileName and WorksheetName as "", which
+    // HR->XML leaves out and FileMaker writes back on paste (excel-profile-hr.test.ts).
     if (c.id === 'pdf-target-all' || c.id === 'exp-XLSX') return;
     const line = xmlToHr(snippet(c.xml));
     expect(canon(stepOf(hrToXml(line).xml), new Set()), line).toBe(canon(stepOf(c.xml), new Set()));

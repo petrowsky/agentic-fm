@@ -1616,6 +1616,9 @@
         "hrLabel": "Profile",
         "required": false,
         "fields": [
+          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set." },
+          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set." },
+          { "key": "SelectedSheet", "kind": "attr", "xmlAttr": "SelectedSheet", "optional": true, "hint": "Excel source only: the selected sheet's index; 0 when none is set." },
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
           { "key": "FieldNameRow", "kind": "attr", "xmlAttr": "FieldNameRow", "defaultValue": "-1" },
@@ -1629,7 +1632,7 @@
           { "key": "XSLHttp", "kind": "text", "childElement": "XSLHttp", "fmLineDraw": "value" },
           { "key": "XSLCalc", "kind": "calc", "childElement": "XSLCalc", "fmLineDraw": "value" }
         ],
-        "notes": "Source-format profile; whitespace attr values (tab FieldDelimiter, space-padded DataType) use the comma/whitespace-safe attrGroup value grammar. FileMaker never draws its attributes on its line, at their defaults or changed; with an XML source it draws the sources in the path slot, bare, joined by \"; \" with the XML source first, line breaks as spaces, the XSL file path cut to its file name and an empty source left out (`$xml; $xsl`, `file:a b.xml file:c.xml; s.xsl`, `https://e.com/n.xml` with NoXSL; fmLineDraw, FM 26.0.3). With DataSourceType XMLSource FileMaker keeps the four File attributes, sets DataType to \"XML \" and adds XMLType (XMLFile | XMLHttp | XMLCalculation) and XSLType (XSLFile | XSLHttp | XSLCalculation | NoXSL), and one child for each source: <XMLFile> / <XSLFile> hold file paths (one per line), <XMLHttp> / <XSLHttp> a URL, <XMLCalc> / <XSLCalc> a calculation (FM 26.0.3, authored in the Specify XML and XSL Options dialog and pasted, read back)."
+        "notes": "Source-format profile; whitespace attr values (tab FieldDelimiter, space-padded DataType) use the comma/whitespace-safe attrGroup value grammar. An Excel source (DataType XLSX or \"XLS \") also holds FileName, WorksheetName and SelectedSheet: FileMaker keeps the values it is given, writes \"\", \"\" and 0 for any left out, and drops all three from any other source (FM 26.0.3, pasted and read back). With an Excel source FileMaker's line draws `Source: \"<FileName>\"; Worksheet: \"<WorksheetName>\"` in the path slot, not the path. Otherwise FileMaker never draws its attributes on its line, at their defaults or changed; with an XML source it draws the sources in the path slot, bare, joined by \"; \" with the XML source first, line breaks as spaces, the XSL file path cut to its file name and an empty source left out (`$xml; $xsl`, `file:a b.xml file:c.xml; s.xsl`, `https://e.com/n.xml` with NoXSL; fmLineDraw, FM 26.0.3). With DataSourceType XMLSource FileMaker keeps the four File attributes, sets DataType to \"XML \" and adds XMLType (XMLFile | XMLHttp | XMLCalculation) and XSLType (XSLFile | XSLHttp | XSLCalculation | NoXSL), and one child for each source: <XMLFile> / <XSLFile> hold file paths (one per line), <XMLHttp> / <XSLHttp> a URL, <XMLCalc> / <XSLCalc> a calculation (FM 26.0.3, authored in the Specify XML and XSL Options dialog and pasted, read back)."
       },
       {
         "xmlElement": "Calculation",
@@ -2657,12 +2660,15 @@
         "hrLabel": "Profile",
         "required": false,
         "fields": [
+          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set." },
+          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set." },
+          { "key": "SelectedSheet", "kind": "attr", "xmlAttr": "SelectedSheet", "optional": true, "hint": "Excel source only: the selected sheet's index; 0 when none is set." },
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
           { "key": "FieldNameRow", "kind": "attr", "xmlAttr": "FieldNameRow", "defaultValue": "-1" },
           { "key": "DataType", "kind": "attr", "xmlAttr": "DataType", "defaultValue": "TABS" }
         ],
-        "notes": "Export format profile. DataType: TABS|COMS|DBF |MRGE|HTML|FMPR|XML |XLSX (see shared-enums.md). FieldDelimiter may be a tab (whitespace-quoted in HR). FileMaker's line never draws it (fmLineHidden; FM 26.0.3).",
+        "notes": "Export format profile. DataType: TABS|COMS|DBF |MRGE|HTML|FMPR|XML |XLSX (see shared-enums.md). FieldDelimiter may be a tab (whitespace-quoted in HR). An XLSX profile also holds FileName, WorksheetName and SelectedSheet: FileMaker keeps the values it is given and writes \"\", \"\" and 0 for any left out (FM 26.0.3, pasted and read back). FileMaker's line never draws it (fmLineHidden; FM 26.0.3).",
         "fmLineHidden": true,
         "hrSlot": 8
       },
@@ -4001,6 +4007,9 @@
         "hrLabel": "Profile",
         "required": false,
         "fields": [
+          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set." },
+          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set." },
+          { "key": "SelectedSheet", "kind": "attr", "xmlAttr": "SelectedSheet", "optional": true, "hint": "Excel source only: the selected sheet's index; 0 when none is set." },
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
           { "key": "FieldNameRow", "kind": "attr", "xmlAttr": "FieldNameRow", "defaultValue": "-1", "hint": "0-based index of the source record that holds the field names, -1 for none: a first row of field names is 0, never 1. FileMaker skips that record and every record before it." },
@@ -4015,7 +4024,7 @@
           { "key": "XSLHttp", "kind": "text", "childElement": "XSLHttp", "fmLineDraw": "value" },
           { "key": "XSLCalc", "kind": "calc", "childElement": "XSLCalc", "fmLineDraw": "value" }
         ],
-        "notes": "Source-format profile, the same grammar as Convert File's (FM 26.0.3, pasted and read back). A file source keeps what it is given: FieldDelimiter, IsPredefined, FieldNameRow and DataType (TABS, COMS, FMPR, ...), and table on a FileMaker source. A folder source keeps the four attributes at their defaults. An XML source keeps the four File attributes, sets DataType to \"XML \" and adds XMLType (XMLFile | XMLHttp | XMLCalculation), XSLType (XSLFile | XSLHttp | XSLCalculation | NoXSL) and one child per source. FileMaker writes no Profile when it is given none. FieldNameRow is the 0-based index of the source record that holds the field names, -1 for none: Specify Import Order's \"Use as Field Names\" on record 1 writes 0 and on record 3 writes 2. FileMaker skips that record and every record before it, with no error: from a header row and three data rows, -1 imports all four (the header as data), 0 the three data rows, 1 two and 2 one, and from a header and one data row 1 imports nothing. A first row of field names is FieldNameRow=\"0\", never \"1\" (FM 26.0.3, set in the dialog, copied back and imported). Its line never draws the attributes; with an XML source it draws the sources in the path slot, bare, joined by \"; \" with the XML source first, line breaks as spaces, the XSL file path cut to its file name and an empty source left out (`$ix; $is`, `https://e.com/i.xml` with NoXSL; fmLineDraw)."
+        "notes": "Source-format profile, the same grammar as Convert File's (FM 26.0.3, pasted and read back). A file source keeps what it is given: FieldDelimiter, IsPredefined, FieldNameRow and DataType (TABS, COMS, FMPR, ...), and table on a FileMaker source. An Excel source (XLSX or \"XLS \") also keeps FileName, WorksheetName and SelectedSheet, and FileMaker writes \"\", \"\" and 0 for any left out; any other source drops them. A folder source keeps the four attributes at their defaults. An XML source keeps the four File attributes, sets DataType to \"XML \" and adds XMLType (XMLFile | XMLHttp | XMLCalculation), XSLType (XSLFile | XSLHttp | XSLCalculation | NoXSL) and one child per source. FileMaker writes no Profile when it is given none. FieldNameRow is the 0-based index of the source record that holds the field names, -1 for none: Specify Import Order's \"Use as Field Names\" on record 1 writes 0 and on record 3 writes 2. FileMaker skips that record and every record before it, with no error: from a header row and three data rows, -1 imports all four (the header as data), 0 the three data rows, 1 two and 2 one, and from a header and one data row 1 imports nothing. A first row of field names is FieldNameRow=\"0\", never \"1\" (FM 26.0.3, set in the dialog, copied back and imported). Its line never draws the attributes, except with an Excel source, where it draws `Source: \"<FileName>\"; Worksheet: \"<WorksheetName>\"` in the path slot, not the path (FM 26.0.3); with an XML source it draws the sources in the path slot, bare, joined by \"; \" with the XML source first, line breaks as spaces, the XSL file path cut to its file name and an empty source left out (`$ix; $is`, `https://e.com/i.xml` with NoXSL; fmLineDraw)."
       },
       {
         "xmlElement": "Calculation",

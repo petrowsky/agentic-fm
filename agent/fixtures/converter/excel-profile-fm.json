@@ -1,0 +1,85 @@
+{
+ "_doc": "Excel source Profiles (DataType XLSX / \"XLS \") on Import Records, Export Records and Convert File, pasted into FileMaker Pro 26.0.3 on macOS (never run) and copied back: `fm` is FileMaker's copy-out, `fmLine` the line FileMaker draws. FileMaker keeps FileName, WorksheetName and SelectedSheet as given, writes \"\", \"\" and 0 for any left out, and drops all three from a non-Excel source (C-WS was pasted with them on a COMS source). Import Records' <TargetFields> (FileMaker's fill-in of every field of the target table) is left out.",
+ "cases": [
+  {
+   "id": "X-BARE",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"\" SelectedSheet=\"0\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-WS2",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Sheet2\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"Sheet2\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-WSONLY",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Data\" SelectedSheet=\"0\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"Data\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-SELONLY",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"\" SelectedSheet=\"2\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-FN",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"book.xlsx\" WorksheetName=\"Sheet1\" SelectedSheet=\"0\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"book.xlsx\"; Worksheet: \"Sheet1\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-FNONLY",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"/Users/x/other.xlsx\" WorksheetName=\"\" SelectedSheet=\"0\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"/Users/x/other.xlsx\"; Worksheet: \"\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-SPECIAL",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Q1; &quot;a&quot; &amp; b\" SelectedSheet=\"3\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"0\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"Q1; \"a\" & b\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-NOPATH",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Sheet2\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"Sheet2\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-ROFF",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Sheet2\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/a.xlsx</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Source: \"\"; Worksheet: \"Sheet2\" ]"
+  },
+  {
+   "id": "X-XLS",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Old\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLS \"></Profile><UniversalPathList>file:data/a.xls</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"Old\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "X-VARPATH",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"Sheet2\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"0\" DataType=\"XLSX\"></Profile><UniversalPathList>$path</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; Source: \"\"; Worksheet: \"Sheet2\" ; Add; UTF-8 ]"
+  },
+  {
+   "id": "C-WS",
+   "fm": "<Step enable=\"True\" id=\"35\" name=\"Import Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"COMS\"></Profile><UniversalPathList>file:data/a.csv</UniversalPathList><ImportOptions CharacterSet=\"UTF-8\" KeepOriginalData=\"False\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"></ImportOptions><Table id=\"1065094\" name=\"Invoices\"></Table></Step>",
+   "fmLine": "Import Records [ With dialog: Off ; Table: Invoices ; “a.csv” ; Add; UTF-8 ]"
+  },
+  {
+   "id": "E-X-BARE",
+   "fm": "<Step enable=\"True\" id=\"36\" name=\"Export Records\"><NoInteract state=\"True\"></NoInteract><CreateDirectories state=\"False\"></CreateDirectories><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><AutoOpen state=\"False\"></AutoOpen><CreateEmail state=\"False\"></CreateEmail><Profile FileName=\"\" WorksheetName=\"\" SelectedSheet=\"0\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:out/b.xlsx</UniversalPathList><ExportOptions FormatUsingCurrentLayout=\"False\" CharacterSet=\"UTF-8\"></ExportOptions></Step>",
+   "fmLine": "Export Records [ With dialog: Off ; Create folders: Off ; “b.xlsx” ; Unicode (UTF-8) ]"
+  },
+  {
+   "id": "E-X-WS",
+   "fm": "<Step enable=\"True\" id=\"36\" name=\"Export Records\"><NoInteract state=\"True\"></NoInteract><CreateDirectories state=\"False\"></CreateDirectories><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><AutoOpen state=\"False\"></AutoOpen><CreateEmail state=\"False\"></CreateEmail><Profile FileName=\"o.xlsx\" WorksheetName=\"Out\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:out/b.xlsx</UniversalPathList><ExportOptions FormatUsingCurrentLayout=\"False\" CharacterSet=\"UTF-8\"></ExportOptions></Step>",
+   "fmLine": "Export Records [ With dialog: Off ; Create folders: Off ; “b.xlsx” ; Unicode (UTF-8) ]"
+  },
+  {
+   "id": "CF-X-BARE",
+   "fm": "<Step enable=\"True\" id=\"139\" name=\"Convert File\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><SkipIndexes state=\"False\"></SkipIndexes><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"\" WorksheetName=\"\" SelectedSheet=\"0\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/c.xlsx</UniversalPathList></Step>",
+   "fmLine": "Convert File [ Open File ; With dialog: Off ; Source: \"\"; Worksheet: \"\" ]"
+  },
+  {
+   "id": "CF-X-WS",
+   "fm": "<Step enable=\"True\" id=\"139\" name=\"Convert File\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><SkipIndexes state=\"False\"></SkipIndexes><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><DataSourceType value=\"File\"></DataSourceType><Profile FileName=\"c.xlsx\" WorksheetName=\"Sheet2\" SelectedSheet=\"1\" FieldDelimiter=\"&#09;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"XLSX\"></Profile><UniversalPathList>file:data/c.xlsx</UniversalPathList></Step>",
+   "fmLine": "Convert File [ Open File ; With dialog: Off ; Source: \"c.xlsx\"; Worksheet: \"Sheet2\" ]"
+  }
+ ]
+}

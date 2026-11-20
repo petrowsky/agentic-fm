@@ -136,9 +136,8 @@ def test_a_no_path_line_never_puts_a_token_into_the_path():
 def test_our_line_round_trips_the_whole_step():
     # Lossy by design, as on FileMaker's line: the PDF file options with Save to:
     # Target. Export Records keeps its options with Restore off (hrOffKeepsGated).
-    # FileMaker adds
-    # FileName / WorksheetName / SelectedSheet to an XLSX Profile and writes them
-    # back on paste; the catalog does not model them.
+    # FileMaker writes an XLSX Profile's FileName and WorksheetName as "", which
+    # HR->XML leaves out and FileMaker writes back on paste (test_excel_profile_hr.py).
     for c in CASES:
         if c["id"] in ("pdf-target-all", "exp-XLSX"):
             continue
