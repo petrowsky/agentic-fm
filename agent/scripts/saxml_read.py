@@ -2029,6 +2029,15 @@ def _dec_excel(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
 # <ImportField fieldNameRow>. An XML source has an <XML index> (1 file, 2 http, 3
 # calculation) and an <XSL index> (0 none, 1 file, 2 http, 3 calculation); an http
 # source is exported as a text literal, a file source as a path list.
+#
+# A path list is exported one <Location> per entry of FileMaker's stored list, whose
+# separator is ";": a step made in the Specify File dialog with one path per line
+# copies out as "file:a.csv;file:b.csv", while a pasted list holding a line break
+# is one entry and one <Location> with the break inside. An XML file source made in
+# Specify XML and XSL Options copies out the path list in <UniversalPathList> and the
+# first path's file name in <XMLFile> (file:a.xml → a.xml, filemac:/Disk/dir/b.xml →
+# b.xml, $v → $v); <XML index="1"> holds that path list (FM 26.0.3, dialog-made,
+# copied out and exported).
 _IMPORT_SOURCE_KIND = {"1": "File", "2": "Folder", "4": "XMLSource"}
 _IMPORT_XML_TYPE = {"1": "XMLFile", "2": "XMLHttp", "3": "XMLCalculation"}
 _IMPORT_XSL_TYPE = {"0": "NoXSL", "1": "XSLFile", "2": "XSLHttp", "3": "XSLCalculation"}
@@ -2052,10 +2061,20 @@ _IMPORT_OPTION_ATTRS = (
 
 
 def _path_list_text(upl: ET.Element | None) -> str:
-    """A SaXML ``<UniversalPathList>``'s paths as FileMaker's path list (one per line)."""
+    """A SaXML ``<UniversalPathList>``'s paths as FileMaker's stored path list
+    (``;``-separated)."""
     if upl is None:
         return ""
-    return "\n".join(loc.text or "" for loc in upl.iter("Location"))
+    return ";".join(loc.text or "" for loc in upl.iter("Location"))
+
+
+def _path_file_name(path: str) -> str:
+    """A path cut to its file name the way FileMaker writes an XML file source's
+    ``<XMLFile>``: after the last ``/``, else after the prefix's ``:``."""
+    cut = path.rfind("/")
+    if cut < 0:
+        cut = path.find(":")
+    return path[cut + 1:]
 
 
 def _import_http_source(entry: CatalogEntry, src: ET.Element) -> str:
@@ -2092,14 +2111,18 @@ def _import_profile(entry: CatalogEntry, dsr: ET.Element, imf: ET.Element | None
     xml_index, xsl_index = xml_src.get("index", ""), xsl_src.get("index", "")
     if xml_index not in _IMPORT_XML_TYPE or xsl_index not in _IMPORT_XSL_TYPE:
         raise UnsupportedSaXML(f"{entry.name}: unknown XML source index {xml_index!r} / XSL {xsl_index!r}")
-    if xml_index == "1":
+    xml_paths = [loc.text or "" for loc in xml_src.iter("Location")]
+    if xml_index == "1" and not xml_paths:
         # FileMaker exports the step's path list here, never its <XMLFile>: a pasted
-        # XMLFile exports as an empty list and a stray path list in its place.
+        # XMLFile with no path list beside it exports as an empty list.
         raise UnsupportedSaXML(
-            f"{entry.name}: FileMaker's Save as XML does not export an XML file source")
+            f"{entry.name}: FileMaker's Save as XML does not export an XML file source "
+            "given without a path list")
     prof.set("XMLType", _IMPORT_XML_TYPE[xml_index])
     prof.set("XSLType", _IMPORT_XSL_TYPE[xsl_index])
-    if xml_index == _IMPORT_HTTP_INDEX:
+    if xml_index == "1":
+        ET.SubElement(prof, "XMLFile").text = _path_file_name(xml_paths[0])
+    elif xml_index == _IMPORT_HTTP_INDEX:
         ET.SubElement(prof, "XMLHttp").text = _import_http_source(entry, xml_src)
     elif _calc_of(xml_src):
         ET.SubElement(ET.SubElement(prof, "XMLCalc"), "Calculation").text = _calc_of(xml_src)
@@ -2151,8 +2174,15 @@ def _dec_import(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         prof_param = v.param(xml="Profile")
         v.set(_render_group_element(_import_profile(entry, dsr, im),
                                     prof_param.raw.get("fields") or []), xml="Profile")
+        xml_src = dsr.find("XML")
         if kind != "XMLSource":
             path = _path_list_text(dsr.find("UniversalPathList"))
+        elif xml_src is not None and xml_src.get("index") == "1":
+            # An XML file source keeps its path list beside the Profile's <XMLFile>.
+            path = _path_list_text(xml_src.find("UniversalPathList"))
+        else:
+            path = ""
+        if path:
             v.set(_quoted_text_token(v.param(xml="UniversalPathList"), path),
                   xml="UniversalPathList")
     if im is not None:
