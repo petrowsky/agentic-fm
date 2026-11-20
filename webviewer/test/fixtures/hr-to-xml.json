@@ -80,7 +80,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"214\" name=\"Perform SQL Query by Natural Language\">\n    <Option state=\"False\"/>\n    <Stream state=\"False\"/>\n    <UniversalPathList type=\"Embedded\"/>\n    <PerformSQLQuerybyNaturalLanguage>\n    <AccountName>\n      <Calculation><![CDATA[\"account_name\"]]></Calculation>\n    </AccountName>\n    <Model>\n      <Calculation><![CDATA[\"model\"]]></Calculation>\n    </Model>\n    <PromptMessage>\n      <Calculation><![CDATA[\"prompt\"]]></Calculation>\n    </PromptMessage>\n    <OptionsSelectionType>By List</OptionsSelectionType>\n    <Action>Query</Action>\n    <TablesSelectionType>By List</TablesSelectionType>\n    <TableAliases/>\n    </PerformSQLQuerybyNaturalLanguage>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Perform Semantic Find.xml": {
-    "hr": "Perform Semantic Find [ Target field: <Table Missing> ; Query by: Natural language ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Text: \"search text\" ; Return count: 10 ; Cosine similarity condition: greater than ; Record set: Current found set ; Cosine similarity value: \"0.8\" ]",
+    "hr": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Text: \"search text\" ; Record set: Current found set ; Target field: <Table Missing> ; Return count: 10 ; Cosine similarity condition: greater than ; Cosine similarity value: \"0.8\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\">\n    <UniversalPathList type=\"Embedded\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMSemanticFind>\n    <Query type=\"1\"/>\n    <AccountName>\n      <Calculation><![CDATA[\"account_name\"]]></Calculation>\n    </AccountName>\n    <LLMEmbeddingModel>\n      <Calculation><![CDATA[\"model\"]]></Calculation>\n    </LLMEmbeddingModel>\n    <Text>\n      <Calculation><![CDATA[\"search text\"]]></Calculation>\n    </Text>\n    <Count>\n      <Calculation><![CDATA[10]]></Calculation>\n    </Count>\n    <Condition type=\"1\"/>\n    <Records type=\"2\"/>\n    <Threshold>\n      <Calculation><![CDATA[\"0.8\"]]></Calculation>\n    </Threshold>\n    <SaveResult>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    </SaveResult>\n    </LLMSemanticFind>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Set AI Call Logging.xml": {
@@ -164,8 +164,8 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\">\n    <CallbackScriptState value=\"Continue\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n    <Script id=\"0\" name=\"\"/>\n    <CallbackScript>\n      <ScriptParameter>\n        <Calculation><![CDATA[$optional_parameter]]></Calculation>\n      </ScriptParameter>\n    </CallbackScript>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script on Server.xml": {
-    "hr": "Perform Script on Server [ Wait for completion: On ; $optional_parameter ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"164\" name=\"Perform Script on Server\">\n    <WaitForCompletion state=\"True\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n    <Script id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "hr": "Perform Script on Server [ Parameter: $optional_parameter ; Wait for completion: On ]",
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"164\" name=\"Perform Script on Server\">\n    <WaitForCompletion state=\"True\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script.xml": {
     "hr": "Perform Script [ Parameter: $parameter ]",

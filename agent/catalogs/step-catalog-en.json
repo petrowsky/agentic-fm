@@ -2892,7 +2892,8 @@
         "omitWhenEmpty": true,
         "required": false,
         "hrSlot": 3,
-        "notes": "Sibling. For DataTable source only. <Table id name/> table-occurrence reference, rendered in HR as the quoted TO name (a bare positional token: `Training Data: Table ; \"Invoices\" ;`). Uses the generic tableOccurrence grammar (was type:complex, which rendered/emitted nothing so the token was dropped) — its label-less read yields the quoted TO name and its emit resolves the TO id/name through context. omitWhenEmpty: present-driven, so the TrainingFile branch (no table token) emits no <Table> and derives Option=False via the hrHidden-boolean gate; the DataTable branch's token drives Option=True. visibleWhen Option=True gates the read (configured DataTable stores Option state=True). Live-verified against FM 26.0.2 copy-back (adhoc-2026-09-20-finetune-training-table-hr-token-dropped)."
+        "fmLineCurly": true,
+        "notes": "FileMaker's line draws the name curly-quoted, `“Invoices”` (fmLineCurly; FM 26.0.3). Sibling. For DataTable source only. <Table id name/> table-occurrence reference, rendered in HR as the quoted TO name (a bare positional token: `Training Data: Table ; \"Invoices\" ;`). Uses the generic tableOccurrence grammar (was type:complex, which rendered/emitted nothing so the token was dropped) — its label-less read yields the quoted TO name and its emit resolves the TO id/name through context. omitWhenEmpty: present-driven, so the TrainingFile branch (no table token) emits no <Table> and derives Option=False via the hrHidden-boolean gate; the DataTable branch's token drives Option=True. visibleWhen Option=True gates the read (configured DataTable stores Option state=True). Live-verified against FM 26.0.2 copy-back."
       },
       {
         "xmlElement": "Field",
@@ -6670,13 +6671,30 @@
     "selfClosing": false,
     "params": [
       {
+        "xmlElement": "Calculated",
+        "type": "namedCalc",
+        "hrLabel": "Specified",
+        "required": false,
+        "hrSlot": 1,
+        "fmLineEmptyAs": "From list",
+        "fmLineLead": "Specified: By name",
+        "fmLineLabel": "",
+        "note": "Specified: By name, the script name calculation; absent for Specified: From list, where the <Script> names the script. FileMaker writes it first and draws `Specified: By name ; <calculation>` with no script token, and `<script> ; Specified: From list` without it (fmLineLead, fmLineLabel \"\", fmLineEmptyAs; FM 26.0.3)."
+      },
+      {
         "xmlElement": "Script",
         "type": "script",
         "hrLabel": null,
         "required": false,
         "omitWhenEmpty": true,
+        "hrSlot": 0,
+        "fmLineCurly": true,
+        "fmLineEmptyAs": "<unknown>",
+        "fmLineHiddenWhen": [
+          { "param": "Calculated", "empty": false }
+        ],
         "fromFileElement": "FileReference",
-        "note": "Present-driven: the unspecified target (<Script id=\"0\" name=\"\"/>) is omitted to match FM, which drops the empty <Script> on paste. Listed first to match the advertised hrSignature order (script name is the leading positional token). fromFileElement enables the cross-file grammar: FM renders a call into another file as the positional token `\"NAME\" from file: \"FILE\"` (curly-quoted, plus a `Specified: From list` mode label); the converter splits that into a <FileReference name=\"FILE\"> sibling carrying a <UniversalPathList>file:FILE</UniversalPathList> child, emitted before a name-only <Script name=\"NAME\"/>, and re-emits the `from file:` clause on decompile. FileMaker binds the reference by the external-data-source name when one of that name exists in the destination, so the path is ignored and an in-solution cross-file call is unaffected; when the destination does not yet reference the file, the UniversalPathList child preserves the file name (`from file: \"FILE\"`) and FileMaker raises its normal locate prompt, instead of a name-only reference silently dropping the file (`from file: \"\"`). The path uses the display name, the only value available offline. The cross-file script's binding id lives in the other file (absent from the current-file context), so the script shows <unknown> until re-bound — the file + name survive intact. Same-file calls (no `from file:` clause) are unaffected."
+        "note": "Present-driven: the unspecified target (<Script id=\"0\" name=\"\"/>) is omitted to match FM, which drops the empty <Script> on paste. hrSlot 0: the script name is the leading positional token. FileMaker's line draws the name curly-quoted (`“Sandbox”`), no <Script> as `<unknown>` and an unresolved name as `“<unknown>”` (the name FileMaker stores for it); a By name call draws no script token (fmLineCurly, fmLineEmptyAs, fmLineHiddenWhen; FM 26.0.3). fromFileElement enables the cross-file grammar: FM renders a call into another file as the positional token `\"NAME\" from file: \"FILE\"` (curly-quoted, plus a `Specified: From list` mode label); the converter splits that into a <FileReference name=\"FILE\"> sibling carrying a <UniversalPathList>file:FILE</UniversalPathList> child, emitted before a name-only <Script name=\"NAME\"/>, and re-emits the `from file:` clause on decompile. FileMaker binds the reference by the external-data-source name when one of that name exists in the destination, so the path is ignored and an in-solution cross-file call is unaffected; when the destination does not yet reference the file, the UniversalPathList child preserves the file name (`from file: \"FILE\"`) and FileMaker raises its normal locate prompt, instead of a name-only reference silently dropping the file (`from file: \"\"`). The path uses the display name, the only value available offline. The cross-file script's binding id lives in the other file (absent from the current-file context), so the script shows <unknown> until re-bound — the file + name survive intact. Same-file calls (no `from file:` clause) are unaffected."
       },
       {
         "xmlElement": "Calculation",
@@ -6684,7 +6702,9 @@
         "hrLabel": "Parameter",
         "required": false,
         "omitWhenEmpty": true,
-        "note": "The script parameter. hrLabel \"Parameter\" makes the label pass claim `Parameter: value` on compile and the calc-label emit print `Parameter:` on decompile; omitWhenEmpty drops the <Calculation> when no parameter is given (mirrors Perform Script on Server id 164)."
+        "hrSlot": 2,
+        "fmLineEmptyAs": "   ",
+        "note": "The script parameter. FileMaker's line always draws it, `Parameter:    ` when empty (fmLineEmptyAs; FM 26.0.3). hrLabel \"Parameter\" makes the label pass claim `Parameter: value` on compile and the calc-label emit print `Parameter:` on decompile; omitWhenEmpty drops the <Calculation> when no parameter is given (mirrors Perform Script on Server id 164)."
       }
     ],
     "hrSignature": "[ \"ScriptName\" [from file: \"FileName\"] ; Parameter: value ]",
@@ -6706,7 +6726,11 @@
         "type": "namedCalc",
         "hrLabel": "Specified",
         "required": false,
-        "note": "Present when Specified: By name; holds the script name calculation. Omit when using Specified: From list."
+        "hrSlot": 1,
+        "fmLineEmptyAs": "From list",
+        "fmLineLead": "Specified: By name",
+        "fmLineLabel": "",
+        "note": "Present when Specified: By name; holds the script name calculation. Omit when using Specified: From list. FileMaker draws `Specified: By name ; <calculation>` with no script token, and `<script> ; Specified: From list` without it (fmLineLead, fmLineLabel \"\", fmLineEmptyAs; FM 26.0.3)."
       },
       {
         "xmlElement": "WaitForCompletion",
@@ -6714,6 +6738,7 @@
         "hrLabel": "Wait for completion",
         "xmlAttr": "state",
         "required": false,
+        "hrSlot": 3,
         "defaultValue": "True",
         "hrEnumValues": {
           "True": "On",
@@ -6724,14 +6749,25 @@
         "xmlElement": "Calculation",
         "type": "calculation",
         "hrLabel": "Parameter",
-        "required": false
+        "required": false,
+        "omitWhenEmpty": true,
+        "hrSlot": 2,
+        "fmLineEmptyAs": "   ",
+        "note": "The script parameter, labeled (omitWhenEmpty) so a bare script name is never read as it; absent when empty, as FileMaker stores it. FileMaker's line always draws it, `Parameter:    ` when empty (fmLineEmptyAs; FM 26.0.3)."
       },
       {
         "xmlElement": "Script",
         "type": "script",
         "hrLabel": null,
         "required": false,
-        "note": "Present when Specified: From list. Omit when using Specified: By name."
+        "omitWhenEmpty": true,
+        "hrSlot": 0,
+        "fmLineCurly": true,
+        "fmLineEmptyAs": "<unknown>",
+        "fmLineHiddenWhen": [
+          { "param": "Calculated", "empty": false }
+        ],
+        "note": "Present when Specified: From list. Omit when using Specified: By name; FileMaker drops an empty <Script> on paste (omitWhenEmpty). FileMaker's line draws it first, curly-quoted (`“Sandbox”`), no <Script> as `<unknown>`, and nothing for a By name call (fmLineCurly, fmLineEmptyAs, fmLineHiddenWhen; FM 26.0.3)."
       }
     ],
     "hrSignature": "[ <script> ; Specified: <From list | By name> ; Parameter: <param> ; Wait for completion: <On/Off> ]",
@@ -6827,6 +6863,7 @@
         "xmlElement": "Field",
         "type": "field",
         "hrLabel": "Target field",
+        "hrSlot": 7,
         "hrLabeled": true,
         "required": false,
         "omitWhenEmpty": true,
@@ -6836,6 +6873,7 @@
         "xmlElement": "Query",
         "type": "enum",
         "hrLabel": "Query by",
+        "hrSlot": 0,
         "xmlAttr": "type",
         "parentElement": "LLMSemanticFind",
         "required": true,
@@ -6854,6 +6892,7 @@
         "xmlElement": "AccountName",
         "type": "namedCalc",
         "hrLabel": "Account Name",
+        "hrSlot": 1,
         "parentElement": "LLMSemanticFind",
         "required": false,
         "note": "Natural language and Image modes only"
@@ -6862,6 +6901,7 @@
         "xmlElement": "LLMEmbeddingModel",
         "type": "namedCalc",
         "hrLabel": "Embedding Model",
+        "hrSlot": 2,
         "parentElement": "LLMSemanticFind",
         "required": false,
         "note": "Natural language and Image modes only"
@@ -6870,6 +6910,7 @@
         "xmlElement": "Text",
         "type": "namedCalc",
         "hrLabel": "Text",
+        "hrSlot": 3,
         "parentElement": "LLMSemanticFind",
         "required": false,
         "note": "Natural language mode only"
@@ -6878,6 +6919,7 @@
         "xmlElement": "File",
         "type": "namedCalc",
         "hrLabel": "Vector",
+        "hrSlot": 4,
         "parentElement": "LLMSemanticFind",
         "required": false,
         "note": "Vector data mode only"
@@ -6886,6 +6928,7 @@
         "xmlElement": "Image",
         "type": "namedCalc",
         "hrLabel": "Image",
+        "hrSlot": 5,
         "parentElement": "LLMSemanticFind",
         "required": false,
         "note": "Image mode only; Calculation holds a field reference"
@@ -6894,6 +6937,7 @@
         "xmlElement": "Count",
         "type": "namedCalc",
         "hrLabel": "Return count",
+        "hrSlot": 8,
         "parentElement": "LLMSemanticFind",
         "required": false
       },
@@ -6901,6 +6945,11 @@
         "xmlElement": "Condition",
         "type": "enum",
         "hrLabel": "Cosine similarity condition",
+        "hrSlot": 9,
+        "fmLineTokenWhen": [
+          { "param": "Condition", "values": ["0", ""], "token": "Cosine similarity condition:" }
+        ],
+        "note": "FileMaker's line draws the label alone for no condition (type 0), `Cosine similarity condition: ;` (fmLineTokenWhen; FM 26.0.3).",
         "xmlAttr": "type",
         "parentElement": "LLMSemanticFind",
         "required": false,
@@ -6923,6 +6972,7 @@
         "xmlElement": "Records",
         "type": "enum",
         "hrLabel": "Record set",
+        "hrSlot": 6,
         "xmlAttr": "type",
         "parentElement": "LLMSemanticFind",
         "required": true,
@@ -6939,6 +6989,8 @@
         "xmlElement": "Threshold",
         "type": "namedCalc",
         "hrLabel": "Cosine similarity value",
+        "hrSlot": 10,
+        "fmLineEmptyAs": "   ",
         "parentElement": "LLMSemanticFind",
         "required": false
       },
@@ -6946,6 +6998,7 @@
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Save result",
+        "hrSlot": 11,
         "parentElement": "LLMSemanticFind/SaveResult",
         "emitEmptyDefault": true,
         "required": false,
