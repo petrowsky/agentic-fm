@@ -359,9 +359,7 @@ def test_saxml_unsupported_fixtures_fail_loud():
     carrying a value the reader cannot attach to any catalog param. Two shapes:
 
     *A boolean with no param to land on.* ``Revert Transaction``'s Condition / Error
-    Code are presence flags for its optional calcs, and ``Print PDF``'s Password / Use
-    print options from / Save print options to belong to params marked ``hrHidden``
-    (which the reader skips, leaving their booleans unclaimed).
+    Code are presence flags for its optional calcs.
 
     *A calculation no address accounts for.* ``Generate Response from Model`` exports
     its Web Viewer call's parameter list as calcs under ``LLMWebScript``, and the

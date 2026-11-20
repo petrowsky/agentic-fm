@@ -75,7 +75,8 @@ python3 agent/scripts/fm_xml_to_snippet.py \
 
 #### Placing a SaXML boolean
 
-A step's booleans are matched by the SaXML `<Boolean type="…">` attribute against the catalog param's `hrLabel`.
+A boolean FileMaker exports under its own element name, `<Parameter type="Restore"><Restore value="True"/>` (Restore on `Print`, `Print Setup` and `Print PDF`), is read by that element first; its value is the stored state.
+Every other boolean is matched by the SaXML `<Boolean type="…">` attribute against the catalog param's `hrLabel`.
 When that fails the reader falls back to position — but **only when exactly one unclaimed `<Parameter><Boolean>` is left**.
 
 The fallback has to be that strict because FileMaker's SaXML carries booleans the catalog does not model as params:
@@ -89,6 +90,11 @@ The fallback has to be that strict because FileMaker's SaXML carries booleans th
 With one candidate there is no choice to get wrong, so the positional read stands — FileMaker omits `type` entirely on single-boolean steps (`Allow User Abort`, `Set Error Capture`) and names it differently from the catalog on others (`Set Error Logging` exports `enabled` against a `Logging` label).
 With more than one it refuses, counting the step as unsupported and emitting a marked placeholder.
 Guessing produces a plausible `<Elem state="…"/>` holding a value that means something else, and nothing downstream can tell.
+
+#### Targets nested in a wrapper, and values no param carries
+
+A field target FileMaker nests under a wrapper `<Parameter>` is read by its measured address (`saxml_read._SAXML_FIELD_ADDRESSES`): `Print PDF`'s source container is `<Parameter type="Source"><Parameter type="Target">`, beside the same shape for its stored print options.
+A step that exports a value no catalog param holds is refused rather than shown without it (`saxml_read._SAXML_UNCARRIED_PARAMS`): `Print PDF`'s `Password`, `UsePrintOptionsFrom` and `SavePrintOptionsTo`.
 
 #### Placing a SaXML calculation
 

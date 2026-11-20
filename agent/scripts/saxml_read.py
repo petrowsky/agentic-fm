@@ -708,6 +708,55 @@ _SAXML_ENUM_ATTRS: dict[str, dict[str, str]] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Field targets FileMaker nests in a wrapper <Parameter>
+# ---------------------------------------------------------------------------
+# A field / fieldOrVariable param whose target is not a top-level ``<Parameter
+# type="Target">`` but sits under a wrapper. The address (the ``_SAXML_CALC_PARAMS``
+# syntax) reaches the ``<Variable>`` or ``<FieldReference>``. A step listed here reads
+# its targets only by address.
+#
+# ``Print PDF``'s source container is ``<Parameter type="Source"><Parameter
+# type="Target">``, beside the same shape under ``UsePrintOptionsFrom`` /
+# ``SavePrintOptionsTo``, which belong to no param; a positional read would take one of
+# those. With a path stored FileMaker exports no ``Source`` at all, although its
+# clipboard copy keeps the container (FileMaker Pro 26.0.3).
+_SAXML_FIELD_ADDRESSES: dict[str, dict[str, str]] = {
+    "Print PDF": {"Field": "Source/Target"},
+}
+
+
+# ---------------------------------------------------------------------------
+# Values no catalog param carries
+# ---------------------------------------------------------------------------
+# SaXML ``<Parameter type>``s holding a value the catalog has no param for. A step that
+# exports one is refused, so the caller shows FileMaker's own text for it, rather than
+# dropping the value from the step.
+#
+# ``Print PDF``: ``Password`` (a calculation), ``UsePrintOptionsFrom`` and
+# ``SavePrintOptionsTo`` (targets) live in its ``PrintSettings``, which the catalog does
+# not read. FileMaker exports each only while its flag (``Password`` / ``Use print
+# options from`` / ``Save print options to``) is True, and resets a flag pasted True
+# without its value (FileMaker Pro 26.0.3).
+_SAXML_UNCARRIED_PARAMS: dict[str, frozenset[str]] = {
+    "Print PDF": frozenset({"Password", "UsePrintOptionsFrom", "SavePrintOptionsTo"}),
+}
+
+
+def _addressed_target(
+    sparams: list[ET.Element], consumed: list[bool], address: str
+) -> str:
+    """The token of the first ``<Variable>`` / ``<FieldReference>`` at ``address`` whose
+    top-level param is unconsumed (that param is consumed); '' when there is none."""
+    for tag in ("Variable", "FieldReference"):
+        for i, node in _addressed_nodes(sparams, address, tag):
+            if consumed[i]:
+                continue
+            consumed[i] = True
+            return _target_token(node)
+    return ""
+
+
 def _take_labeled_boolean(
     sparams: list[ET.Element], consumed: list[bool], claimed: set[int], label: str
 ) -> ET.Element | None:
@@ -1006,6 +1055,12 @@ def _extract_simple(
                 return loc.text or ""
         return ""
 
+    if ptype in ("field", "fieldOrVariable"):
+        field_address = _SAXML_FIELD_ADDRESSES.get(entry.name)
+        if field_address is not None:
+            address = field_address.get(param_key(param))
+            return _addressed_target(sparams, consumed, address) if address else ""
+
     if ptype == "field":
         for i, sp in enumerate(sparams):
             if consumed[i]:
@@ -1095,6 +1150,20 @@ def _extract_simple(
         return ""
 
     if ptype == "boolean":
+        # A boolean FileMaker exports under its own element name,
+        # ``<Parameter type="E"><E value="True|False"/>`` (Restore on Print, Print Setup
+        # and Print PDF): the value is the stored state, read before any labeled
+        # <Boolean>, which belong to other params. The emit reads the HR token, which
+        # inverted_hr flips.
+        for i, sp in enumerate(sparams):
+            if consumed[i] or sp.get("type") != param.xml_element:
+                continue
+            own = sp.find(param.xml_element)
+            v = own.get("value") if own is not None else None
+            if v not in ("True", "False"):
+                continue
+            consumed[i] = True
+            return "On" if (v == "True") != bool(param.inverted_hr) else "Off"
         # Match by the SaXML <Boolean type="…"> attribute against the catalog hrLabel:
         # a <Parameter>'s own boolean first, then one FileMaker nests inside another
         # param's value (``Exit after last`` in Go to Record/Request/Page's Next
@@ -2429,6 +2498,12 @@ def read_saxml_step(
     if dec is not None:
         return disabled, _keep_unread_flag_defaults(entry, dec(entry, step_el)), resolver
     sparams = _params(step_el)
+    uncarried = _SAXML_UNCARRIED_PARAMS.get(entry.name, frozenset())
+    for sp in sparams:
+        if sp.get("type") in uncarried:
+            raise UnsupportedSaXML(
+                f"{entry.name}: no decoder for SaXML parameter {sp.get('type')!r}: "
+                "no catalog param carries its value")
     consumed = [False] * len(sparams)
     claimed: set[int] = set()
     values = [""] * len(entry.params)
@@ -2459,9 +2534,9 @@ def _keep_unread_flag_defaults(entry: CatalogEntry, values: list[str]) -> list[s
 
     In HR an absent flag-style label means off, and the emit reads an empty value
     that way. Here an empty value means the SaXML carried nothing this reader
-    decodes for the param (``Go to Related Record``'s Restore, ``Print``'s
-    ``<Parameter type="Restore">``), which is not the same as off: keep the
-    fresh-step default the emit used to apply, as an explicit token."""
+    decodes for the param (``Go to Related Record``'s Restore), which is not the
+    same as off: keep the fresh-step default the emit used to apply, as an explicit
+    token."""
     out = list(values)
     # A companion a sibling discriminator reveals (Set Window Title's Current file
     # under Current Window) takes its state from that discriminator on emit.
