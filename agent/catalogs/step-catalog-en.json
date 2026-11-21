@@ -1616,8 +1616,8 @@
         "hrLabel": "Profile",
         "required": false,
         "fields": [
-          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set." },
-          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set." },
+          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set.", "fmLineDraw": "labeledQuoted", "fmLineLabel": "Source", "fmLineDrawWhen": "DataType=XLSX, DataType=\"XLS \"" },
+          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set.", "fmLineDraw": "labeledQuoted", "fmLineLabel": "Worksheet", "fmLineDrawWhen": "DataType=XLSX, DataType=\"XLS \"" },
           { "key": "SelectedSheet", "kind": "attr", "xmlAttr": "SelectedSheet", "optional": true, "hint": "Excel source only: the selected sheet's index; 0 when none is set." },
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
@@ -1653,8 +1653,11 @@
         "hrQuoted": true,
         "omitWhenEmpty": true,
         "required": false,
-        "notes": "Source file path or URL. Can be a variable. FileMaker writes no element when there is no path, and none for an XML source, whose sources are in the Profile (omitWhenEmpty; FM 26.0.3). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3).",
-        "fmLineFileName": true
+        "notes": "Source file path or URL. Can be a variable. FileMaker writes no element when there is no path, and none for an XML source, whose sources are in the Profile (omitWhenEmpty; FM 26.0.3). FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3). With an Excel source (Profile DataType XLSX or \"XLS \") it draws the Profile's `Source: \"<FileName>\"; Worksheet: \"<WorksheetName>\"` instead and never the path (fmLineHiddenWhen; FM 26.0.3).",
+        "fmLineFileName": true,
+        "fmLineHiddenWhen": [
+          { "param": "Profile", "field": "DataType", "values": ["XLSX", "XLS "] }
+        ]
       },
       {
         "xmlElement": "ImportOptions",
@@ -4421,8 +4424,8 @@
         "hrLabel": "Profile",
         "required": false,
         "fields": [
-          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set." },
-          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set." },
+          { "key": "FileName", "kind": "attr", "xmlAttr": "FileName", "optional": true, "hint": "Excel source (DataType XLSX or \"XLS \") only: the file name FileMaker draws as the step's Source; \"\" when none is set.", "fmLineDraw": "labeledQuoted", "fmLineLabel": "Source", "fmLineDrawWhen": "DataType=XLSX, DataType=\"XLS \"" },
+          { "key": "WorksheetName", "kind": "attr", "xmlAttr": "WorksheetName", "optional": true, "hint": "Excel source only: the worksheet FileMaker draws as the step's Worksheet; \"\" when none is set.", "fmLineDraw": "labeledQuoted", "fmLineLabel": "Worksheet", "fmLineDrawWhen": "DataType=XLSX, DataType=\"XLS \"" },
           { "key": "SelectedSheet", "kind": "attr", "xmlAttr": "SelectedSheet", "optional": true, "hint": "Excel source only: the selected sheet's index; 0 when none is set." },
           { "key": "FieldDelimiter", "kind": "attr", "xmlAttr": "FieldDelimiter", "defaultValue": "\t" },
           { "key": "IsPredefined", "kind": "attr", "xmlAttr": "IsPredefined", "defaultValue": "-1" },
@@ -4459,10 +4462,11 @@
         "omitWhenEmpty": true,
         "fmLineFileName": true,
         "fmLineHiddenWhen": [
-          { "param": "DataSourceType", "values": ["XMLSource", "Folder"] }
+          { "param": "DataSourceType", "values": ["XMLSource", "Folder"] },
+          { "or": true, "param": "Profile", "field": "DataType", "values": ["XLSX", "XLS "] }
         ],
         "required": false,
-        "notes": "File path, folder path, or URL. Can be a variable. FileMaker writes no element when it is given none (omitWhenEmpty), and an XML source's sources are in the Profile. A path pasted next to an XML source is kept but not drawn on FileMaker's line, which draws the Profile's sources instead, and a folder source draws nothing in the path slot (fmLineHiddenWhen; FM 26.0.3). Otherwise FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.csv draws “a.csv”, a path ending in / draws nothing (fmLineFileName; FM 26.0.3)."
+        "notes": "File path, folder path, or URL. Can be a variable. FileMaker writes no element when it is given none (omitWhenEmpty), and an XML source's sources are in the Profile. A path pasted next to an XML source is kept but not drawn on FileMaker's line, which draws the Profile's sources instead, and a folder source draws nothing in the path slot (fmLineHiddenWhen; FM 26.0.3). Otherwise FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.csv draws “a.csv”, a path ending in / draws nothing (fmLineFileName; FM 26.0.3). With an Excel source (Profile DataType XLSX or \"XLS \"), for a file or folder source alike, it draws the Profile's Source and Worksheet instead and never the path (the second fmLineHiddenWhen run; FM 26.0.3)."
       },
       {
         "xmlElement": "ImportOptions",

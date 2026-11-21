@@ -60,8 +60,8 @@ const roundTrip = (xml: string): string => hrToXml(xmlToHr(snippet(xml))).xml;
 
 describe('Excel source Profile', () => {
   it('holds every case', () => {
-    expect(CASES).toHaveLength(16);
-    expect(CASES.filter((c) => c.fm.includes('WorksheetName='))).toHaveLength(15);
+    expect(CASES).toHaveLength(23);
+    expect(CASES.filter((c) => c.fm.includes('WorksheetName='))).toHaveLength(22);
   });
 
   it.each(CASES)("FileMaker's copy-back round-trips ($id)", (c) => {

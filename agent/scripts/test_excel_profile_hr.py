@@ -44,8 +44,8 @@ def _comparable(xml: str) -> tuple:
 
 
 def test_fixture_holds_every_case():
-    assert len(CASES) == 16
-    assert sum("WorksheetName=" in c["fm"] for c in CASES) == 15
+    assert len(CASES) == 23
+    assert sum("WorksheetName=" in c["fm"] for c in CASES) == 22
 
 
 def test_filemakers_copy_back_round_trips():
