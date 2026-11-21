@@ -8506,7 +8506,11 @@
         "defaultValue": "False",
         "flagStyle": true,
         "hrSlot": 3,
-        "note": "Bare flag: FileMaker draws 'Automatically open' after the path when state=True, nothing when False (flagStyle, hrSlot; FM 26.0.3)."
+        "fmLineHiddenWhen": [
+          { "param": "UniversalPathList", "empty": true },
+          { "param": "Profile", "empty": true }
+        ],
+        "note": "Bare flag: FileMaker draws 'Automatically open' after the path when state=True, nothing when False (flagStyle, hrSlot; FM 26.0.3). With no path and no <Profile> FileMaker draws no flag, Restore on or off, but keeps state=True on copy-back (fmLineHiddenWhen; FM 26.0.3); the converter's own HR still prints it."
       },
       {
         "xmlElement": "CreateEmail",
@@ -8517,7 +8521,11 @@
         "defaultValue": "False",
         "flagStyle": true,
         "hrSlot": 4,
-        "note": "Bare flag: FileMaker draws 'Create email' after 'Automatically open' when state=True, nothing when False (flagStyle, hrSlot; FM 26.0.3)."
+        "fmLineHiddenWhen": [
+          { "param": "UniversalPathList", "empty": true },
+          { "param": "Profile", "empty": true }
+        ],
+        "note": "Bare flag: FileMaker draws 'Create email' after 'Automatically open' when state=True, nothing when False (flagStyle, hrSlot; FM 26.0.3). With no path and no <Profile> FileMaker draws no flag, Restore on or off, but keeps state=True on copy-back (fmLineHiddenWhen; FM 26.0.3); the converter's own HR still prints it."
       },
       {
         "xmlElement": "Profile",
@@ -8600,7 +8608,15 @@
         },
         "hrSlot": 5,
         "enumValues": ["BrowsedRecords", "CurrentRecord"],
-        "note": "A step pasted with no <SaveType> draws the same line as BrowsedRecords; HR->XML writes BrowsedRecords for it, as the Steps panel does (FM 26.0.3, pasted and read back)."
+        "fmLineHiddenWhen": [
+          { "param": "Restore", "values": ["False"] },
+          { "param": "UniversalPathList", "empty": true },
+          { "param": "Profile", "empty": true }
+        ],
+        "fmLineTokenWhen": [
+          { "param": "Restore", "values": ["False"], "token": "Records being browsed" }
+        ],
+        "note": "A step pasted with no <SaveType> draws the same line as BrowsedRecords; HR->XML writes BrowsedRecords for it, as the Steps panel does (FM 26.0.3, pasted and read back). FileMaker draws the stored records source only while Restore is on; with Restore off it draws `Records being browsed` for either value (fmLineTokenWhen), and nothing when the step also has no path and no <Profile> (fmLineHiddenWhen), keeping CurrentRecord on copy-back (FM 26.0.3); the converter's own HR prints the stored value."
       },
       {
         "xmlElement": "UseFieldNames",
