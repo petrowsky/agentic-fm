@@ -490,6 +490,20 @@ function resolveEnumXmlValue(param: GrammarParam, hrValue: string): string {
   return hrValue === '' ? (param.defaultValue ?? '') : hrValue;
 }
 
+// An enum's `fmLineEmptyAs` token read back as no value: what FileMaker's own line
+// draws for the enum when the step holds none (Go to List of Records
+// `Animation: None`, where FileMaker writes no element). Never a spelling of one of
+// the enum's own values; any other value is returned as is.
+function fmLineEnumEmptyRead(param: GrammarParam, value: string): string {
+  const as = param.raw.fmLineEmptyAs;
+  if (param.type !== 'enum' || typeof as !== 'string' || !trim(as)) return value;
+  const v = trim(value);
+  if (!ciEquals(v, trim(as))) return value;
+  const names = [...rawStrArr(param.raw, 'enumValues'), ...Object.values(param.hrEnumValues)];
+  if (names.some((n) => !!n && ciEquals(v, n))) return value;
+  return '';
+}
+
 // HR->XML counterpart of catalog-grammar's paramVisible: whether `param` passes its
 // `visibleWhen` gate given the sibling param's resolved value from the parsed HR
 // `values`. An enum sibling's HR token is resolved to its FM XML value (so "Custom"
@@ -865,7 +879,7 @@ function matchParamValues(
           const t = trim(hrParams[i]);
           if (startsWithCi(t, prefix)) {
             consumed[i] = true;
-            values[pi] = trim(t.slice(prefix.length));
+            values[pi] = fmLineEnumEmptyRead(param, trim(t.slice(prefix.length)));
             gotToken[pi] = true;
             resolved[pi] = true;
             break;

@@ -3536,7 +3536,43 @@
         "hrLabel": "Animation",
         "xmlAttr": "value",
         "required": false,
-        "notes": "See animation-enums.md for all values. Mutually exclusive with New window mode."
+        "enumValues": [
+          "SlideFromLeft",
+          "SlideFromRight",
+          "SlideFromBottom",
+          "SlideToLeft",
+          "SlideToRight",
+          "SlideToBottom",
+          "FlipFromLeft",
+          "FlipFromRight",
+          "ZoomIn",
+          "ZoomOut",
+          "CrossDissolve"
+        ],
+        "hrEnumValues": {
+          "SlideFromLeft": "Slide in from Left",
+          "SlideFromRight": "Slide in from Right",
+          "SlideFromBottom": "Slide in from Bottom",
+          "SlideToLeft": "Slide out to Left",
+          "SlideToRight": "Slide out to Right",
+          "SlideToBottom": "Slide out to Bottom",
+          "FlipFromLeft": "Flip from Left",
+          "FlipFromRight": "Flip from Right",
+          "ZoomIn": "Zoom In",
+          "ZoomOut": "Zoom Out",
+          "CrossDissolve": "Cross Dissolve"
+        },
+        "omitWhenEmpty": true,
+        "fmLineEmptyAs": "None",
+        "fmLineHiddenWhen": [
+          {
+            "param": "ShowInNewWindow",
+            "values": [
+              "True"
+            ]
+          }
+        ],
+        "notes": "FileMaker writes one of enumValues and draws its hrEnumValues label; with no animation it writes no <Animation> (pasted None or an empty value is dropped) and draws `Animation: None` (fmLineEmptyAs, read back as no animation; omitWhenEmpty). With New window on it keeps the animation but draws none (fmLineHiddenWhen). Save a Copy as XML writes <Animation name=\"<label>\" value=\"<n>\"/>, name=\"None\" for none (FM 26.0.3). FileMaker Go plays it."
       },
       {
         "xmlElement": "ShowInNewWindow",

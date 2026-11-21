@@ -1257,8 +1257,9 @@ def _extract_simple(
                 if anim is not None:
                     consumed[i] = True
                     raw = anim.get("name", "")
-                    # FM stores <Animation name="None"> in SaXML but omits the value in
-                    # its fmxmlsnippet (empty <Animation value=""/>); mirror that.
+                    # FM stores <Animation name="None"> in SaXML and writes no
+                    # <Animation> in its fmxmlsnippet: None reads as no value. Any
+                    # other name is the value's display label.
                     if raw == "None":
                         return ""
                     return param.hr_enum_values.get(raw, raw)

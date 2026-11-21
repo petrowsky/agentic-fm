@@ -692,6 +692,23 @@ def _resolve_enum_xml_value(param: StepParam, hr_value: str) -> str:
     return (param.default_value or "") if hr_value == "" else hr_value
 
 
+def _fm_line_enum_empty_read(param: StepParam, value: str) -> str:
+    """An enum's ``fmLineEmptyAs`` token read back as no value: what FileMaker's own
+    line draws for the enum when the step holds none (Go to List of Records
+    ``Animation: None``, where FileMaker writes no element). Never a spelling of one
+    of the enum's own values; any other value is returned as is."""
+    as_ = param.raw.get("fmLineEmptyAs")
+    if param.type != "enum" or not isinstance(as_, str) or not _trim(as_):
+        return value
+    v = _trim(value)
+    if not _ci_equals(v, _trim(as_)):
+        return value
+    names = _raw_str_arr(param.raw, "enumValues") + list(param.hr_enum_values.values())
+    if any(n and _ci_equals(v, n) for n in names):
+        return value
+    return ""
+
+
 def _param_visible_hr(entry: CatalogEntry, values: list[str], param: StepParam) -> bool:
     """HR->XML counterpart of catalog_grammar.param_visible: whether ``param`` passes
     its ``visibleWhen`` gate given the sibling param's resolved value from the parsed
@@ -1072,7 +1089,7 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                     t = _trim(hr_params[i])
                     if _starts_with_ci(t, prefix):
                         consumed[i] = True
-                        values[pi] = _trim(t[len(prefix) :])
+                        values[pi] = _fm_line_enum_empty_read(param, _trim(t[len(prefix) :]))
                         got_token[pi] = True
                         resolved[pi] = True
                         break

@@ -73,10 +73,6 @@ def _rest(xml: str) -> list:
     for c in _step(xml):
         if c.tag in ("DisableStepCollapsed", "NewWndStyles") + _CALCS:
             continue
-        # Go to List of Records' HR -> XML writes an empty <Animation value=""/>,
-        # which FileMaker drops on paste (a separate, open defect).
-        if c.tag == "Animation" and not c.get("value"):
-            continue
         calc = c.find("Calculation")
         out.append((c.tag, tuple(sorted((k, v) for k, v in c.attrib.items() if k != "id")),
                     (calc.text or "") if calc is not None else ""))
