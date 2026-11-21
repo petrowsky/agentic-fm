@@ -583,6 +583,56 @@ def _parse_group_kv(body: str) -> dict[str, str]:
     return kv
 
 
+def _default_when_given(f: dict[str, Any], kv: dict[str, str]) -> tuple[str, str]:
+    """The (value, sibling key) a field's ``defaultWhenGiven`` names for the first
+    sibling ``kv`` holds non-empty; ("", "") when it has none or none is given.
+
+    ``defaultWhenGiven`` is written in the group's own ``key=value, …`` grammar and
+    read in catalog order: Import Records' DataType is ``"XML "`` once an XML source
+    key is given, since FileMaker drops an XML source whose DataType or XMLType it
+    is left to supply."""
+    spec = _raw_str(f, "defaultWhenGiven")
+    if not spec:
+        return "", ""
+    for item in _split_top_level_commas(spec):
+        eq = item.find("=")
+        if eq == -1:
+            continue
+        key = _trim(item[:eq])
+        if _trim(kv.get(_lower_key(key), "")):
+            return _group_unquote_value(_trim(item[eq + 1 :])), key
+    return "", ""
+
+
+def default_when_given_conflicts(entry: CatalogEntry, values: list[str]) -> list[str]:
+    """One warning per top-level attrGroup attribute the HR sets to a value other
+    than its plain default and other than the one its ``defaultWhenGiven`` requires
+    for a given sibling: the emit keeps the HR's value, and FileMaker drops the
+    sibling."""
+    out: list[str] = []
+    for pi, p in enumerate(entry.params):
+        if pi >= len(values) or p.type != "attrGroup" or p.group_fields or not _trim(values[pi]):
+            continue
+        kv = _parse_group_kv(values[pi])
+        for f in _raw_arr(p.raw, "fields"):
+            if _raw_str(f, "kind") != "attr" or not _raw_str(f, "defaultWhenGiven"):
+                continue
+            raw = kv.get(_lower_key(_raw_str(f, "key")), "")
+            if not raw:
+                continue
+            required, sibling = _default_when_given(f, kv)
+            given = _group_unquote_value(raw)
+            if not required or given in (required, _raw_str(f, "defaultValue")):
+                continue
+            group = p.hr_label or p.xml_element
+            key = _raw_str(f, "key")
+            out.append(
+                f'In {entry.name}, {group} gives {sibling}, which needs {key}="{required}", '
+                f'not "{given}": FileMaker drops {sibling} otherwise. {key} was written as given.'
+            )
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Raw-facet accessors (the untyped tail on StepParam.raw)
 # ---------------------------------------------------------------------------
@@ -1540,9 +1590,14 @@ def _emit_group_element(
             )
             continue
         if kind == "attr":
-            if _raw_bool(f, "optional") and not present:
+            # A defaultWhenGiven value stands in for an absent or plain-default
+            # attribute once its sibling is given.
+            given = _group_unquote_value(it) if present else ""
+            required, _ = _default_when_given(f, kv)
+            takes_required = bool(required) and (not present or given == default)
+            if _raw_bool(f, "optional") and not present and not takes_required:
                 continue
-            v = _group_unquote_value(it) if present else _raw_str(f, "defaultValue")
+            v = required if takes_required else given if present else default
             attrs += " " + _raw_str(f, "xmlAttr") + '="' + esc_xml_attr(v) + '"'
         elif kind == "text":
             if present:
@@ -1815,6 +1870,8 @@ def convert_step_with_catalog(
     """Emit one step's fmxmlsnippet XML from its per-param ``values[]`` token array."""
     params = entry.params
     values = list(values) + [""] * max(0, len(params) - len(values))
+    for message in default_when_given_conflicts(entry, values):
+        warnings.warn(message, stacklevel=2)
 
     # mirrorOf: FileMaker writes this param as a copy of a field inside a sibling
     # attrGroup, so it takes that field's value (Create PDF [ Document: Title="t",

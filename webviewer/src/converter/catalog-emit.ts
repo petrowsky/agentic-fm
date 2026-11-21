@@ -1308,6 +1308,58 @@ function emitFieldOrVariableTarget(
 }
 
 // ── attrGroup / repeatGroup ──────────────────────────────────────────────────
+/**
+ * The [value, sibling key] a field's `defaultWhenGiven` names for the first
+ * sibling `kv` holds non-empty; ['', ''] when it has none or none is given.
+ * `defaultWhenGiven` is written in the group's own `key=value, …` grammar and
+ * read in catalog order: Import Records' DataType is "XML " once an XML source
+ * key is given, since FileMaker drops an XML source whose DataType or XMLType it
+ * is left to supply.
+ */
+function defaultWhenGiven(f: Rec, kv: Map<string, string>): [string, string] {
+  const spec = rawStr(f, 'defaultWhenGiven');
+  if (!spec) return ['', ''];
+  for (const item of splitTopLevelCommas(spec)) {
+    const eq = item.indexOf('=');
+    if (eq === -1) continue;
+    const key = trim(item.slice(0, eq));
+    if (trim(kv.get(lowerKey(key)) ?? '') !== '') {
+      return [groupUnquoteValue(trim(item.slice(eq + 1))), key];
+    }
+  }
+  return ['', ''];
+}
+
+/**
+ * One warning per top-level attrGroup attribute the HR sets to a value other
+ * than its plain default and other than the one its `defaultWhenGiven` requires
+ * for a given sibling: the emit keeps the HR's value, and FileMaker drops the
+ * sibling.
+ */
+export function defaultWhenGivenConflicts(entry: GrammarEntry, values: string[]): string[] {
+  const out: string[] = [];
+  entry.params.forEach((p, pi) => {
+    if (pi >= values.length || p.type !== 'attrGroup' || groupFieldsOf(p).length > 0) return;
+    if (trim(values[pi]) === '') return;
+    const kv = parseGroupKV(values[pi]);
+    for (const f of rawArr(p.raw, 'fields')) {
+      if (rawStr(f, 'kind') !== 'attr' || !rawStr(f, 'defaultWhenGiven')) continue;
+      const raw = kv.get(lowerKey(rawStr(f, 'key'))) ?? '';
+      if (raw === '') continue;
+      const [required, sibling] = defaultWhenGiven(f, kv);
+      const given = groupUnquoteValue(raw);
+      if (required === '' || given === required || given === rawStr(f, 'defaultValue')) continue;
+      const group = p.hrLabel || p.xmlElement;
+      const key = rawStr(f, 'key');
+      out.push(
+        `In ${entry.name}, ${group} gives ${sibling}, which needs ${key}="${required}", ` +
+          `not "${given}": FileMaker drops ${sibling} otherwise. ${key} was written as given.`,
+      );
+    }
+  });
+  return out;
+}
+
 function emitGroupElement(
   element: string,
   fields: Rec[],
@@ -1352,8 +1404,13 @@ function emitGroupElement(
       continue;
     }
     if (kind === 'attr') {
-      if (rawBool(f, 'optional') && !present) continue;
-      const v = present ? groupUnquoteValue(it!) : rawStr(f, 'defaultValue');
+      // A defaultWhenGiven value stands in for an absent or plain-default
+      // attribute once its sibling is given.
+      const given = present ? groupUnquoteValue(it!) : '';
+      const [required] = defaultWhenGiven(f, kv);
+      const takesRequired = required !== '' && (!present || given === def);
+      if (rawBool(f, 'optional') && !present && !takesRequired) continue;
+      const v = takesRequired ? required : present ? given : def;
       attrs += ` ${rawStr(f, 'xmlAttr')}="${escXmlAttr(v)}"`;
     } else if (kind === 'text') {
       if (present) {
@@ -1604,6 +1661,9 @@ export function convertStepWithCatalog(
   const values = matchParamValues(entry, line.params, (message) =>
     resolver.addWarning(line.lineNumber, message),
   );
+  for (const message of defaultWhenGivenConflicts(entry, values)) {
+    resolver.addWarning(line.lineNumber, message);
+  }
 
   // mirrorOf: FileMaker writes this param as a copy of a field inside a sibling
   // attrGroup, so it takes that field's value (Create PDF [ Document: Title="t",

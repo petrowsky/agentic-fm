@@ -211,6 +211,7 @@ Field-object keys:
 | `requireAttr`  | Marks an attribute FileMaker always serializes.                         |
 | `optional`     | Marks a field that may be absent.                                       |
 | `hint`         | A short meaning of the field's value for an agent writing the step (Import Records' `FieldNameRow`: 0-based, a first row of field names is 0). For tools that list a step's keys; no converter reads it. |
+| `defaultWhenGiven` | On an `attr` field: the value the attribute must hold when the HR gives a named sibling key, in the group's own `key=value, …` grammar, read in order (the first given sibling wins). HR→XML writes it when the attribute is absent or at its plain `defaultValue` (an `optional` attribute included) and reports any other value the HR writes, which it keeps. XML→HR is unchanged. Import Records' and Convert File's Profile: DataType is `"XML "` once XMLType, XMLFile, XMLHttp or XMLCalc is given, XMLType follows the XML source key and XSLType the style sheet key, since FileMaker drops an XML source whose DataType or XMLType it is left to supply. |
 
 `fieldList`-specific entry keys:
 
