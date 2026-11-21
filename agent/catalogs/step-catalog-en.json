@@ -9271,9 +9271,10 @@
         "parentElement": "Attachment",
         "omitWhenEmpty": true,
         "required": false,
-        "note": "Attachment file path(s), wrapped <Attachment><UniversalPathList>; one path per line. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3). A path the cut leaves nothing of (file:dir/) draws `“”` (fmLineCutEmptyAs; FM 26.0.3).",
+        "note": "Attachment file path(s), wrapped <Attachment><UniversalPathList>; one path per line. FileMaker's line draws the path cut to its file name, line breaks as spaces: file:dir/a.txt draws “a.txt”, file:a.txt + file:dir/b.txt draws “b.txt”, $p draws “$p” (fmLineFileName; FM 26.0.3). A path the cut leaves nothing of (file:dir/) draws `“”` (fmLineCutEmptyAs; FM 26.0.3). A list of several `;`-separated paths, as the Specify File dialog stores one, draws their count instead: file:a.txt;file:dir/b.txt draws `2 Attachments` (fmLineListCountAs; FM 26.0.3).",
         "fmLineFileName": true,
         "fmLineCutEmptyAs": "“”",
+        "fmLineListCountAs": "{n} Attachments",
         "hrSlot": 29,
         "fmLineLabel": ""
       },
