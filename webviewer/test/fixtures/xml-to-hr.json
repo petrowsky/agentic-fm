@@ -356,7 +356,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"42\" name=\"Print Setup\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <PageFormat PageOrientation=\"Portrait\" ScaleFactor=\"1\" PrintableHeight=\"734\" PrintableWidth=\"576\" PaperRight=\"594\" PaperBottom=\"774\" PaperLeft=\"-18\" PaperTop=\"-18\">\n      <PlatformData PlatformType=\"M_PM\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"MMod\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"MMod\"><![CDATA[]]></PlatformData>\n    </PageFormat>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Print.xml": {
-    "hr": "Print [ With dialog: Off ; Restore ; Print settings: PrintType=BrowsedRecords, NumCopies=1, collated=True, AllPages=True, PrintToFile=False, PageNumberingOffset=0 ]",
+    "hr": "Print [ Restore ; With dialog: Off ; Print settings: PrintType=BrowsedRecords, NumCopies=1, collated=True, AllPages=True, PrintToFile=False, PageNumberingOffset=0 ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"43\" name=\"Print\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <PrintSettings PageNumberingOffset=\"0\" PrintToFile=\"False\" AllPages=\"True\" collated=\"True\" NumCopies=\"1\" PrintType=\"BrowsedRecords\">\n      <PlatformData PlatformType=\"PrNm\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"M_PM\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"M_PD\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"MMod\"><![CDATA[]]></PlatformData>\n    </PrintSettings>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Read from Data File.xml": {

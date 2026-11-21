@@ -7599,7 +7599,8 @@
         "hrEnumValues": {
           "True": "Off",
           "False": "On"
-        }
+        },
+        "hrSlot": 1
       },
       {
         "xmlElement": "Restore",
@@ -7609,7 +7610,11 @@
         "flagStyle": true,
         "required": false,
         "defaultValue": "True",
-        "note": "HR shows stored printer name when True, e.g. \"Restore: HP LaserJet\""
+        "hrSlot": 0,
+        "note": "FileMaker's line draws `Restore: <printer>` while Restore is on and PrintSettings stores a PrNm PlatformData naming a printer (the name is its counted UTF-32BE string: `Restore:   ` for the one-space name, `Restore` for an empty one, whether or not the printer is installed), and `Restore` otherwise; the other PlatformData change nothing (FM 26.0.3). HR does not carry the name.",
+        "fmLineTokenWhen": [
+          { "param": "Restore", "values": ["True"], "token": "Restore:", "textFrom": "PrintSettings", "textChild": "PlatformData[PlatformType=PrNm]", "textDecode": "countedUtf32be:5" }
+        ]
       },
       {
         "xmlElement": "PrintSettings",
@@ -7625,6 +7630,8 @@
           { "key": "PageNumberingOffset", "kind": "attr", "xmlAttr": "PageNumberingOffset", "defaultValue": "0" }
         ],
         "opaqueChildren": ["PlatformData"],
+        "hrSlot": 2,
+        "fmLineHidden": true,
         "note": "attrGroup: <PrintSettings> carries the expressible print options (copies/collation/page range/print target). Its <PlatformData> children (opaqueChildren) are the machine's stored print ticket (printer, paper, presets; the M_PM one is a hex plist of about 25 KB): FileMaker keeps pasted ones byte for byte and its line then draws `Restore:` with the printer slot, drops empty ones, and stores none when they are left out (FM 26.0.3). No HR carries them: HR converted to new XML writes none, so only an edit that starts from the step's original XML keeps them."
       }
     ],

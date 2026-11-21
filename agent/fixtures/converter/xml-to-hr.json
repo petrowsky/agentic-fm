@@ -88,7 +88,7 @@
   "files/Open Data File.xml": "Open Data File [ “$path” ; Target: $variable ]",
   "files/Open File.xml": "Open File [ Open hidden: Off ; file:NameOfFile ]",
   "files/Print Setup.xml": "Print Setup [ With dialog: Off ; Restore ; Page format: PageOrientation=Portrait, ScaleFactor=1, PrintableHeight=734, PrintableWidth=576, PaperTop=-18, PaperLeft=-18, PaperBottom=774, PaperRight=594 ]",
-  "files/Print.xml": "Print [ With dialog: Off ; Restore ; Print settings: PrintType=BrowsedRecords, NumCopies=1, collated=True, AllPages=True, PrintToFile=False, PageNumberingOffset=0 ]",
+  "files/Print.xml": "Print [ Restore ; With dialog: Off ; Print settings: PrintType=BrowsedRecords, NumCopies=1, collated=True, AllPages=True, PrintToFile=False, PageNumberingOffset=0 ]",
   "files/Read from Data File.xml": "Read from Data File [ File ID: $fileID ; Amount (bytes): 1024 ; Target: $variable ; Read as: Bytes ]",
   "files/Recover File.xml": "Recover File [ With dialog: Off ; “$path” ]",
   "files/Rename File.xml": "Rename File [ Source file: “$path” ; New name: \"new_name\" ]",
