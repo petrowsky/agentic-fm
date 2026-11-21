@@ -1,0 +1,49 @@
+{
+ "_doc": [
+  "FileMaker Pro 26.0.3, 2026-11-21: Print Setup steps pasted with and without a <PageFormat> (no PlatformData), copied back (fm) and exported with Save a Copy as XML (saxml, whitespace between elements and the DDRREF chunk references removed).",
+  "A step with no page format exports an empty <PageSetup> (PS-NONE). A stored one exports <Orientation>, <size height width> (the paper, PaperBottom - PaperTop by PaperRight - PaperLeft, in hundredths of an inch: 842 x 595 points is 1169.44 x 826.39) and <scale> (ScaleFactor x 100), never PrintableHeight / PrintableWidth or how the paper splits between PaperTop and PaperBottom, PaperLeft and PaperRight (PS-PF-MARG), so the reader refuses it (refused: true).",
+  "With Restore off the <PageSetup> is empty although FileMaker's copy keeps the page format (PS-PF-ROFF)."
+ ],
+ "cases": [
+  {
+   "id": "PS-NONE",
+   "saxml": "<Step hash=\"7AF3A1C6960853509F6AF2076E9DA38D\" index=\"148\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>6A79F44E-A00B-4215-B77D-9B98324B429F</UUID><OwnerID /><Options>33554560</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"PageSetup\" /></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore></Step>"
+  },
+  {
+   "id": "PS-PF-DEF",
+   "saxml": "<Step hash=\"4D98484BA77F3E744A9215EE34524956\" index=\"150\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>90C655FC-75BA-4715-8FCD-FCFA99C9CBE9</UUID><OwnerID /><Options>33587328</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"PageSetup\"><PageSetup><Orientation name=\"Portrait\" value=\"0\" /><size height=\"1100\" width=\"850\" /><scale value=\"100\" /></PageSetup></Parameter></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><PageFormat PageOrientation=\"Portrait\" ScaleFactor=\"1\" PrintableHeight=\"734\" PrintableWidth=\"576\" PaperRight=\"594\" PaperBottom=\"774\" PaperLeft=\"-18\" PaperTop=\"-18\"></PageFormat></Step>",
+   "refused": true
+  },
+  {
+   "id": "PS-PF-LAND",
+   "saxml": "<Step hash=\"1F30D25DDADDE4F890F7DAB01A88ABF7\" index=\"152\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>C16B3672-923F-4BC4-9091-BB0FF353723B</UUID><OwnerID /><Options>33587328</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"PageSetup\"><PageSetup><Orientation name=\"Landscape\" value=\"2\" /><size height=\"850\" width=\"1100\" /><scale value=\"100\" /></PageSetup></Parameter></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><PageFormat PageOrientation=\"Landscape\" ScaleFactor=\"1\" PrintableHeight=\"576\" PrintableWidth=\"734\" PaperRight=\"774\" PaperBottom=\"594\" PaperLeft=\"-18\" PaperTop=\"-18\"></PageFormat></Step>",
+   "refused": true
+  },
+  {
+   "id": "PS-PF-SCALE",
+   "saxml": "<Step hash=\"6C20541F1742D5D2C065D19BC5992ADC\" index=\"154\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>C23CDB6F-0A08-4785-9634-430B6EFD8EE3</UUID><OwnerID /><Options>33587200</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"PageSetup\"><PageSetup><Orientation name=\"Portrait\" value=\"0\" /><size height=\"1100\" width=\"850\" /><scale value=\"50\" /></PageSetup></Parameter></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><PageFormat PageOrientation=\"Portrait\" ScaleFactor=\".5\" PrintableHeight=\"734\" PrintableWidth=\"576\" PaperRight=\"594\" PaperBottom=\"774\" PaperLeft=\"-18\" PaperTop=\"-18\"></PageFormat></Step>",
+   "refused": true
+  },
+  {
+   "id": "PS-PF-A4",
+   "saxml": "<Step hash=\"C3ED61BE9F2143CAC9522FC5CD051F36\" index=\"156\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>FF58096B-DF00-482E-B030-6F37AFAE1C81</UUID><OwnerID /><Options>33587328</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"PageSetup\"><PageSetup><Orientation name=\"Portrait\" value=\"0\" /><size height=\"1169.44\" width=\"826.39\" /><scale value=\"100\" /></PageSetup></Parameter></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><PageFormat PageOrientation=\"Portrait\" ScaleFactor=\"1\" PrintableHeight=\"806\" PrintableWidth=\"559\" PaperRight=\"577\" PaperBottom=\"824\" PaperLeft=\"-18\" PaperTop=\"-18\"></PageFormat></Step>",
+   "refused": true
+  },
+  {
+   "id": "PS-PF-MARG",
+   "saxml": "<Step hash=\"F22626D12BBC2EBD598C5E890051865F\" index=\"158\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>FCBEB509-A765-42DE-8DA6-4042C262A383</UUID><OwnerID /><Options>33587328</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"PageSetup\"><PageSetup><Orientation name=\"Portrait\" value=\"0\" /><size height=\"1125\" width=\"894.44\" /><scale value=\"100\" /></PageSetup></Parameter></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><PageFormat PageOrientation=\"Portrait\" ScaleFactor=\"1\" PrintableHeight=\"700\" PrintableWidth=\"500\" PaperRight=\"594\" PaperBottom=\"774\" PaperLeft=\"-50\" PaperTop=\"-36\"></PageFormat></Step>",
+   "refused": true
+  },
+  {
+   "id": "PS-PF-ROFF",
+   "saxml": "<Step hash=\"71730C53EB8EEF81DDB4060B3A391701\" index=\"160\" id=\"42\" name=\"Print Setup\" enable=\"True\"><UUID>BAFABD59-FE32-4FC0-937A-AB1488D76322</UUID><OwnerID /><Options>32896</Options><ParameterValues membercount=\"3\"><Parameter type=\"Restore\"><Restore value=\"False\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"PageSetup\" /></ParameterValues></Step>",
+   "fm": "<Step enable=\"True\" id=\"42\" name=\"Print Setup\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><PageFormat PageOrientation=\"Landscape\" ScaleFactor=\".75\" PrintableHeight=\"576\" PrintableWidth=\"734\" PaperRight=\"774\" PaperBottom=\"594\" PaperLeft=\"-18\" PaperTop=\"-18\"></PageFormat></Step>"
+  }
+ ]
+}

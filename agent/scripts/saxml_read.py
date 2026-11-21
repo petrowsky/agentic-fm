@@ -1798,20 +1798,22 @@ def _cb_print_settings(entry: CatalogEntry, param: StepParam, step_el: ET.Elemen
     )
 
 
-# ── Print Setup (PageFormat) — an OS print-record blob; FM re-serializes the ──
-# fmxmlsnippet PageFormat with printer defaults (the SaXML PageSetup uses a
-# different measurement system and is not mechanically convertible). Emit the
-# catalog defaults, overriding orientation from the SaXML when non-Portrait.
+# ── Print Setup (PageFormat) — measured against FileMaker Pro 26.0.3: Print Setup ──
+# steps pasted with and without a <PageFormat>, copied back and exported with Save a
+# Copy as XML. A step with no stored page format exports an empty <PageSetup> and
+# reads with no PageFormat, as FileMaker's copy has none. A stored one exports only
+# its orientation, scale (ScaleFactor x 100) and paper size (in hundredths of an
+# inch), never its printable area or how the margins split, so it is refused rather
+# than filled in. With Restore off the <PageSetup> is empty although FileMaker's copy
+# keeps the page format, which the step then does not use.
 @_cbuild("Print Setup", "PageFormat")
 def _cb_page_format(entry: CatalogEntry, param: StepParam, step_el: ET.Element) -> str:
-    defaults = _field_defaults_token(param)
     p = _ptype(step_el, "PageSetup")
-    ps = p.find("PageSetup") if p is not None else None
-    if ps is not None:
-        orient = ps.find("Orientation")
-        if orient is not None and orient.get("name"):
-            defaults["PageOrientation"] = orient.get("name", "Portrait")
-    return _grp(*[(k, v) for k, v in defaults.items()])
+    if p is not None and len(p):
+        raise UnsupportedSaXML(
+            f"{entry.name}: no decoder for a stored page format: FileMaker's Save as XML "
+            "does not export its printable area and margins")
+    return ""
 
 
 # ── Insert from Device — device type + nested <Options type><Parameter> ───────
@@ -1919,23 +1921,70 @@ def _dec_psos(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
 
 
 # ── Export Records (Profile by format + ExportOptions + two fieldLists) ───────
-# Export/Save profile blobs are format constants (the SaXML fileType selects them).
-_FORMAT_PROFILE = {
-    "TABS": 'FieldDelimiter="\t", IsPredefined=-1, FieldNameRow=-1, DataType=TABS',
-    "MERG": 'FieldDelimiter=",", IsPredefined=-1, FieldNameRow=-1, DataType=MERG',
-    "CACO": 'DataType=CACO, IsPredefined=-1, FieldNameRow=-1',
-    "DBF ": "DataType=DBF, IsPredefined=-1",
-    "SLK ": "DataType=SLK, IsPredefined=-1",
-    "HTML": "DataType=HTML, IsPredefined=-1",
-    "XML ": "DataType=XML, IsPredefined=-1",
-    "XLXE": 'DataType=XLXE, FieldDelimiter="\t", FieldNameRow=-1, IsPredefined=-1',
-}
+# Measured against FileMaker Pro 26.0.3: Export Records steps of every format, Restore
+# on and off, and 30 XML-profile cases pasted into a script, copied back and exported
+# with Save a Copy as XML, each export compared with FileMaker's copy of the same step.
+#
+# The <UniversalPathList fileType> is the Profile's DataType, written as FileMaker
+# stores it ("DBF ", "XML " keep their trailing space). The export carries no
+# delimiter, so the Profile takes the catalog default, as an Import Records source
+# whose IsPredefined is unset does. Restore is the step's <Options> bit 0x02000000,
+# the same bit the find steps use; with Restore off FileMaker exports no <Export>
+# parameter, although its copy keeps the character set and the export fields, so
+# the step reads with none.
+#
+# An XML profile exports a <DataSourceReference> holding an <XML index> (0 NoXML,
+# 1 XMLFile, 2 XMLHttp, 3 XMLCalculation) and an <XSL index> (0 NoXSL, 1 XSLFile,
+# 2 XSLHttp, 3 XSLCalculation), the indexes Import Records uses. An XSL file source
+# is a path list, one <Location> per ";"-separated entry; an http source a text
+# literal; a calculation its <Calculation>.
+# Two things the export does not carry are refused rather than guessed: an XMLFile
+# (<XML index="1"> holds the step's own output path) and an XML profile exported
+# without a <DataSourceReference>. An XMLCalculation exports an empty calculation,
+# as FileMaker's copy keeps none.
+_EXPORT_XML_TYPE = {"0": "NoXML", "1": "XMLFile", "2": "XMLHttp", "3": "XMLCalculation"}
+_EXPORT_XSL_TYPE = {"0": "NoXSL", "1": "XSLFile", "2": "XSLHttp", "3": "XSLCalculation"}
+_EXPORT_XML_DATATYPE = "XML "
 _CHARSET = {"Unicode (UTF-8)": "UTF-8", "UTF-8": "UTF-8", "Unicode (UTF-16)": "UTF-16",
             "Windows (ANSI)": "Windows", "Macintosh": "Macintosh", "DOS": "DOS"}
 
 
-def _profile_for(ftype: str) -> str:
-    return _FORMAT_PROFILE.get(ftype, f"DataType={ftype.strip()}")
+def _export_profile(entry: CatalogEntry, step_el: ET.Element, file_type: str) -> ET.Element:
+    """The fmxmlsnippet ``<Profile>`` FileMaker copies out for this export format."""
+    prof = ET.Element("Profile", {"IsPredefined": "-1", "FieldNameRow": "-1",
+                                  "DataType": file_type})
+    if file_type != _EXPORT_XML_DATATYPE:
+        return prof
+    dp = _ptype(step_el, "DataSourceReference")
+    dsr = dp.find("DataSourceReference") if dp is not None else None
+    if dsr is None:
+        raise UnsupportedSaXML(
+            f"{entry.name}: FileMaker's Save as XML exports no XML options for this step")
+    xml_src, xsl_src = dsr.find("XML"), dsr.find("XSL")
+    xml_index = xml_src.get("index") if xml_src is not None else None
+    xsl_index = xsl_src.get("index") if xsl_src is not None else None
+    if xml_index not in _EXPORT_XML_TYPE or xsl_index not in _EXPORT_XSL_TYPE:
+        raise UnsupportedSaXML(
+            f"{entry.name}: unknown XML source index {xml_index!r} / XSL {xsl_index!r}")
+    if xml_index == "1":
+        raise UnsupportedSaXML(
+            f"{entry.name}: FileMaker's Save as XML does not export an XML file source")
+    prof.set("XMLType", _EXPORT_XML_TYPE[xml_index])
+    prof.set("XSLType", _EXPORT_XSL_TYPE[xsl_index])
+    if xml_index == _IMPORT_HTTP_INDEX and _calc_of(xml_src):
+        ET.SubElement(prof, "XMLHttp").text = _import_http_source(entry, xml_src)
+    elif xml_index == _IMPORT_CALC_INDEX and _calc_of(xml_src):
+        # Never measured: FileMaker keeps no XML calculation source.
+        raise UnsupportedSaXML(f"{entry.name}: an XML calculation source FileMaker does not keep")
+    if xsl_index == "1":
+        paths = _path_list_text(xsl_src.find("UniversalPathList"))
+        if paths:
+            ET.SubElement(prof, "XSLFile").text = paths
+    elif xsl_index == _IMPORT_HTTP_INDEX and _calc_of(xsl_src):
+        ET.SubElement(prof, "XSLHttp").text = _import_http_source(entry, xsl_src)
+    elif xsl_index == _IMPORT_CALC_INDEX and _calc_of(xsl_src):
+        ET.SubElement(ET.SubElement(prof, "XSLCalc"), "Calculation").text = _calc_of(xsl_src)
+    return prof
 
 
 @_decoder("Export Records")
@@ -1957,7 +2006,9 @@ def _dec_export(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         loc = ue.find(".//Location")
         if loc is not None:
             v.set(loc.text or "", xml="UniversalPathList")
-        v.set(_profile_for(ue.get("fileType", "")), xml="Profile")
+        prof_param = v.param(xml="Profile")
+        v.set(_render_group_element(_export_profile(entry, step_el, ue.get("fileType", "")),
+                                    prof_param.raw.get("fields") or []), xml="Profile")
     exp = _ptype(step_el, "Export")
     ex = exp.find("Export") if exp is not None else None
     if ex is not None:
@@ -1978,7 +2029,11 @@ def _dec_export(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
                     groups.append((_field_ref_token(fr) if fr is not None else "") + "=True")
         v.set(", ".join(entries), xml="ExportEntries")
         v.set(", ".join(groups), xml="SummaryFields")
-    v.set("On", xml="Restore")  # Export always restores its stored order
+    restore = _options_bit(step_el, _FIND_RESTORE_OPTION_BIT)
+    if ex is not None and not restore:
+        # Never measured: FileMaker exports no <Export> for a step without Restore.
+        raise UnsupportedSaXML(f"{entry.name}: an <Export> order without the Restore option bit")
+    v.set("On" if restore else "Off", xml="Restore")
     return v.list()
 
 

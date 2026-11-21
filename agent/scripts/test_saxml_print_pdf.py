@@ -97,8 +97,8 @@ def test_export_reads_as_filemakers_copy():
         got = _decode(case["saxml"])
         lacks = bool(case.get("exportLacksSource"))
         assert _canon(got) == _canon(case["fm"], drop_source=lacks), case["id"]
-        # Print Setup's line also draws its PageFormat group, which this reader
-        # fills with the catalog default rather than reading the export's PageSetup.
+        # The converter's line for Print Setup draws With dialog before Restore,
+        # where FileMaker draws Restore first.
         if not lacks and case["id"].startswith(("PPD-", "PR-", "R2-")):
             assert _line(got) == _line(case["fm"]), case["id"]
 
