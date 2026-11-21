@@ -7200,7 +7200,11 @@
         "type": "namedCalc",
         "hrLabel": "Specified",
         "required": false,
-        "note": "Present when Specified: By name for main script. Omit when using Specified: From list."
+        "hrSlot": 1,
+        "fmLineEmptyAs": "From list",
+        "fmLineLead": "Specified: By name",
+        "fmLineLabel": "",
+        "note": "Present when Specified: By name for main script. Omit when using Specified: From list. FileMaker draws `Specified: By name ; <calculation>` with no script token, and `<script> ; Specified: From list` without it (fmLineLead, fmLineLabel \"\", fmLineEmptyAs; FM 26.0.3)."
       },
       {
         "xmlElement": "CallbackScriptState",
@@ -7208,6 +7212,7 @@
         "hrLabel": "State",
         "xmlAttr": "value",
         "required": false,
+        "hrSlot": 4,
         "defaultValue": "Continue",
         "enumValues": [
           "Continue",
@@ -7225,28 +7230,39 @@
         "hrLabel": "Parameter",
         "omitWhenEmpty": true,
         "required": false,
-        "note": "Parameter for the main server script. Always optional. omitWhenEmpty surfaces the 'Parameter:' label on read so the value is claimed by label (not positionally — otherwise the optional Calculated By-name discriminator steals it)."
+        "hrSlot": 2,
+        "fmLineEmptyAs": "   ",
+        "note": "Parameter for the main server script. Always optional. omitWhenEmpty surfaces the 'Parameter:' label on read so the value is claimed by label (not positionally — otherwise the optional Calculated By-name discriminator steals it). FileMaker's line always draws it, `Parameter:    ` when empty (fmLineEmptyAs; FM 26.0.3)."
       },
       {
         "xmlElement": "Script",
         "type": "script",
         "hrLabel": null,
         "required": false,
-        "note": "Present when Specified: From list. Omit when using Specified: By name. FM drops an empty <Script id=0 name=/> on paste."
+        "omitWhenEmpty": true,
+        "hrSlot": 0,
+        "fmLineCurly": true,
+        "fmLineEmptyAs": "<unknown>",
+        "fmLineHiddenWhen": [
+          { "param": "Calculated", "empty": false }
+        ],
+        "note": "Present when Specified: From list. Omit when using Specified: By name; FM drops an empty <Script id=0 name=/> on paste (omitWhenEmpty). FileMaker's line draws it first, curly-quoted (`“Sandbox”`), no <Script> as `<unknown>`, and nothing for a By name call (fmLineCurly, fmLineEmptyAs, fmLineHiddenWhen; FM 26.0.3)."
       },
       {
         "xmlElement": "CallbackScript",
         "type": "attrGroup",
         "hrLabel": "Callback script",
         "required": false,
-        "note": "The callback's <ScriptName> (script-ref child) + optional <ScriptParameter><Calculation>. attrGroup omits the whole element when the HR token is absent (behaves like Perform Script on Server). FM drops an empty <ScriptName> on paste, so the script kind is present-driven.",
+        "hrSlot": 3,
+        "note": "The callback's <ScriptName> (script-ref child, From list) or <Calculated><Calculation> (By name) + optional <ScriptParameter><Calculation>. attrGroup omits the whole element when the HR token is absent; FileMaker writes an empty <CallbackScript/> for a step with no callback. FM drops an empty <ScriptName> on paste, so the script kind is present-driven. FileMaker's line draws `Callback script specified: From list ; <“script” | <unknown>> ; Parameter: <calc>` or `Callback script specified: By name ; <calculation> ; Parameter: <calc>` after the main Parameter, `Parameter:    ` when empty, with or without a <CallbackScript> (fmLineDraw token; FM 26.0.3).",
         "fields": [
-          { "key": "Script", "kind": "script", "element": "ScriptName" },
-          { "key": "Parameter", "kind": "calc", "childElement": "ScriptParameter" }
+          { "key": "Specified", "kind": "calc", "childElement": "Calculated", "hint": "By name: the calculation naming the callback script, in place of Script.", "fmLineDraw": "token", "fmLineLead": "Callback script specified: By name", "fmLineEmptyAs": "Callback script specified: From list" },
+          { "key": "Script", "kind": "script", "element": "ScriptName", "fmLineDraw": "token", "fmLineCurly": true, "fmLineEmptyAs": "<unknown>", "fmLineDrawWhen": "Specified=\"\"" },
+          { "key": "Parameter", "kind": "calc", "childElement": "ScriptParameter", "fmLineDraw": "token", "fmLineLabel": "Parameter", "fmLineEmptyAs": "   " }
         ]
       }
     ],
-    "hrSignature": "[ Specified: <From list | By name> ; <script> ; Parameter: <param> ; State: <Continue | Halt | Exit | Resume | Pause> ; Callback script: Script=<callback script>, Parameter=<param> ]",
+    "hrSignature": "[ <script> ; Specified: <From list | By name> ; Parameter: <param> ; Callback script: Script=<callback script> | Specified=<callback script name calculation>, Parameter=<param> ; State: <Continue | Halt | Exit | Resume | Pause> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/perform-script-on-server-callback.html",

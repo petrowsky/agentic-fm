@@ -160,8 +160,8 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"62\" name=\"Pause/Resume Script\">\n    <PauseTime value=\"ForDuration\"/>\n    <Calculation><![CDATA[10]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script on Server with Callback.xml": {
-    "hr": "Perform Script on Server with Callback [ State: Continue ; Parameter: $optional_parameter ; Callback script: Parameter=$optional_parameter ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\">\n    <CallbackScriptState value=\"Continue\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n    <Script id=\"0\" name=\"\"/>\n    <CallbackScript>\n      <ScriptParameter>\n        <Calculation><![CDATA[$optional_parameter]]></Calculation>\n      </ScriptParameter>\n    </CallbackScript>\n  </Step>\n</fmxmlsnippet>"
+    "hr": "Perform Script on Server with Callback [ Parameter: $optional_parameter ; Callback script: Parameter=$optional_parameter ; State: Continue ]",
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\">\n    <CallbackScriptState value=\"Continue\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n    <CallbackScript>\n      <ScriptParameter>\n        <Calculation><![CDATA[$optional_parameter]]></Calculation>\n      </ScriptParameter>\n    </CallbackScript>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script on Server.xml": {
     "hr": "Perform Script on Server [ Parameter: $optional_parameter ; Wait for completion: On ]",

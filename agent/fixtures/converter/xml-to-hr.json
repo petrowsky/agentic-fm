@@ -39,7 +39,7 @@
   "control/Loop.xml": "Loop",
   "control/Open Transaction.xml": "Open Transaction [ ]",
   "control/Pause-Resume Script.xml": "Pause/Resume Script [ Duration (seconds): 10 ]",
-  "control/Perform Script on Server with Callback.xml": "Perform Script on Server with Callback [ State: Continue ; Parameter: $optional_parameter ; Callback script: Parameter=$optional_parameter ]",
+  "control/Perform Script on Server with Callback.xml": "Perform Script on Server with Callback [ Parameter: $optional_parameter ; Callback script: Parameter=$optional_parameter ; State: Continue ]",
   "control/Perform Script on Server.xml": "Perform Script on Server [ Parameter: $optional_parameter ; Wait for completion: On ]",
   "control/Perform Script.xml": "Perform Script [ Parameter: $parameter ]",
   "control/Revert Transaction.xml": "Revert Transaction [ On ; Condition: \"condition\" ; Error Code: 0 ; Error Message: \"Error message\" ]",
