@@ -692,21 +692,35 @@ def _resolve_enum_xml_value(param: StepParam, hr_value: str) -> str:
     return (param.default_value or "") if hr_value == "" else hr_value
 
 
-def _fm_line_enum_empty_read(param: StepParam, value: str) -> str:
-    """An enum's ``fmLineEmptyAs`` token read back as no value: what FileMaker's own
-    line draws for the enum when the step holds none (Go to List of Records
-    ``Animation: None``, where FileMaker writes no element). Never a spelling of one
-    of the enum's own values; any other value is returned as is."""
-    as_ = param.raw.get("fmLineEmptyAs")
-    if param.type != "enum" or not isinstance(as_, str) or not _trim(as_):
-        return value
+def _fm_line_drawn_empty_read(param: StepParam, value: str) -> str:
+    """A value read off FileMaker's own line for ``param``, with what FileMaker draws
+    for an empty one read back as empty: the param's ``fmLineEmptyAs`` placeholder
+    (Perform JavaScript in Web Viewer's ``Object Name: <Active Object>``, Save a Copy
+    as XML's ``Destination file: <unknown>``, Perform Script's ``<unknown>``), and the
+    label alone of an ``fmLineDrawEmpty`` field as the empty reference FileMaker
+    stores (Fine-Tune Model's ``Completion Field:``). Any other value is returned as
+    is. Mirrors the reference converter."""
     v = _trim(value)
-    if not _ci_equals(v, _trim(as_)):
-        return value
-    names = _raw_str_arr(param.raw, "enumValues") + list(param.hr_enum_values.values())
-    if any(n and _ci_equals(v, n) for n in names):
-        return value
-    return ""
+    as_ = param.raw.get("fmLineEmptyAs")
+    as_ = _trim(as_) if isinstance(as_, str) else ""
+    # A plain text value can hold the placeholder itself (Trigger Claris Connect
+    # Flow stores ``<unknown>`` as its Flow on insert), so only a calculation, a
+    # script or a path FileMaker draws by file name reads it as empty.
+    placeholder_is_empty = param.type in ("calculation", "namedCalc", "script") or (
+        param.type in ("text", "name") and _raw_bool(param.raw, "fmLineFileName")
+    )
+    if as_ and placeholder_is_empty and v == as_:
+        return ""
+    # An enum's placeholder (Go to List of Records ``Animation: None``, where
+    # FileMaker writes no element) reads as no value unless it spells one of the
+    # enum's own values.
+    if as_ and param.type == "enum" and _ci_equals(v, as_):
+        names = _raw_str_arr(param.raw, "enumValues") + list(param.hr_enum_values.values())
+        if not any(n and _ci_equals(v, n) for n in names):
+            return ""
+    if not v and _raw_bool(param.raw, "fmLineDrawEmpty") and param.type in ("field", "fieldOrVariable"):
+        return TABLE_MISSING_SENTINEL
+    return value
 
 
 def _param_visible_hr(entry: CatalogEntry, values: list[str], param: StepParam) -> bool:
@@ -1080,6 +1094,39 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                     reserved[i] = True
             continue
 
+        # fmLineTokenWhen naming the param itself: the token FileMaker's own line
+        # draws for those values reads back as the first of them (Perform Semantic
+        # Find's ``Cosine similarity condition:`` is type 0).
+        for rule in _raw_arr(param.raw, "fmLineTokenWhen"):
+            token = _raw_str(rule, "token")
+            when_values = _raw_str_arr(rule, "values")
+            if (resolved[pi] or not token or not when_values or _raw_str(rule, "field")
+                    or _raw_str(rule, "param") != param_key(param)):
+                continue
+            for i in range(len(hr_params)):
+                if consumed[i] or not _ci_equals(_trim(hr_params[i]), token):
+                    continue
+                consumed[i] = True
+                values[pi] = when_values[0]
+                got_token[pi] = resolved[pi] = True
+                break
+        if resolved[pi]:
+            continue
+        # fmLineLead + fmLineLabel "": FileMaker's own line draws this param's value
+        # bare behind the lead token (Perform Script on Server's ``Specified: By
+        # name ; "a" & "b"``). The lead claims the token after it.
+        lead = _raw_str(param.raw, "fmLineLead")
+        if lead and param.raw.get("fmLineLabel") == "":
+            for i in range(len(hr_params) - 1):
+                if consumed[i] or consumed[i + 1] or not _ci_equals(_trim(hr_params[i]), lead):
+                    continue
+                consumed[i] = consumed[i + 1] = True
+                values[pi] = _trim(hr_params[i + 1])
+                got_token[pi] = resolved[pi] = True
+                break
+            if resolved[pi]:
+                continue
+
         if param.hr_label:
             for label in candidate_hr_labels(param):
                 prefix = label + ":"
@@ -1089,7 +1136,7 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                     t = _trim(hr_params[i])
                     if _starts_with_ci(t, prefix):
                         consumed[i] = True
-                        values[pi] = _fm_line_enum_empty_read(param, _trim(t[len(prefix) :]))
+                        values[pi] = _fm_line_drawn_empty_read(param, _trim(t[len(prefix) :]))
                         got_token[pi] = True
                         resolved[pi] = True
                         break
@@ -1244,7 +1291,7 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                 missing_slots -= 1
                 continue
             consumed[pos] = True
-            values[pi] = token
+            values[pi] = _fm_line_drawn_empty_read(entry.params[pi], token)
             got_token[pi] = True
             resolved[pi] = True
             pos += 1

@@ -490,18 +490,34 @@ function resolveEnumXmlValue(param: GrammarParam, hrValue: string): string {
   return hrValue === '' ? (param.defaultValue ?? '') : hrValue;
 }
 
-// An enum's `fmLineEmptyAs` token read back as no value: what FileMaker's own line
-// draws for the enum when the step holds none (Go to List of Records
-// `Animation: None`, where FileMaker writes no element). Never a spelling of one of
-// the enum's own values; any other value is returned as is.
-function fmLineEnumEmptyRead(param: GrammarParam, value: string): string {
-  const as = param.raw.fmLineEmptyAs;
-  if (param.type !== 'enum' || typeof as !== 'string' || !trim(as)) return value;
+// A value read off FileMaker's own line for `param`, with what FileMaker draws for
+// an empty one read back as empty: the param's `fmLineEmptyAs` placeholder (Perform
+// JavaScript in Web Viewer's `Object Name: <Active Object>`, Save a Copy as XML's
+// `Destination file: <unknown>`, Perform Script's `<unknown>`), and the label alone
+// of an `fmLineDrawEmpty` field as the empty reference FileMaker stores (Fine-Tune
+// Model's `Completion Field:`). Any other value is returned as is. Mirrors the
+// reference converter.
+function fmLineDrawnEmptyRead(param: GrammarParam, value: string): string {
   const v = trim(value);
-  if (!ciEquals(v, trim(as))) return value;
-  const names = [...rawStrArr(param.raw, 'enumValues'), ...Object.values(param.hrEnumValues)];
-  if (names.some((n) => !!n && ciEquals(v, n))) return value;
-  return '';
+  const raw = param.raw.fmLineEmptyAs;
+  const as = typeof raw === 'string' ? trim(raw) : '';
+  // A plain text value can hold the placeholder itself (Trigger Claris Connect Flow
+  // stores `<unknown>` as its Flow on insert), so only a calculation, a script or a
+  // path FileMaker draws by file name reads it as empty.
+  const placeholderIsEmpty = param.type === 'calculation' || param.type === 'namedCalc'
+    || param.type === 'script'
+    || ((param.type === 'text' || param.type === 'name') && rawBool(param.raw, 'fmLineFileName'));
+  if (as && placeholderIsEmpty && v === as) return '';
+  // An enum's placeholder (Go to List of Records `Animation: None`, where FileMaker
+  // writes no element) reads as no value unless it spells one of the enum's own
+  // values.
+  if (as && param.type === 'enum' && ciEquals(v, as)) {
+    const names = [...rawStrArr(param.raw, 'enumValues'), ...Object.values(param.hrEnumValues)];
+    if (!names.some((n) => !!n && ciEquals(v, n))) return '';
+  }
+  if (!v && rawBool(param.raw, 'fmLineDrawEmpty') && (param.type === 'field' || param.type === 'fieldOrVariable'))
+    return TABLE_MISSING_SENTINEL;
+  return value;
 }
 
 // HR->XML counterpart of catalog-grammar's paramVisible: whether `param` passes its
@@ -871,6 +887,38 @@ function matchParamValues(
       continue;
     }
 
+    // fmLineTokenWhen naming the param itself: the token FileMaker's own line draws
+    // for those values reads back as the first of them (Perform Semantic Find's
+    // `Cosine similarity condition:` is type 0).
+    for (const rule of rawArr(param.raw, 'fmLineTokenWhen')) {
+      const token = rawStr(rule, 'token');
+      const whenValues = rawStrArr(rule, 'values');
+      if (resolved[pi] || !token || whenValues.length === 0 || rawStr(rule, 'field')
+        || rawStr(rule, 'param') !== paramKey(param)) continue;
+      for (let i = 0; i < hrParams.length; i++) {
+        if (consumed[i] || !ciEquals(trim(hrParams[i]), token)) continue;
+        consumed[i] = true;
+        values[pi] = whenValues[0];
+        gotToken[pi] = resolved[pi] = true;
+        break;
+      }
+    }
+    if (resolved[pi]) continue;
+    // fmLineLead + fmLineLabel "": FileMaker's own line draws this param's value
+    // bare behind the lead token (Perform Script on Server's `Specified: By name ;
+    // "a" & "b"`). The lead claims the token after it.
+    const lead = rawStr(param.raw, 'fmLineLead');
+    if (lead && param.raw.fmLineLabel === '') {
+      for (let i = 0; i + 1 < hrParams.length; i++) {
+        if (consumed[i] || consumed[i + 1] || !ciEquals(trim(hrParams[i]), lead)) continue;
+        consumed[i] = consumed[i + 1] = true;
+        values[pi] = trim(hrParams[i + 1]);
+        gotToken[pi] = resolved[pi] = true;
+        break;
+      }
+      if (resolved[pi]) continue;
+    }
+
     if (param.hrLabel) {
       for (const label of candidateHrLabels(param)) {
         const prefix = label + ':';
@@ -879,7 +927,7 @@ function matchParamValues(
           const t = trim(hrParams[i]);
           if (startsWithCi(t, prefix)) {
             consumed[i] = true;
-            values[pi] = fmLineEnumEmptyRead(param, trim(t.slice(prefix.length)));
+            values[pi] = fmLineDrawnEmptyRead(param, trim(t.slice(prefix.length)));
             gotToken[pi] = true;
             resolved[pi] = true;
             break;
@@ -1037,7 +1085,7 @@ function matchParamValues(
         continue;
       }
       consumed[pos] = true;
-      values[pi] = token;
+      values[pi] = fmLineDrawnEmptyRead(entry.params[pi], token);
       gotToken[pi] = true;
       resolved[pi] = true;
       pos++;
