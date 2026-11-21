@@ -718,11 +718,15 @@ _SAXML_ENUM_ATTRS: dict[str, dict[str, str]] = {
 #
 # ``Print PDF``'s source container is ``<Parameter type="Source"><Parameter
 # type="Target">``, beside the same shape under ``UsePrintOptionsFrom`` /
-# ``SavePrintOptionsTo``, which belong to no param; a positional read would take one of
-# those. With a path stored FileMaker exports no ``Source`` at all, although its
-# clipboard copy keeps the container (FileMaker Pro 26.0.3).
+# ``SavePrintOptionsTo``, its print-options targets; a positional read would take
+# the wrong one. With a path stored FileMaker exports no ``Source`` at all, although
+# its clipboard copy keeps the container (FileMaker Pro 26.0.3).
 _SAXML_FIELD_ADDRESSES: dict[str, dict[str, str]] = {
-    "Print PDF": {"Field": "Source/Target"},
+    "Print PDF": {
+        "Field": "Source/Target",
+        "SavePrintOptionsTo": "SavePrintOptionsTo/Target",
+        "UsePrintOptionsFrom": "UsePrintOptionsFrom/Target",
+    },
 }
 
 
@@ -733,18 +737,11 @@ _SAXML_FIELD_ADDRESSES: dict[str, dict[str, str]] = {
 # exports one is refused, so the caller shows FileMaker's own text for it, rather than
 # dropping the value from the step.
 #
-# ``Print PDF``: ``Password`` (a calculation), ``UsePrintOptionsFrom`` and
-# ``SavePrintOptionsTo`` (targets) live in its ``PrintSettings``, which the catalog does
-# not read. FileMaker exports each only while its flag (``Password`` / ``Use print
-# options from`` / ``Save print options to``) is True, and resets a flag pasted True
-# without its value (FileMaker Pro 26.0.3).
-#
 # ``Go to List of Records``: its new-window style, name and bounds are three
 # ``<Parameter type="WindowReference">``s, exported only with New window on, and
 # nothing else in the export marks New window (FileMaker Pro 26.0.3).
 _SAXML_UNCARRIED_PARAMS: dict[str, frozenset[str]] = {
     "Go to List of Records": frozenset({"WindowReference"}),
-    "Print PDF": frozenset({"Password", "UsePrintOptionsFrom", "SavePrintOptionsTo"}),
 }
 
 

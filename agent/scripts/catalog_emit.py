@@ -1453,6 +1453,23 @@ def _emit_find_requests(hr_value: str, resolver: IdResolver) -> str:
 def _emit_field_or_variable(
     param: StepParam, hr_value: str, resolver: IdResolver, preceded_by_text_element: bool
 ) -> str:
+    # A wrapped target (wrapperElement) is written inside its own element,
+    # ``<Wrapper><Field>$v</Field></Wrapper>`` (Print PDF's <UsePrintOptionsFrom>
+    # and <SavePrintOptionsTo> in its <PrintSettings>). It takes no <Text/>
+    # marker: FileMaker reads a wrapped variable without one and writes its own
+    # marker at step level (FM 26.0.3, pasted and copied back).
+    if param.wrapper_element:
+        target = _emit_field_or_variable_target(param, hr_value, resolver, True)
+        if not target:
+            return ""
+        w = param.wrapper_element
+        return "    <" + w + ">\n" + target + "\n    </" + w + ">"
+    return _emit_field_or_variable_target(param, hr_value, resolver, preceded_by_text_element)
+
+
+def _emit_field_or_variable_target(
+    param: StepParam, hr_value: str, resolver: IdResolver, preceded_by_text_element: bool
+) -> str:
     if not hr_value:
         if _raw_bool(param.raw, "emitEmptyDefault"):
             return '    <Field table="" id="0" name=""/>'

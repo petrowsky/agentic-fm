@@ -76,7 +76,7 @@ Every parameter object has these base keys:
 | ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `xmlAttr`        | `boolean`, `enum`, flags | Name of the attribute carrying the value (e.g. `"state"`, `"value"`, `"type"`).                                                 |
 | `defaultValue`   | most                     | The value FileMaker writes when the param is at its default. Used to decide omission and to fill required-but-empty elements.   |
-| `wrapperElement` | `namedCalc`              | The element that wraps a `<Calculation>` child (e.g. `<Count><Calculation/></Count>`).                                          |
+| `wrapperElement` | `namedCalc`, `fieldOrVariable` | The element that wraps a `<Calculation>` child (e.g. `<Count><Calculation/></Count>`), or a `fieldOrVariable`'s `<Field>` target (Print PDF's `<UsePrintOptionsFrom><Field>$u</Field></UsePrintOptionsFrom>`; written with no `<Text/>` marker). The param then keys off it. |
 | `wrapperAttr`    | `namedCalc`              | A literal attribute string FileMaker places on the wrapper (e.g. `custom="True"`), emitted verbatim.                            |
 | `parentElement`  | any nested param         | The ancestor element this param nests inside (e.g. a calc that lives under `<Source>` or under a step-named container element). |
 | `notes`          | any                      | Free-text behavioral notes for this param. **Canonical key is `notes`.** See **Known inconsistencies**.                         |

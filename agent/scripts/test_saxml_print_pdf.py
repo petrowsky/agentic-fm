@@ -6,9 +6,10 @@ into FileMaker Pro 26.0.3, copied back (``fm``) and exported with Save a Copy as
 (``saxml``). FileMaker exports Restore as its own ``<Parameter type="Restore">`` and
 Print PDF's source container nested as ``<Parameter type="Source"><Parameter
 type="Target">``. The reader must turn the export into FileMaker's copy of the same
-step: its flags, path and source, and the same line. The machine-specific
-``PrintSettings`` / ``PageFormat`` are not compared. An export carrying stored print options (a password, a
-container to use or save them) holds values no catalog param carries, and is refused.
+step: its flags, path and source, its stored print options (the
+``UsePrintOptionsFrom`` / ``SavePrintOptionsTo`` targets and the password, each
+exported as a ``<Parameter>`` of its own), and the same line. The rest of the
+machine-specific ``PrintSettings`` and ``PageFormat`` is not compared.
 Runs under pytest, or standalone.
 """
 
@@ -28,7 +29,7 @@ for p in (HERE, REPO_ROOT):
 
 from catalog_emit import convert_step_with_catalog  # noqa: E402
 from catalog_grammar import load_catalog  # noqa: E402
-from saxml_read import UnsupportedSaXML, read_saxml_step  # noqa: E402
+from saxml_read import read_saxml_step  # noqa: E402
 from snippet_to_hr import snippet_to_hr  # noqa: E402
 
 with open(
@@ -43,15 +44,28 @@ _ENTRIES = {e.name: e for e in load_catalog(
 
 def _canon(xml: str, drop_source: bool = False) -> tuple:
     """The step's elements, order-free, without the editor-only DisableStepCollapsed,
-    the print and page settings (the export carries no copy of them) and an empty
-    path (FileMaker drops it on paste)."""
+    the empty ``<Text/>`` variable marker (FileMaker writes its own on paste), an
+    empty path (FileMaker drops it on paste) and, of the print and page settings,
+    all but the stored print options (the export carries no copy of the rest)."""
     xml = re.sub(r"<\?xml[^>]*>", "", xml).strip()
     if not xml.startswith("<fmxmlsnippet"):
         xml = '<fmxmlsnippet type="FMObjectList">' + xml + "</fmxmlsnippet>"
     step = ET.fromstring(xml).find("Step")
     kept = []
     for c in step:
-        if c.tag in ("DisableStepCollapsed", "PrintSettings", "PageFormat"):
+        if c.tag == "PrintSettings":
+            for opt in ("UsePrintOptionsFrom", "SavePrintOptionsTo", "Password"):
+                o = c.find(opt)
+                if o is None:
+                    continue
+                f = o.find("Field")
+                v = ((f.text or "") + "|" + f.get("table", "") + "::" + f.get("name", "")
+                     if f is not None else (o.findtext("Calculation") or ""))
+                kept.append((opt, (), v))
+            continue
+        if c.tag in ("DisableStepCollapsed", "PageFormat"):
+            continue
+        if c.tag == "Text" and not (c.text or "").strip():
             continue
         if c.tag == "UniversalPathList" and not (c.text or "").strip():
             continue
@@ -77,31 +91,18 @@ def _line(xml: str) -> str:
 
 
 def test_export_reads_as_filemakers_copy():
-    decoded = [c for c in _CASES if "refused" not in c]
-    assert len(decoded) == 17
+    decoded = list(_CASES)
+    assert len(decoded) == 22
     for case in decoded:
         got = _decode(case["saxml"])
         lacks = bool(case.get("exportLacksSource"))
         assert _canon(got) == _canon(case["fm"], drop_source=lacks), case["id"]
         # Print Setup's line also draws its PageFormat group, which this reader
         # fills with the catalog default rather than reading the export's PageSetup.
-        if not lacks and case["id"].startswith(("PPD-", "PR-")):
+        if not lacks and case["id"].startswith(("PPD-", "PR-", "R2-")):
             assert _line(got) == _line(case["fm"]), case["id"]
-
-
-def test_stored_print_options_are_refused():
-    refused = [c for c in _CASES if "refused" in c]
-    assert len(refused) == 5
-    for case in refused:
-        try:
-            _decode(case["saxml"])
-        except UnsupportedSaXML as exc:
-            assert repr(case["refused"]) in str(exc), case["id"]
-        else:
-            raise AssertionError(f"{case['id']}: stored print options were read")
 
 
 if __name__ == "__main__":
     test_export_reads_as_filemakers_copy()
-    test_stored_print_options_are_refused()
     print("ok")

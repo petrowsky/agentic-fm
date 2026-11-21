@@ -1259,7 +1259,25 @@ function emitFindRequests(hrValue: string, resolver: IdResolver): string {
   return out;
 }
 
+// A wrapped target (wrapperElement) is written inside its own element,
+// `<Wrapper><Field>$v</Field></Wrapper>` (Print PDF's <UsePrintOptionsFrom> and
+// <SavePrintOptionsTo> in its <PrintSettings>). It takes no <Text/> marker:
+// FileMaker reads a wrapped variable without one and writes its own marker at
+// step level (FM 26.0.3, pasted and copied back).
 function emitFieldOrVariable(
+  param: GrammarParam,
+  hrValue: string,
+  resolver: IdResolver,
+  precededByTextElement: boolean,
+): string {
+  if (!param.wrapperElement) return emitFieldOrVariableTarget(param, hrValue, resolver, precededByTextElement);
+  const target = emitFieldOrVariableTarget(param, hrValue, resolver, true);
+  if (!target) return '';
+  const w = param.wrapperElement;
+  return `    <${w}>\n${target}\n    </${w}>`;
+}
+
+function emitFieldOrVariableTarget(
   param: GrammarParam,
   hrValue: string,
   resolver: IdResolver,

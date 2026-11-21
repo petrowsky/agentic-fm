@@ -509,13 +509,15 @@ def param_key(param: StepParam) -> str:
     """Param-key rule (matches the reference converter).
 
     A ``namedCalc`` param keys off its ``wrapperElement`` (every namedCalc shares
-    ``xmlElement == "Calculation"``, so the wrapper disambiguates); any other param
-    keys off its ``xmlElement``.
+    ``xmlElement == "Calculation"``, so the wrapper disambiguates), as does a
+    wrapped ``fieldOrVariable`` target (Print PDF's ``UsePrintOptionsFrom`` /
+    ``SavePrintOptionsTo``, both ``<Field>``); any other param keys off its
+    ``xmlElement``.
     """
     if param.group_fields:
         # An attrGroup display projection shares its group's xmlElement.
         return param.xml_element + "#" + param.group_fields[0]
-    if param.type == "namedCalc" and param.wrapper_element:
+    if param.type in ("namedCalc", "fieldOrVariable") and param.wrapper_element:
         return param.wrapper_element
     return param.xml_element
 
@@ -1595,15 +1597,23 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
         # A typed same-element child (typeAttr/typeValue) is located by its
         # discriminator attribute rather than by position, so two typed <Field>
         # siblings under one wrapper never read each other's node.
+        # A wrapped target (wrapperElement) sits in an element of its own
+        # (Print PDF's <PrintSettings><UsePrintOptionsFrom><Field>) and is read
+        # only there.
+        scope = base
+        if param.wrapper_element:
+            scope = base.find(param.wrapper_element) if base is not None else None
         type_attr = param.raw.get("typeAttr")
-        if type_attr:
-            field_node = base.find(
+        if scope is None:
+            field_node = None
+        elif type_attr:
+            field_node = scope.find(
                 "Field[@{}='{}']".format(type_attr, param.raw.get("typeValue", ""))
             )
         else:
-            field_node = base.find(param.xml_element)
+            field_node = scope.find(param.xml_element)
             if field_node is None:
-                field_node = base.find("Field")
+                field_node = scope.find("Field")
         if field_node is not None:
             table = field_node.get("table", "")
             name = field_node.get("name", "")
@@ -1617,7 +1627,7 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
             else:
                 # Table::<Field Missing>, <Table Missing>, or none
                 val = _field_param_ref_hr(param, table, name)
-            val = _with_repetition_suffix(val, field_node, base)
+            val = _with_repetition_suffix(val, field_node, scope)
             if val and label:
                 val = label + ": " + val
     elif ptype == "flagElement":

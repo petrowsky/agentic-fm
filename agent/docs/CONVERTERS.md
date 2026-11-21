@@ -93,8 +93,8 @@ Guessing produces a plausible `<Elem state="…"/>` holding a value that means s
 
 #### Targets nested in a wrapper, and values no param carries
 
-A field target FileMaker nests under a wrapper `<Parameter>` is read by its measured address (`saxml_read._SAXML_FIELD_ADDRESSES`): `Print PDF`'s source container is `<Parameter type="Source"><Parameter type="Target">`, beside the same shape for its stored print options.
-A step that exports a value no catalog param holds is refused rather than shown without it (`saxml_read._SAXML_UNCARRIED_PARAMS`): `Print PDF`'s `Password`, `UsePrintOptionsFrom` and `SavePrintOptionsTo`.
+A field target FileMaker nests under a wrapper `<Parameter>` is read by its measured address (`saxml_read._SAXML_FIELD_ADDRESSES`): `Print PDF`'s source container is `<Parameter type="Source"><Parameter type="Target">`, beside the same shape under `UsePrintOptionsFrom` / `SavePrintOptionsTo` for the containers its print options are read from and saved to (each a wrapped `fieldOrVariable` param: `wrapperElement` names the element the `<Field>` sits in, and the param keys off it).
+A step that exports a value no catalog param holds is refused rather than shown without it (`saxml_read._SAXML_UNCARRIED_PARAMS`): `Go to List of Records`' new-window `WindowReference`s.
 
 #### Placing a SaXML calculation
 

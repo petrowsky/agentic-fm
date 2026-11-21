@@ -308,14 +308,16 @@ export function blockIndent(name: string): { closeBefore: boolean; openAfter: bo
 
 /**
  * The param-key rule (matches the reference converter and Python `param_key`): a
- * `namedCalc` param keys off its `wrapperElement`; any other param off its
- * `xmlElement`.
+ * `namedCalc` param, or a wrapped `fieldOrVariable` target (Print PDF's
+ * `UsePrintOptionsFrom` / `SavePrintOptionsTo`, both `<Field>`), keys off its
+ * `wrapperElement`; any other param off its `xmlElement`.
  */
 export function paramKey(p: GrammarParam): string {
   const gf = groupFieldsOf(p);
   // An attrGroup display projection shares its group's xmlElement.
   if (gf.length > 0) return p.xmlElement + '#' + gf[0];
-  if (p.type === 'namedCalc' && p.wrapperElement) return p.wrapperElement;
+  if ((p.type === 'namedCalc' || p.type === 'fieldOrVariable') && p.wrapperElement)
+    return p.wrapperElement;
   return p.xmlElement;
 }
 
@@ -1233,14 +1235,19 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
   } else if (ptype === 'fieldOrVariable') {
     // A typed same-element child (typeAttr/typeValue) is located by its
     // discriminator attribute rather than by position, so two typed <Field>
-    // siblings under one wrapper never read each other's node.
+    // siblings under one wrapper never read each other's node. A wrapped target
+    // (wrapperElement) sits in an element of its own (Print PDF's
+    // <PrintSettings><UsePrintOptionsFrom><Field>) and is read only there.
+    const scope = param.wrapperElement ? findChild(base, param.wrapperElement) : base;
     const typeAttr = (param.raw.typeAttr as string) ?? '';
-    let fieldNode: Element | null;
-    if (typeAttr) {
-      fieldNode = findChildByAttr(base, 'Field', typeAttr, (param.raw.typeValue as string) ?? '');
+    let fieldNode: Element | null = null;
+    if (scope === null) {
+      // The wrapper is absent: no target.
+    } else if (typeAttr) {
+      fieldNode = findChildByAttr(scope, 'Field', typeAttr, (param.raw.typeValue as string) ?? '');
     } else {
-      fieldNode = findChild(base, param.xmlElement);
-      if (fieldNode === null) fieldNode = findChild(base, 'Field');
+      fieldNode = findChild(scope, param.xmlElement);
+      if (fieldNode === null) fieldNode = findChild(scope, 'Field');
     }
     if (fieldNode !== null) {
       const table = fieldNode.getAttribute('table') ?? '';

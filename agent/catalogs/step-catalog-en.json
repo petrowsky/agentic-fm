@@ -11348,7 +11348,11 @@
           "True": "Off",
           "False": "On"
         },
-        "hrSlot": 3
+        "notes": "FileMaker's line leaves With dialog off while print options are read from a container (`Restore: Use print options from: $u ]`), On or Off; the step still stores it (fmLineHiddenWhen; FM 26.0.3).",
+        "hrSlot": 6,
+        "fmLineHiddenWhen": [
+          { "param": "UsePrintOptionsFromEnabled", "values": ["True"] }
+        ]
       },
       {
         "xmlElement": "Option",
@@ -11358,8 +11362,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when stored print options are attached. FM obeys the flag and drops the PrintSettings child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
-        "hrSlot": 4
+        "notes": "The password flag: no HR token of its own, True while the Password param holds a value (derived). FileMaker obeys it: a password stored with it False is kept but neither drawn nor used, and True with no password comes back False (FM 26.0.3).",
+        "hrSlot": 7
       },
       {
         "xmlElement": "UsePrintOptionsFromEnabled",
@@ -11369,8 +11373,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are read from a container (PrintSettings/UsePrintOptionsFrom). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
-        "hrSlot": 5
+        "notes": "The use-print-options flag: no HR token of its own, True while the Use print options from param holds a target (derived). FileMaker obeys it: with it False it drops a stored UsePrintOptionsFrom, and True with no target comes back False (FM 26.0.3).",
+        "hrSlot": 8
       },
       {
         "xmlElement": "SavePrintOptionsToEnabled",
@@ -11380,8 +11384,8 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token of its own in any observed state (live copy-back). state=True when print options are saved to a container (PrintSettings/SavePrintOptionsTo). FM obeys the flag and drops that child when it is off, but PrintSettings is machine-specific and not HR-authorable, so HR carries no information about it either way.",
-        "hrSlot": 6
+        "notes": "The save-print-options flag: no HR token of its own, True while the Save print options to param holds a target (derived). FileMaker obeys it: with it False it drops a stored SavePrintOptionsTo, and True with no target comes back False (FM 26.0.3).",
+        "hrSlot": 9
       },
       {
         "xmlElement": "Restore",
@@ -11392,8 +11396,12 @@
         "required": false,
         "defaultValue": "False",
         "hrSlot": 2,
+        "notes": "FileMaker's line draws `Restore: <printer>` while Restore is on and PrintSettings stores a PrNm PlatformData naming a printer (`Restore:   ` for the one-space name FileMaker stores when none is chosen), and `Restore` otherwise. While print options are read from a container it draws that slot as `Restore: Use print options from: $u`, Restore on or off (the Use print options from param's fmLineLabel), and no Restore token of its own (fmLineHiddenWhen; FM 26.0.3). HR does not carry the printer.",
         "fmLineTokenWhen": [
-          { "param": "Restore", "values": ["True"], "token": "Restore:  " }
+          { "param": "Restore", "values": ["True"], "token": "Restore:", "textFrom": "PrintSettings", "textChild": "PlatformData[PlatformType=PrNm]", "textDecode": "countedUtf32be:5" }
+        ],
+        "fmLineHiddenWhen": [
+          { "param": "UsePrintOptionsFromEnabled", "values": ["True"] }
         ]
       },
       {
@@ -11421,15 +11429,52 @@
         ]
       },
       {
+        "xmlElement": "Field",
+        "type": "fieldOrVariable",
+        "hrLabel": "Save print options to",
+        "wrapperElement": "SavePrintOptionsTo",
+        "parentElement": "PrintSettings",
+        "required": false,
+        "visibleWhen": { "param": "SavePrintOptionsToEnabled", "values": ["True"] },
+        "notes": "Container field or variable the print options are saved to: <PrintSettings><SavePrintOptionsTo><Field>$s</Field>, or a field reference. FileMaker draws it after the password, `Save print options to: $s` (FM 26.0.3).",
+        "hrSlot": 5
+      },
+      {
+        "xmlElement": "Field",
+        "type": "fieldOrVariable",
+        "hrLabel": "Use print options from",
+        "wrapperElement": "UsePrintOptionsFrom",
+        "parentElement": "PrintSettings",
+        "required": false,
+        "visibleWhen": { "param": "UsePrintOptionsFromEnabled", "values": ["True"] },
+        "notes": "Container field or variable the print options are read from: <PrintSettings><UsePrintOptionsFrom><Field>$u</Field>, or a field reference. FileMaker draws it in Restore's slot, `Restore: Use print options from: $u`, whether Restore is on or off and in place of a stored printer, and then draws no With dialog (fmLineLabel; FM 26.0.3).",
+        "fmLineLabel": "Restore: Use print options from",
+        "hrSlot": 3
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Password",
+        "wrapperElement": "Password",
+        "parentElement": "PrintSettings",
+        "required": false,
+        "visibleWhen": { "param": "Option", "values": ["True"] },
+        "notes": "Password calculation of the PDF to print: <PrintSettings><Password><Calculation>. FileMaker's line masks it, `Password: ••••••••` (FM 26.0.3).",
+        "hrSlot": 4,
+        "fmLineTokenWhen": [
+          { "param": "Option", "values": ["True"], "token": "Password: ••••••••" }
+        ]
+      },
+      {
         "xmlElement": "PrintSettings",
         "type": "complex",
         "hrLabel": null,
         "required": false,
-        "notes": "Stored print configuration (same shape as the native Print step). Carries SavePrintOptionsTo/UsePrintOptionsFrom (Field), Password (Calculation), SaveType, and machine-specific PlatformData CDATA — cannot be authored by hand.",
-        "hrSlot": 7
+        "notes": "Stored print configuration (same shape as the native Print step). Its print-options targets and password are the params above (parentElement PrintSettings). FileMaker fills in its attributes and SaveType (File with a path, Source otherwise) when they are left out, and keeps a stored print ticket (PlatformData) byte for byte; no HR carries those, so only an edit that starts from the step's original XML keeps them (FM 26.0.3).",
+        "hrSlot": 10
       }
     ],
-    "hrSignature": "[ <path> ; Source: <container> ; <Restore> ; With dialog: <On/Off> ]",
+    "hrSignature": "[ <path> ; Source: <container> ; <Restore> ; Use print options from: <container> ; Password: <calc> ; Save print options to: <container> ; With dialog: <On/Off> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/print-pdf.html",
