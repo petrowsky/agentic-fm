@@ -862,7 +862,14 @@ def _layout_ref_element(rid: int, rname: str) -> str:
     return '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
 
 
-def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str]:
+def _classify_layout_token(hr_value: str) -> tuple[str, str]:
+    """A ``layout`` HR token → (LayoutDestination, payload), resolving nothing.
+
+    The payload is the calculation for the two by-calc destinations, the bare
+    layout name for SelectedLayout, and empty for ``<unknown>`` and the built-ins.
+    The XML→HR printer asks the same question (``layout_token_reads_as``) so it
+    drops the ``by name:`` keyword only when the bare calculation reads back as
+    itself."""
     tok = _trim(hr_value)
     if _ci_equals(tok, "original layout") or _ci_equals(tok, "<original layout>"):
         return "OriginalLayout", ""
@@ -870,50 +877,42 @@ def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str
         return "CurrentLayout", ""
     # FM's rendering of a SelectedLayout whose <Layout> is the empty default.
     if _ci_equals(tok, "<unknown>"):
-        return "SelectedLayout", '    <Layout id="0" name=""/>'
-
-    def by_calc(kw: str, dest: str) -> tuple[str, str] | None:
+        return "SelectedLayout", ""
+    for kw, dest in (("by name:", "LayoutNameByCalc"), ("by number:", "LayoutNumberByCalc")):
         if _starts_with_ci(tok, kw):
-            calc = _trim(tok[len(kw) :])
-            return (
-                dest,
-                "    <Layout>\n      <Calculation>"
-                + cdata(calc)
-                + "</Calculation>\n    </Layout>",
-            )
-        return None
-
-    r = by_calc("by name:", "LayoutNameByCalc")
-    if r:
-        return r
-    r = by_calc("by number:", "LayoutNumberByCalc")
-    if r:
-        return r
+            return dest, _trim(tok[len(kw) :])
     quoted, lone_var = _is_quoted_lone_variable(tok)
-    calc = ""
-    if quoted:
-        calc = lone_var
-    elif _is_variable(tok):
-        calc = tok
+    calc = lone_var if quoted else (tok if _is_variable(tok) else "")
     if calc:
-        return (
-            "LayoutNameByCalc",
-            "    <Layout>\n      <Calculation>"
-            + cdata(calc)
-            + "</Calculation>\n    </Layout>",
-        )
+        return "LayoutNameByCalc", calc
     # Curly quotes mark a layout REFERENCE; strip them (and the trailing table
     # occurrence) before resolving. Checked before the bare-calculation test so a
     # name carrying calculation-looking punctuation is never mistaken for a calc.
     was_resolved_form, tok = _strip_resolved_layout_decoration(tok)
     if not was_resolved_form and _looks_like_layout_calculation(tok):
-        return (
-            "LayoutNameByCalc",
+        return "LayoutNameByCalc", tok
+    return "SelectedLayout", _unquote(tok)
+
+
+def layout_token_reads_as(token: str, dest: str, payload: str) -> bool:
+    """Whether a ``layout`` HR token reads back as exactly this destination and
+    payload (calculation text, or layout name for SelectedLayout)."""
+    return _classify_layout_token(token) == (dest, payload)
+
+
+def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str]:
+    dest, payload = _classify_layout_token(hr_value)
+    if dest in ("LayoutNameByCalc", "LayoutNumberByCalc"):
+        return dest, (
             "    <Layout>\n      <Calculation>"
-            + cdata(tok)
-            + "</Calculation>\n    </Layout>",
+            + cdata(payload)
+            + "</Calculation>\n    </Layout>"
         )
-    return "SelectedLayout", _layout_ref_element(*resolver.resolve_layout(_unquote(tok)))
+    if dest == "SelectedLayout":
+        if _ci_equals(_trim(hr_value), "<unknown>"):
+            return dest, '    <Layout id="0" name=""/>'
+        return dest, _layout_ref_element(*resolver.resolve_layout(payload))
+    return dest, ""
 
 
 # ---------------------------------------------------------------------------

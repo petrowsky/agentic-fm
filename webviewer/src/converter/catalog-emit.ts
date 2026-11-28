@@ -644,59 +644,66 @@ function layoutRefElement(resolved: { id: number; name: string }): string {
   return `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
 }
 
-function resolveLayoutToken(
-  hrValue: string,
-  resolver: IdResolver,
-): { dest: string; piece: string } {
-  const tok = trim(hrValue);
+// A `layout` HR token → its LayoutDestination and payload, resolving nothing:
+// the calculation for the two by-calc destinations, the bare layout name for
+// SelectedLayout, empty for <unknown> and the built-ins. The XML→HR printer asks
+// the same question (layoutTokenReadsAs) so it drops the `by name:` keyword only
+// when the bare calculation reads back as itself.
+function classifyLayoutToken(hrValue: string): { dest: string; payload: string } {
+  let tok = trim(hrValue);
   if (ciEquals(tok, 'original layout') || ciEquals(tok, '<original layout>')) {
-    return { dest: 'OriginalLayout', piece: '' };
+    return { dest: 'OriginalLayout', payload: '' };
   }
   if (ciEquals(tok, 'current layout') || ciEquals(tok, '<current layout>')) {
-    return { dest: 'CurrentLayout', piece: '' };
+    return { dest: 'CurrentLayout', payload: '' };
   }
   // FM's rendering of a SelectedLayout whose <Layout> is the empty default.
-  if (ciEquals(tok, '<unknown>')) {
-    return { dest: 'SelectedLayout', piece: '    <Layout id="0" name=""/>' };
+  if (ciEquals(tok, '<unknown>')) return { dest: 'SelectedLayout', payload: '' };
+  for (const [kw, dest] of [
+    ['by name:', 'LayoutNameByCalc'],
+    ['by number:', 'LayoutNumberByCalc'],
+  ] as const) {
+    if (startsWithCi(tok, kw)) return { dest, payload: trim(tok.slice(kw.length)) };
   }
-  const byCalc = (kw: string, dest: string): { dest: string; piece: string } | null => {
-    if (startsWithCi(tok, kw)) {
-      const calc = trim(tok.slice(kw.length));
-      return {
-        dest,
-        piece: `    <Layout>\n      <Calculation>${cdata(calc)}</Calculation>\n    </Layout>`,
-      };
-    }
-    return null;
-  };
-  let r = byCalc('by name:', 'LayoutNameByCalc');
-  if (r) return r;
-  r = byCalc('by number:', 'LayoutNumberByCalc');
-  if (r) return r;
-  {
-    const [quoted, loneVar] = isQuotedLoneVariable(tok);
-    let calc = '';
-    if (quoted) calc = loneVar;
-    else if (isVariable(tok)) calc = tok;
-    if (calc) {
-      return {
-        dest: 'LayoutNameByCalc',
-        piece: `    <Layout>\n      <Calculation>${cdata(calc)}</Calculation>\n    </Layout>`,
-      };
-    }
-  }
+  const [quoted, loneVar] = isQuotedLoneVariable(tok);
+  const calc = quoted ? loneVar : isVariable(tok) ? tok : '';
+  if (calc) return { dest: 'LayoutNameByCalc', payload: calc };
   // Curly quotes mark a layout REFERENCE; strip them (and the trailing table
   // occurrence) before resolving. Checked before the bare-calculation test so a
   // name carrying calculation-looking punctuation is never mistaken for a calc.
   const stripped = stripResolvedLayoutDecoration(tok);
-  if (!stripped.wasResolvedForm && looksLikeLayoutCalculation(stripped.tok)) {
+  tok = stripped.tok;
+  if (!stripped.wasResolvedForm && looksLikeLayoutCalculation(tok)) {
+    return { dest: 'LayoutNameByCalc', payload: tok };
+  }
+  return { dest: 'SelectedLayout', payload: unquote(tok) };
+}
+
+/** Whether a `layout` HR token reads back as exactly this destination and
+ * payload (calculation text, or layout name for SelectedLayout). */
+export function layoutTokenReadsAs(token: string, dest: string, payload: string): boolean {
+  const c = classifyLayoutToken(token);
+  return c.dest === dest && c.payload === payload;
+}
+
+function resolveLayoutToken(
+  hrValue: string,
+  resolver: IdResolver,
+): { dest: string; piece: string } {
+  const { dest, payload } = classifyLayoutToken(hrValue);
+  if (dest === 'LayoutNameByCalc' || dest === 'LayoutNumberByCalc') {
     return {
-      dest: 'LayoutNameByCalc',
-      piece: `    <Layout>\n      <Calculation>${cdata(stripped.tok)}</Calculation>\n    </Layout>`,
+      dest,
+      piece: `    <Layout>\n      <Calculation>${cdata(payload)}</Calculation>\n    </Layout>`,
     };
   }
-  const piece = layoutRefElement(resolver.resolveLayout(unquote(stripped.tok)));
-  return { dest: 'SelectedLayout', piece };
+  if (dest === 'SelectedLayout') {
+    if (ciEquals(trim(hrValue), '<unknown>')) {
+      return { dest, piece: '    <Layout id="0" name=""/>' };
+    }
+    return { dest, piece: layoutRefElement(resolver.resolveLayout(payload)) };
+  }
+  return { dest, piece: '' };
 }
 
 // ---------------------------------------------------------------------------

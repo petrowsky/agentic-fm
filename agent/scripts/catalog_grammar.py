@@ -1723,8 +1723,17 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
                 # FileMaker's own spelling, angle-bracketed (measured 26.0.1).
                 val = "<Current Layout>"
             elif _ci_equals(dest, "LayoutNameByCalc"):
-                # FileMaker prints the calculation bare, with no keyword.
-                val = _child_text(layout_node, "Calculation")
+                # FileMaker prints the calculation bare, with no keyword, and so
+                # do we, except where the bare text would read back as another
+                # destination: a quoted literal ("Invoices Details") or a field
+                # reference reads as the named layout, a quoted "$var" as the
+                # variable. There the ``by name:`` keyword keeps the destination.
+                # Imported here: catalog_emit imports this module.
+                from catalog_emit import layout_token_reads_as
+
+                calc = _child_text(layout_node, "Calculation")
+                reads_back = layout_token_reads_as(calc, "LayoutNameByCalc", calc)
+                val = calc if reads_back else "by name: " + calc
             elif _ci_equals(dest, "LayoutNumberByCalc"):
                 # Deliberately NOT FileMaker's spelling: FM renders this exactly
                 # like LayoutNameByCalc, so mirroring it would collapse the two.

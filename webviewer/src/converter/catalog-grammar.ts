@@ -22,6 +22,9 @@
  */
 
 import type { StepCatalogEntry } from './catalog-types';
+// A cycle (catalog-emit imports this module); the function is only called after
+// both modules have loaded.
+import { layoutTokenReadsAs } from './catalog-emit';
 import {
   hrSep,
   isCalcBackslash,
@@ -1342,8 +1345,15 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
       if (ciEquals(dest, 'OriginalLayout')) val = 'original layout';
       // FileMaker's own spelling, angle-bracketed (measured 26.0.1).
       else if (ciEquals(dest, 'CurrentLayout')) val = '<Current Layout>';
-      // FileMaker prints the calculation bare, with no keyword.
-      else if (ciEquals(dest, 'LayoutNameByCalc')) val = childText(layoutNode, 'Calculation');
+      // FileMaker prints the calculation bare, with no keyword, and so do we,
+      // except where the bare text would read back as another destination: a
+      // quoted literal ("Invoices Details") or a field reference reads as the
+      // named layout, a quoted "$var" as the variable. There the `by name:`
+      // keyword keeps the destination.
+      else if (ciEquals(dest, 'LayoutNameByCalc')) {
+        const calc = childText(layoutNode, 'Calculation');
+        val = layoutTokenReadsAs(calc, 'LayoutNameByCalc', calc) ? calc : 'by name: ' + calc;
+      }
       // Deliberately NOT FileMaker's spelling: FM renders this exactly like
       // LayoutNameByCalc, so mirroring it would collapse the two destinations.
       else if (ciEquals(dest, 'LayoutNumberByCalc')) val = 'by number: ' + childText(layoutNode, 'Calculation');

@@ -41,8 +41,9 @@ with open(
 _ENTRIES = {e.name: e for e in load_catalog(
     os.path.join(REPO_ROOT, "agent", "catalogs", "step-catalog-en.json"))}
 
-# FileMaker draws a layout-name calculation that is a quoted literal exactly as a
-# named layout, so the HR reads it back as the named layout (the same layout opens).
+# FileMaker draws a layout-name calculation that is a quoted literal with straight
+# quotes, so its own line cannot tell it from a named layout; the converter's HR
+# keeps it apart with the ``by name:`` keyword.
 _LITERAL_NAME_CALC = {"NAMECALC-LIT"}
 
 
@@ -84,10 +85,7 @@ def test_layout_choice_survives_xml_to_hr_to_xml():
         hr = snippet_to_hr('<fmxmlsnippet type="FMObjectList">' + case["fm"] + "</fmxmlsnippet>")[0]
         back = convert_step_with_catalog(
             entry, False, match_param_values(entry, _hr_params(hr)), EmptyResolver())
-        want = _layout(case["fm"])
-        if case["id"] in _LITERAL_NAME_CALC:
-            want = ("SelectedLayout", want[1][len('calc:"'):-1])
-        assert _layout(back) == want, (case["id"], hr, back)
+        assert _layout(back) == _layout(case["fm"]), (case["id"], hr, back)
 
 
 def test_reads_the_line_filemaker_draws():
