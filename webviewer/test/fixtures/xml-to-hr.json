@@ -585,7 +585,7 @@
   },
   "navigation/Go to Layout.xml": {
     "hr": "Go to Layout [ <unknown> ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"6\" name=\"Go to Layout\">\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <Layout id=\"0\" name=\"\"/>\n    <Animation value=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"6\" name=\"Go to Layout\">\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <Layout id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "navigation/Go to List of Records.xml": {
     "hr": "Go to List of Records [ List of record IDs: \"calc\" ; Using layout: <Current Layout> ]",
@@ -613,7 +613,7 @@
   },
   "navigation/Go to Related Record.xml": {
     "hr": "Go to Related Record [ Show only related records ; Using layout: <unknown> ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"74\" name=\"Go to Related Record\">\n    <Option state=\"False\"/>\n    <MatchAllRecords state=\"False\"/>\n    <ShowInNewWindow state=\"False\"/>\n    <Restore state=\"True\"/>\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/>\n    <Table id=\"0\" name=\"\"/>\n    <Layout id=\"0\" name=\"\"/>\n    <Animation value=\"None\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"74\" name=\"Go to Related Record\">\n    <Option state=\"False\"/>\n    <MatchAllRecords state=\"False\"/>\n    <ShowInNewWindow state=\"False\"/>\n    <Restore state=\"True\"/>\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/>\n    <Table id=\"0\" name=\"\"/>\n    <Layout id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "open menu item/Open Edit Saved Finds.xml": {
     "hr": "Open Edit Saved Finds",

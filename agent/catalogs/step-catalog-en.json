@@ -3490,12 +3490,41 @@
       {
         "xmlElement": "Animation",
         "type": "enum",
-        "hrLabel": null,
+        "hrLabel": "Animation",
         "xmlAttr": "value",
-        "required": false
+        "required": false,
+        "enumValues": [
+          "SlideFromLeft",
+          "SlideFromRight",
+          "SlideFromBottom",
+          "SlideToLeft",
+          "SlideToRight",
+          "SlideToBottom",
+          "FlipFromLeft",
+          "FlipFromRight",
+          "ZoomIn",
+          "ZoomOut",
+          "CrossDissolve"
+        ],
+        "hrEnumValues": {
+          "SlideFromLeft": "Slide in from Left",
+          "SlideFromRight": "Slide in from Right",
+          "SlideFromBottom": "Slide in from Bottom",
+          "SlideToLeft": "Slide out to Left",
+          "SlideToRight": "Slide out to Right",
+          "SlideToBottom": "Slide out to Bottom",
+          "FlipFromLeft": "Flip from Left",
+          "FlipFromRight": "Flip from Right",
+          "ZoomIn": "Zoom In",
+          "ZoomOut": "Zoom Out",
+          "CrossDissolve": "Cross Dissolve"
+        },
+        "omitWhenEmpty": true,
+        "fmLineEmptyAs": "None",
+        "notes": "FileMaker writes one of enumValues and draws its hrEnumValues label; with no animation it writes no <Animation> (pasted None or an empty value is dropped) and draws `Animation: None` (fmLineEmptyAs, read back as no animation; omitWhenEmpty). Live, FM 26.1.1: every value, with original, named and by-calculation layouts. FileMaker Go plays it."
       }
     ],
-    "hrSignature": "[ \"LayoutName\" ]",
+    "hrSignature": "[ \"LayoutName\" ; Animation: Slide in from Left ]",
     "blockPair": null,
     "status": "complete",
     "notes": {
@@ -4281,10 +4310,52 @@
         "required": false,
         "discriminator": "LayoutDestination",
         "notes": "Presence + shape governed by the sibling LayoutDestination (discriminator): none for Current, <Layout id name/> for Selected, <Layout><Calculation/></Layout> for the by-calc forms. One self-describing HR token behind the \"Using layout\" label — the label belongs HERE, not on the discriminator, or the parse reads label-plus-payload as a literal layout name."
+      },
+      {
+        "xmlElement": "Animation",
+        "type": "enum",
+        "hrLabel": "Animation",
+        "xmlAttr": "value",
+        "required": false,
+        "enumValues": [
+          "SlideFromLeft",
+          "SlideFromRight",
+          "SlideFromBottom",
+          "SlideToLeft",
+          "SlideToRight",
+          "SlideToBottom",
+          "FlipFromLeft",
+          "FlipFromRight",
+          "ZoomIn",
+          "ZoomOut",
+          "CrossDissolve"
+        ],
+        "hrEnumValues": {
+          "SlideFromLeft": "Slide in from Left",
+          "SlideFromRight": "Slide in from Right",
+          "SlideFromBottom": "Slide in from Bottom",
+          "SlideToLeft": "Slide out to Left",
+          "SlideToRight": "Slide out to Right",
+          "SlideToBottom": "Slide out to Bottom",
+          "FlipFromLeft": "Flip from Left",
+          "FlipFromRight": "Flip from Right",
+          "ZoomIn": "Zoom In",
+          "ZoomOut": "Zoom Out",
+          "CrossDissolve": "Cross Dissolve"
+        },
+        "omitWhenEmpty": true,
+        "fmLineHiddenWhen": [
+          {
+            "param": "ShowInNewWindow",
+            "values": [
+              "True"
+            ]
+          }
+        ],
+        "notes": "FileMaker writes one of enumValues as the step's last element (it moves a pasted one there) and draws its hrEnumValues label last on the line; with no animation it writes no <Animation> (pasted None or an empty value is dropped) and draws nothing (omitWhenEmpty; no fmLineEmptyAs, unlike Go to Layout). With New window on it keeps the animation but draws none (fmLineHiddenWhen). Live, FM 26.1.1. Save a Copy as XML writes it inside the Related parameter: <Animation name=\"None\" value=\"0\"/> for none (FM 26.0.3); a value is read by its label, as Go to List of Records exports it. FileMaker Go plays it."
       }
     ],
-    "hrSignature": "[ Show only related records ; Match found set ; From table: \"table\" ; External ; Using layout: layout ; New window ; Style: Card ; Controls: Close ; Name: \"name\" ; Height: 400 ; Width: 600 ; Top: 20 ; Left: 20 ]",
-    "notesAnimation": "FileMaker Go's <Animation> is NOT modeled: desktop FM drops <Animation value=\"None\"/> on paste, so emitting it diverges from the FM baseline and its bare 'None' token mis-binds positionally to Layout.",
+    "hrSignature": "[ Show only related records ; Match found set ; From table: \"table\" ; External ; Using layout: layout ; Animation: Slide in from Left ; New window ; Style: Card ; Controls: Close ; Name: \"name\" ; Height: 400 ; Width: 600 ; Top: 20 ; Left: 20 ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/go-to-related-record.html",

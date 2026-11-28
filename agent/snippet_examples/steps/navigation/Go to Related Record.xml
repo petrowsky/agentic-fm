@@ -9,7 +9,6 @@
     <NewWndStyles Style="Document" Close="Yes" Minimize="Yes" Maximize="Yes" Resize="Yes" Styles="3606018"/>
     <Table id="0" name=""/>
     <Layout id="0" name=""/>
-    <Animation value="None"/>
   </Step>
 </fmxmlsnippet>
 <!-- Option state: "True" shows only related records (Show only related records). "False" does not filter. -->
@@ -17,7 +16,7 @@
 <!-- ShowInNewWindow state: "True" shows related records in new window (New window). "False" shows in current window. -->
 <!-- LayoutDestination value: "CurrentLayout" | "SelectedLayout" | "LayoutNameByCalc" | "LayoutNumberByCalc" | "UseExternalTableLayouts" -->
 <!-- NewWndStyles attributes: Style ("Document" | "Floating" | "Dialog" | "Card"), Close/Minimize/Maximize/Resize ("Yes" | "No"), DimParentWindow/Toolbars/MenuBar ("Yes" | "No"), Styles (numeric bitmask). Only applies when ShowInNewWindow is True. -->
-<!-- Animation value: "SlideFromLeft" | "SlideFromRight" | "SlideFromBottom" | "SlideToLeft" | "SlideToRight" | "SlideToBottom" | "FlipFromLeft" | "FlipFromRight" | "ZoomIn" | "ZoomOut" | "CrossDissolve". FileMaker Go only. -->
+<!-- Animation value: "SlideFromLeft" | "SlideFromRight" | "SlideFromBottom" | "SlideToLeft" | "SlideToRight" | "SlideToBottom" | "FlipFromLeft" | "FlipFromRight" | "ZoomIn" | "ZoomOut" | "CrossDissolve" (HR label, e.g. Animation: Slide in from Left). FileMaker Go only. FileMaker writes it as the step's last element; with no animation it writes no element and draws nothing; a pasted "None" or empty value is dropped (FileMaker Pro 26.1.1). -->
 <!-- Required: Table (source relationship to go to). -->
 <!-- Optional: Layout, Option (Show only related records), MatchAllRecords (Match found set), ShowInNewWindow (New window), Animation (Go only), NewWndStyles, Name/Height/Width/DistanceFromTop/DistanceFromLeft (window params when ShowInNewWindow). -->
 <!-- Goes to current related record(s) in related table. -->

@@ -1,14 +1,18 @@
 # Animation Enumerations
 
-These animation values apply to steps that perform layout transitions, including **Go to List of Records**, **Go to Layout**, **Go to Related Record**, and others.
+These animation values apply to the three steps that perform layout transitions: **Go to List of Records**, **Go to Layout** and **Go to Related Record**.
+FileMaker Pro 26.1.1 drops a pasted `Animation` from Go to Record/Request/Page, Go to Portal Row and Enter Browse, Find and Preview Mode.
 
 Attribute: `Animation/@value`
 
 FileMaker Go only. Not supported on Pro, WebDirect, Server, Cloud, Data API, or CWP.
 
-FileMaker Pro 26.0.3 keeps each value below on paste and draws its HR label (`Animation: Slide in from Left`).
-With no animation it writes no `Animation` element and draws `Animation: None`; a pasted `None` or empty value is dropped.
+FileMaker Pro 26.0.3 and 26.1.1 keep each value below on paste and draw its HR label (`Animation: Slide in from Left`).
+With no animation it writes no `Animation` element; a pasted `None` or empty value is dropped.
+Go to List of Records and Go to Layout then draw `Animation: None`; Go to Related Record draws nothing.
+With New window on, Go to List of Records and Go to Related Record keep the animation and draw none.
 Save a Copy as XML names the value by its HR label: `<Animation name="Slide in from Left" value="1"/>`, and `name="None" value="0"` for none.
+Go to Related Record writes it inside its `Related` parameter.
 
 ## Animation Values
 
