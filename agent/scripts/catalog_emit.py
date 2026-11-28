@@ -762,6 +762,61 @@ def _fm_line_drawn_empty_read(param: StepParam, value: str) -> str:
     return value
 
 
+def _fm_line_group_body_read(param: StepParam, value: str) -> str:
+    """An attrGroup body as FileMaker's own line draws it, read back into the
+    converter's ``key=value`` body. FileMaker draws only the group's
+    ``fmLineDraw`` fields, bare (Send Mail ``To: $to``), so a body none of whose
+    items names one of the group's keys is that drawing. Only a group with exactly
+    one drawn field, drawn whole (``fmLineDraw: value``), reads back: several drawn
+    fields are joined by "; " and a fileName drawing is cut, so neither says what
+    is stored. Any other body is returned as is (the converter's HR).
+    """
+    if param.type != "attrGroup" or param.group_fields:
+        return value
+    fields = _raw_arr(param.raw, "fields")
+    drawn = None
+    for f in fields:
+        how = _raw_str(f, "fmLineDraw")
+        if not how:
+            continue
+        if drawn is not None or how != "value":
+            return value
+        drawn = f
+    v = _trim(value)
+    if drawn is None or not v:
+        return value
+    keys = {_lower_key(_raw_str(f, "key")) for f in fields}
+    for item in _split_top_level_commas(v):
+        eq = item.find("=")
+        if _lower_key(_trim(item if eq < 0 else item[:eq])) in keys:
+            return value
+    return _raw_str(drawn, "key") + "=" + v
+
+
+def _flag_text_token_rule(param: StepParam, prefix: str) -> dict[str, Any] | None:
+    """The ``fmLineTokenWhen`` entry of a flag whose token is its label (``prefix``,
+    ``Label:``) followed by a stored string: an entry with ``textFrom`` naming the
+    param itself. None when it has none."""
+    for rule in _raw_arr(param.raw, "fmLineTokenWhen"):
+        if (_raw_str(rule, "textFrom") and not _raw_str(rule, "field") and _raw_str_arr(rule, "values")
+                and _raw_str(rule, "param") == param_key(param)
+                and _ci_equals(_trim(_raw_str(rule, "token")), prefix)):
+            return rule
+    return None
+
+
+def _fm_line_bare_quoted(p: StepParam) -> bool:
+    """A labeled ``hrQuoted`` param FileMaker's own line draws bare and quoted
+    (``fmLineLabel`` "", no ``fmLineLead``: Send Mail's attachment ``“a.txt”``).
+    The converter's HR finds it by its label; FileMaker's line has no label, so
+    the param also reads positionally, in its ``hrSlot``, and only from a token
+    that reads as quoted literal text: the quotes are what say the token is this
+    param's, so a bare word or a ``Label: value`` option is never taken as it."""
+    return (p.raw.get("fmLineLabel") == "" and not _raw_str(p.raw, "fmLineLead")
+            and _raw_bool(p.raw, "hrQuoted") and p.type in ("text", "name")
+            and not renders_bare_in_hr(p))
+
+
 def _param_visible_hr(entry: CatalogEntry, values: list[str], param: StepParam) -> bool:
     """HR->XML counterpart of catalog_grammar.param_visible: whether ``param`` passes
     its ``visibleWhen`` gate given the sibling param's resolved value from the parsed
@@ -1128,6 +1183,14 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                 elif _ci_equals(v, "Off"):
                     consumed[i] = True
                     claimed = True
+                elif (rule := _flag_text_token_rule(param, prefix)) is not None:
+                    # FileMaker's own line draws a stored string after the label
+                    # (Print's ``Restore: HP LaserJet``): the state that draws it.
+                    # The string itself is stored content no line can write.
+                    consumed[i] = True
+                    values[pi] = _raw_str_arr(rule, "values")[0]
+                    got_token[pi] = True
+                    claimed = True
                 else:
                     reserved[i] = True
             continue
@@ -1147,6 +1210,28 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                 consumed[i] = True
                 values[pi] = when_values[0]
                 got_token[pi] = resolved[pi] = True
+                break
+        if resolved[pi]:
+            continue
+        # fmLineTokenWhen naming another param: in that state FileMaker's own line
+        # draws the token in place of this param's value (Send Mail's ``No dialog``
+        # for SMTP and OAuth), so the token says nothing about the value. Claimed,
+        # so no positional param takes it as its own value, and the param is left
+        # unread. A token behind the param's own label (``Password: ••••••••``) is
+        # left to the labeled reading below.
+        for rule in _raw_arr(param.raw, "fmLineTokenWhen"):
+            tok = _trim(_raw_str(rule, "token"))
+            if not tok or _raw_str(rule, "textFrom") or _raw_str(rule, "param") == param_key(param):
+                continue
+            if any(_starts_with_ci(tok, label + ":") for label in candidate_hr_labels(param)):
+                continue
+            for i in range(len(hr_params)):
+                if consumed[i] or not _ci_equals(_trim(hr_params[i]), tok):
+                    continue
+                consumed[i] = True
+                resolved[pi] = True
+                break
+            if resolved[pi]:
                 break
         if resolved[pi]:
             continue
@@ -1174,7 +1259,9 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                     t = _trim(hr_params[i])
                     if _starts_with_ci(t, prefix):
                         consumed[i] = True
-                        values[pi] = _fm_line_drawn_empty_read(param, _trim(t[len(prefix) :]))
+                        values[pi] = _fm_line_group_body_read(
+                            param, _fm_line_drawn_empty_read(param, _trim(t[len(prefix) :]))
+                        )
                         got_token[pi] = True
                         resolved[pi] = True
                         break
@@ -1239,7 +1326,9 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
 
     # Pass 2 — positional for the remaining bare-rendering params, in HR order.
     def positional_target(pi: int) -> bool:
-        if resolved[pi] or not renders_bare_in_hr(entry.params[pi]):
+        if resolved[pi]:
+            return False
+        if not renders_bare_in_hr(entry.params[pi]) and not _fm_line_bare_quoted(entry.params[pi]):
             return False
         gov = governing_discriminator_for(entry, entry.params[pi])
         if gov is not None:
@@ -1309,6 +1398,13 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
             # A closed-vocabulary enum only claims a token that names one of its
             # own values; anything else belongs to a later bare param.
             if not positional_token_fits_param(entry.params[pi], token):
+                continue
+            # What FileMaker draws for a path its cut leaves nothing of (``“”`` for
+            # ``file:dir/``) does not say the path, so it is reported.
+            if _fm_line_bare_quoted(entry.params[pi]) and (
+                not reads_as_quoted_literal_text(token)
+                or token == _trim(_raw_str(entry.params[pi].raw, "fmLineCutEmptyAs"))
+            ):
                 continue
             if (
                 missing_slots > 0

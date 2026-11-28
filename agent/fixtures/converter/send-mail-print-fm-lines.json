@@ -1,0 +1,105 @@
+{
+  "provenance": "FileMaker's copies of Send Mail and Print steps (`fm`) with the line FileMaker draws for each (`fmLine`). The SML-, SO-SML- and PRT- cases were captured on FileMaker Pro 26.0.3 in 2026-11 (the steps pasted into a script and copied back). The L- cases were captured on FileMaker Pro 26.1.1 on 2026-11-28: the converter's HR -> XML of the line was pasted the same way, and FileMaker drew that same line for the step it kept. `lineReads` names an element whose text the line draws cut (a path drawn as its file name), with the text the line reads as. `lineLoses` names elements the line does not draw at all (SMTP settings, a recipient's found-set option), so they cannot be read back. Print's `Restore: <printer>` draws the printer stored in the step's print ticket, which no line can write, so the line reads as Restore on.",
+  "cases": [
+    {
+      "id": "SML-dir",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:dir/a.txt</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via E-mail Client ; With dialog: Off ; To: $to ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      }
+    },
+    {
+      "id": "SML-var",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>$p</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via E-mail Client ; With dialog: Off ; To: $to ; “$p” ]"
+    },
+    {
+      "id": "SO-SML-cl-off",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:dir/a.txt</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via E-mail Client ; With dialog: Off ; To: $to ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      }
+    },
+    {
+      "id": "SO-SML-cl-on",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:dir/a.txt</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via E-mail Client ; With dialog: On ; To: $to ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      }
+    },
+    {
+      "id": "SO-SML-smtp-off",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:dir/a.txt</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><SMTPNameDescription><Calculation><![CDATA[$n]]></Calculation></SMTPNameDescription><SMTPEmailAddress><Calculation><![CDATA[$fr]]></Calculation></SMTPEmailAddress><SMTPReplyAddress><Calculation><![CDATA[$re]]></Calculation></SMTPReplyAddress><SMTPServer><Calculation><![CDATA[$srv]]></Calculation></SMTPServer><SMTPPort><Calculation><![CDATA[587]]></Calculation></SMTPPort><SMTPUserName><Calculation><![CDATA[$u]]></Calculation></SMTPUserName><SMTPPassword><Calculation><![CDATA[$pw]]></Calculation></SMTPPassword><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"True\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via SMTP Server ; No dialog ; To: $to ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      },
+      "lineLoses": [
+        "/SMTPEmailAddress",
+        "/SMTPNameDescription",
+        "/SMTPPassword",
+        "/SMTPPort",
+        "/SMTPReplyAddress",
+        "/SMTPServer",
+        "/SMTPUserName"
+      ]
+    },
+    {
+      "id": "SO-SML-oa-off",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:dir/a.txt</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"True\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via OAuth 2.0 ; No dialog ; To: $to ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      }
+    },
+    {
+      "id": "SO-SML-full",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:dir/a.txt</UniversalPathList></Attachment><To UseFoundSet=\"True\"><Calculation><![CDATA[$to]]></Calculation></To><Cc UseFoundSet=\"False\"><Calculation><![CDATA[$cc]]></Calculation></Cc><Bcc UseFoundSet=\"True\"><Calculation><![CDATA[$bcc]]></Calculation></Bcc><Subject><Calculation><![CDATA[$s]]></Calculation></Subject><Message><Calculation><![CDATA[$m]]></Calculation></Message><MultipleEmails state=\"True\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via E-mail Client ; With dialog: Off ; To: $to ; CC: $cc ; BCC: $bcc ; Subject: $s ; Message: $m ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      },
+      "lineLoses": [
+        "/To",
+        "/Bcc",
+        "/MultipleEmails"
+      ]
+    },
+    {
+      "id": "PRT-none",
+      "fm": "<Step enable=\"True\" id=\"43\" name=\"Print\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore></Step>",
+      "fmLine": "Print [ Restore ; With dialog: Off ]"
+    },
+    {
+      "id": "PRT-prnm-separators",
+      "fm": "<Step enable=\"True\" id=\"43\" name=\"Print\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><PrintSettings PageNumberingOffset=\"0\" PrintToFile=\"False\" AllPages=\"True\" collated=\"True\" NumCopies=\"1\" PrintType=\"BrowsedRecords\"><PlatformData PlatformType=\"PrNm\"><![CDATA[00000003000000050000000500000001000000000000000700000041000000200000003B0000002000000042000000200000005D]]></PlatformData></PrintSettings></Step>",
+      "fmLine": "Print [ Restore: A ; B ] ; With dialog: Off ]"
+    },
+    {
+      "id": "PRT-rsoff-ticket",
+      "fm": "<Step enable=\"True\" id=\"43\" name=\"Print\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><PrintSettings PageNumberingOffset=\"0\" PrintToFile=\"False\" AllPages=\"True\" collated=\"True\" NumCopies=\"1\" PrintType=\"BrowsedRecords\"><PlatformData PlatformType=\"PrNm\"><![CDATA[00000003000000050000000500000001000000000000000100000020]]></PlatformData><PlatformData PlatformType=\"M_PM\"><![CDATA[3C3F786D6C2076657273696F6E3D22312E302220656E636F64696E673D225554462D38223F3E0A]]></PlatformData><PlatformData PlatformType=\"M_PD\"><![CDATA[000400000002FFFE00000000]]></PlatformData><PlatformData PlatformType=\"MMod\"><![CDATA[00000001FFFF0001010001]]></PlatformData></PrintSettings></Step>",
+      "fmLine": "Print [ With dialog: Off ]"
+    },
+    {
+      "id": "L-SML-smtp-nodlg",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><Subject><Calculation><![CDATA[\"s\"]]></Calculation></Subject><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"True\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via SMTP Server ; No dialog ; To: $to ; Subject: \"s\" ]"
+    },
+    {
+      "id": "L-SML-oa-nodlg",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><Subject><Calculation><![CDATA[\"s\"]]></Calculation></Subject><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"False\"></SendViaSMTP><SendViaOAuthAuthentication state=\"True\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via OAuth 2.0 ; No dialog ; To: $to ; Subject: \"s\" ]"
+    },
+    {
+      "id": "L-SML-smtp-full",
+      "fm": "<Step enable=\"True\" id=\"63\" name=\"Send Mail\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Attachment><UniversalPathList>file:a.txt</UniversalPathList></Attachment><To UseFoundSet=\"False\"><Calculation><![CDATA[$to]]></Calculation></To><Cc UseFoundSet=\"False\"><Calculation><![CDATA[$cc]]></Calculation></Cc><Bcc UseFoundSet=\"False\"><Calculation><![CDATA[$bcc]]></Calculation></Bcc><Subject><Calculation><![CDATA[$s]]></Calculation></Subject><Message><Calculation><![CDATA[$m]]></Calculation></Message><MultipleEmails state=\"False\"></MultipleEmails><SendViaSMTP state=\"True\"></SendViaSMTP><SendViaOAuthAuthentication state=\"False\"></SendViaOAuthAuthentication><SMTPEncryptionType type=\"SMTPEncryptionNone\"></SMTPEncryptionType><SMTPAuthenticationType type=\"SMTPAuthenticationNone\"></SMTPAuthenticationType><OAuthProvider type=\"OAuthProviderGoogle\"></OAuthProvider></Step>",
+      "fmLine": "Send Mail [ Send via SMTP Server ; No dialog ; To: $to ; CC: $cc ; BCC: $bcc ; Subject: $s ; Message: $m ; “a.txt” ]",
+      "lineReads": {
+        "/Attachment/UniversalPathList": "a.txt"
+      }
+    }
+  ]
+}

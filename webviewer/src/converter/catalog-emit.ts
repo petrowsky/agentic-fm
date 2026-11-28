@@ -525,6 +525,57 @@ function fmLineDrawnEmptyRead(param: GrammarParam, value: string): string {
   return value;
 }
 
+// An attrGroup body as FileMaker's own line draws it, read back into the
+// converter's `key=value` body. FileMaker draws only the group's fmLineDraw
+// fields, bare (Send Mail `To: $to`), so a body none of whose items names one of
+// the group's keys is that drawing. Only a group with exactly one drawn field,
+// drawn whole (`fmLineDraw: value`), reads back: several drawn fields are joined
+// by "; " and a fileName drawing is cut, so neither says what is stored. Any
+// other body is returned as is (the converter's HR). Mirrors the reference
+// converter.
+function fmLineGroupBodyRead(param: GrammarParam, value: string): string {
+  if (param.type !== 'attrGroup' || groupFieldsOf(param).length > 0) return value;
+  const fields = rawArr(param.raw, 'fields');
+  let drawn: Rec | null = null;
+  for (const f of fields) {
+    const how = rawStr(f, 'fmLineDraw');
+    if (!how) continue;
+    if (drawn || how !== 'value') return value;
+    drawn = f;
+  }
+  const v = trim(value);
+  if (!drawn || !v) return value;
+  const keys = new Set(fields.map((f) => lowerKey(rawStr(f, 'key'))));
+  for (const item of splitTopLevelCommas(v)) {
+    const eq = item.indexOf('=');
+    if (keys.has(lowerKey(trim(eq < 0 ? item : item.slice(0, eq))))) return value;
+  }
+  return rawStr(drawn, 'key') + '=' + v;
+}
+
+// The fmLineTokenWhen entry of a flag whose token is its label (`prefix`,
+// `Label:`) followed by a stored string: an entry with `textFrom` naming the
+// param itself. Null when it has none.
+function flagTextTokenRule(param: GrammarParam, prefix: string): Rec | null {
+  for (const rule of rawArr(param.raw, 'fmLineTokenWhen')) {
+    if (rawStr(rule, 'textFrom') && !rawStr(rule, 'field') && rawStrArr(rule, 'values').length > 0
+      && rawStr(rule, 'param') === paramKey(param) && ciEquals(trim(rawStr(rule, 'token')), prefix))
+      return rule;
+  }
+  return null;
+}
+
+// A labeled hrQuoted param FileMaker's own line draws bare and quoted
+// (fmLineLabel "", no fmLineLead: Send Mail's attachment `“a.txt”`). The
+// converter's HR finds it by its label; FileMaker's line has no label, so the
+// param also reads positionally, in its hrSlot, and only from a token that reads
+// as quoted literal text: the quotes are what say the token is this param's, so a
+// bare word or a `Label: value` option is never taken as it.
+function fmLineBareQuoted(p: GrammarParam): boolean {
+  return p.raw.fmLineLabel === '' && !rawStr(p.raw, 'fmLineLead') && rawBool(p.raw, 'hrQuoted')
+    && (p.type === 'text' || p.type === 'name') && !rendersBareInHr(p);
+}
+
 // HR->XML counterpart of catalog-grammar's paramVisible: whether `param` passes its
 // `visibleWhen` gate given the sibling param's resolved value from the parsed HR
 // `values`. An enum sibling's HR token is resolved to its FM XML value (so "Custom"
@@ -893,7 +944,18 @@ function matchParamValues(
           consumed[i] = true;
           claimed = true;
         } else {
-          reserved[i] = true;
+          const rule = flagTextTokenRule(param, prefix);
+          if (rule) {
+            // FileMaker's own line draws a stored string after the label (Print's
+            // `Restore: HP LaserJet`): the state that draws it. The string itself
+            // is stored content no line can write.
+            consumed[i] = true;
+            values[pi] = rawStrArr(rule, 'values')[0];
+            gotToken[pi] = true;
+            claimed = true;
+          } else {
+            reserved[i] = true;
+          }
         }
       }
       continue;
@@ -914,6 +976,25 @@ function matchParamValues(
         gotToken[pi] = resolved[pi] = true;
         break;
       }
+    }
+    if (resolved[pi]) continue;
+    // fmLineTokenWhen naming another param: in that state FileMaker's own line
+    // draws the token in place of this param's value (Send Mail's `No dialog` for
+    // SMTP and OAuth), so the token says nothing about the value. Claimed, so no
+    // positional param takes it as its own value, and the param is left unread. A
+    // token behind the param's own label (`Password: ••••••••`) is left to the
+    // labeled reading below.
+    for (const rule of rawArr(param.raw, 'fmLineTokenWhen')) {
+      const tok = trim(rawStr(rule, 'token'));
+      if (!tok || rawStr(rule, 'textFrom') || rawStr(rule, 'param') === paramKey(param)) continue;
+      if (candidateHrLabels(param).some((label) => startsWithCi(tok, label + ':'))) continue;
+      for (let i = 0; i < hrParams.length; i++) {
+        if (consumed[i] || !ciEquals(trim(hrParams[i]), tok)) continue;
+        consumed[i] = true;
+        resolved[pi] = true;
+        break;
+      }
+      if (resolved[pi]) break;
     }
     if (resolved[pi]) continue;
     // fmLineLead + fmLineLabel "": FileMaker's own line draws this param's value
@@ -939,7 +1020,7 @@ function matchParamValues(
           const t = trim(hrParams[i]);
           if (startsWithCi(t, prefix)) {
             consumed[i] = true;
-            values[pi] = fmLineDrawnEmptyRead(param, trim(t.slice(prefix.length)));
+            values[pi] = fmLineGroupBodyRead(param, fmLineDrawnEmptyRead(param, trim(t.slice(prefix.length))));
             gotToken[pi] = true;
             resolved[pi] = true;
             break;
@@ -1008,7 +1089,7 @@ function matchParamValues(
   // Pass 2 — positional for the remaining bare-rendering params, in HR order.
   const positionalTarget = (pi: number): boolean => {
     if (resolved[pi]) return false;
-    if (!rendersBareInHr(entry.params[pi])) return false;
+    if (!rendersBareInHr(entry.params[pi]) && !fmLineBareQuoted(entry.params[pi])) return false;
     const gov = governingDiscriminatorFor(entry, entry.params[pi]);
     if (gov) {
       const gi = entry.params.indexOf(gov);
@@ -1080,6 +1161,11 @@ function matchParamValues(
       // A closed-vocabulary enum only claims a token that names one of its own
       // values; anything else belongs to a later bare param.
       if (!positionalTokenFitsParam(entry.params[pi], token)) continue;
+      // What FileMaker draws for a path its cut leaves nothing of (`“”` for
+      // `file:dir/`) does not say the path, so it is reported.
+      if (fmLineBareQuoted(entry.params[pi])
+        && (!readsAsQuotedLiteralText(token)
+          || token === trim(rawStr(entry.params[pi].raw, 'fmLineCutEmptyAs')))) continue;
       if (missingSlots > 0 && !closedVocabEnum(entry.params[pi]) && namesLaterClosedEnum(oi, token)) {
         missingSlots--;
         continue;
