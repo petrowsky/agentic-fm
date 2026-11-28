@@ -1,0 +1,53 @@
+{
+  "_doc": "Sort Records' Restore flag against its stored sort order. Each case was pasted into a script in FileMaker Pro 26.1.1 (Invoice Solution) and copied back; fm is FileMaker's copy, fmLine the line its Script Workspace draws and hr the converters' HR. FileMaker stores Restore on with no sort order and Restore off with a kept sort order as pasted, and draws `Restore` exactly when it is on. Run with dialog off, Restore on with no sort order leaves the found set unsorted, while Restore off re-sorts by the last sort order and ignores a kept one, so the HR names the state when the sort order does not imply it (`Specify sort order: On|Off`).",
+  "cases": [
+    {
+      "id": "dOff-RTrue-SL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><SortList BlanksLast=\"False\" Maintain=\"True\" value=\"True\"><Sort type=\"Descending\"><PrimaryField><Field table=\"Invoices\" id=\"34\" name=\"Number\"></Field></PrimaryField></Sort></SortList></Step>",
+      "fmLine": "Sort Records [ Restore ; With dialog: Off ]",
+      "hr": "Sort Records [ With dialog: Off ; Sort: Invoices::Number=Descending ]"
+    },
+    {
+      "id": "dOff-RTrue-noSL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore></Step>",
+      "fmLine": "Sort Records [ Restore ; With dialog: Off ]",
+      "hr": "Sort Records [ Specify sort order: On ; With dialog: Off ]"
+    },
+    {
+      "id": "dOff-RFalse-SL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><SortList BlanksLast=\"False\" Maintain=\"True\" value=\"True\"><Sort type=\"Descending\"><PrimaryField><Field table=\"Invoices\" id=\"34\" name=\"Number\"></Field></PrimaryField></Sort></SortList></Step>",
+      "fmLine": "Sort Records [ With dialog: Off ]",
+      "hr": "Sort Records [ Specify sort order: Off ; With dialog: Off ; Sort: Invoices::Number=Descending ]"
+    },
+    {
+      "id": "dOff-RFalse-noSL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore></Step>",
+      "fmLine": "Sort Records [ With dialog: Off ]",
+      "hr": "Sort Records [ With dialog: Off ]"
+    },
+    {
+      "id": "dOn-RTrue-SL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><SortList BlanksLast=\"False\" Maintain=\"True\" value=\"True\"><Sort type=\"Descending\"><PrimaryField><Field table=\"Invoices\" id=\"34\" name=\"Number\"></Field></PrimaryField></Sort></SortList></Step>",
+      "fmLine": "Sort Records [ Restore ; With dialog: On ]",
+      "hr": "Sort Records [ With dialog: On ; Sort: Invoices::Number=Descending ]"
+    },
+    {
+      "id": "dOn-RTrue-noSL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore></Step>",
+      "fmLine": "Sort Records [ Restore ; With dialog: On ]",
+      "hr": "Sort Records [ Specify sort order: On ; With dialog: On ]"
+    },
+    {
+      "id": "dOn-RFalse-SL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><SortList BlanksLast=\"False\" Maintain=\"True\" value=\"True\"><Sort type=\"Descending\"><PrimaryField><Field table=\"Invoices\" id=\"34\" name=\"Number\"></Field></PrimaryField></Sort></SortList></Step>",
+      "fmLine": "Sort Records [ With dialog: On ]",
+      "hr": "Sort Records [ Specify sort order: Off ; With dialog: On ; Sort: Invoices::Number=Descending ]"
+    },
+    {
+      "id": "dOn-RFalse-noSL",
+      "fm": "<Step enable=\"True\" id=\"39\" name=\"Sort Records\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore></Step>",
+      "fmLine": "Sort Records [ With dialog: On ]",
+      "hr": "Sort Records [ With dialog: On ]"
+    }
+  ]
+}

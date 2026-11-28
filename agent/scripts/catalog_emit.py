@@ -1483,14 +1483,15 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
     # fmLineToken: FileMaker draws a derived hidden boolean as a bare token when
     # it is on (Sort Records ``[ Restore ; With dialog: Off ]``). Its state is
     # derived on emit from whether a sibling it gates has a value (P7.1), so the
-    # token adds nothing: consume it when that derived state is on; otherwise it
-    # stays unconsumed. Mirrors the reference converter.
+    # token adds nothing: consume it when that derived state is on (an explicit
+    # hrOffKeepsGated ``<hrLabel>: On`` included); otherwise it stays unconsumed.
+    # Mirrors the reference converter.
     for pi, param in enumerate(entry.params):
         line_token = _raw_str(param.raw, "fmLineToken")
         if not line_token or not param.hr_hidden or param.type != "boolean":
             continue
         key = param_key(param)
-        derived_on = any(
+        derived_on = values[pi] == "On" or any(
             q.visible_when is not None and q.visible_when.param == key and q.visible_when.values
             and q.visible_when.values[0] == "True" and _trim(values[qi])
             for qi, q in enumerate(entry.params)

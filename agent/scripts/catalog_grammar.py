@@ -1054,10 +1054,14 @@ def kept_while_off(entry: CatalogEntry, step: ET.Element, param: StepParam) -> b
     return True
 
 
-def off_kept_token(entry: CatalogEntry, step: ET.Element, gate: StepParam) -> str:
-    """``<hrLabel>: Off`` for an ``hrOffKeepsGated`` gate that is off while a
-    companion it gates holds a non-default value (Import Records' ``Specify
-    import order: Off``); otherwise nothing, and the state is derived."""
+def gate_state_token(entry: CatalogEntry, step: ET.Element, gate: StepParam) -> str:
+    """The explicit state an ``hrOffKeepsGated`` gate prints, or "" when HR -> XML
+    derives the stored one from its companions (on exactly when one has a token):
+    ``<hrLabel>: Off`` when off while a companion holds a non-default value
+    (Import Records' ``Specify import order: Off``), ``<hrLabel>: On`` when on
+    while no companion prints a token (Sort Records with Restore on and no sort
+    order, which FileMaker runs as no sort; Restore off re-sorts by the last
+    sort order)."""
     key = param_key(gate)
     gated = [q for q in entry.params
              if q.visible_when is not None and q.visible_when.param == key and q.visible_when.values]
@@ -1065,7 +1069,9 @@ def off_kept_token(entry: CatalogEntry, step: ET.Element, gate: StepParam) -> st
         return ""
     v = read_gate_raw_value(entry, step, gate) or (gate.default_value or "")
     if v in gated[0].visible_when.values:
-        return ""
+        if any(compute_param_hr(entry, step, q) for q in gated):
+            return ""
+        return gate.hr_label + ": On"
     if not any(kept_while_off(entry, step, q) for q in gated):
         return ""
     return gate.hr_label + ": Off"
@@ -2130,9 +2136,9 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
         current_param[0] = param
         if param.hr_hidden:
             if param.raw.get("hrOffKeepsGated") and param.type == "boolean":
-                off = off_kept_token(entry, step, param)
-                if off:
-                    add(_param_token(entry, param, off))
+                state = gate_state_token(entry, step, param)
+                if state:
+                    add(_param_token(entry, param, state))
             continue
         if governing_discriminator_for(entry, param):
             continue

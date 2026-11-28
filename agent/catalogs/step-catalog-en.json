@@ -10628,14 +10628,15 @@
       {
         "xmlElement": "Restore",
         "type": "boolean",
-        "hrLabel": null,
+        "hrLabel": "Specify sort order",
+        "hrOffKeepsGated": true,
         "xmlAttr": "state",
         "hrHidden": true,
         "required": false,
         "defaultValue": "True",
         "fmLineToken": "Restore",
         "hrSlot": 0,
-        "note": "Governed companion of SortList (Import/Export Records pattern): FM writes Restore=True iff a sort order is specified (<SortList> present), and DISCARDS a stored SortList at runtime when Restore is False — so a SortList with Restore=False is a dead no-op sort. hrHidden: renders no HR token, its state is derived on emit from whether the SortList carries any sort key. Native copy-back 2026-08-28 (Sort Invoices script + dialog-authored): a specified sort is <Restore state=\"True\"/> + <SortList>. FileMaker draws it as the bare token `Restore` (`Sort Records [ Restore ; With dialog: Off ]`, FM 26.0.3): fmLineToken, read back as a no-op when a sort order is given. Drawn exactly when <Restore state=\"True\"/> is stored, with or without a <SortList>, and before the dialog option (hrSlot 0; FM 26.0.3, seven Restore/SortList/dialog states pasted and copied back 2026-10-19)."
+        "note": "Governed companion of SortList (Import/Export Records pattern): FM writes Restore=True iff a sort order is specified (<SortList> present), and DISCARDS a stored SortList at runtime when Restore is False — so a SortList with Restore=False is a dead no-op sort. hrHidden: renders no HR token, its state is derived on emit from whether the SortList carries any sort key. Native copy-back 2026-08-28 (Sort Invoices script + dialog-authored): a specified sort is <Restore state=\"True\"/> + <SortList>. FileMaker draws it as the bare token `Restore` (`Sort Records [ Restore ; With dialog: Off ]`, FM 26.0.3): fmLineToken, read back as a no-op when a sort order is given. Drawn exactly when <Restore state=\"True\"/> is stored, with or without a <SortList>, and before the dialog option (hrSlot 0; FM 26.0.3, seven Restore/SortList/dialog states pasted and copied back 2026-10-19). When the stored state disagrees with the one derived from the sort order (on with no sort order, off with a kept one; FileMaker stores both as pasted) the converter's HR names it, `Specify sort order: On|Off`, the label of FileMaker's own option (hrOffKeepsGated), which HR->XML reads as the explicit state. At runtime (FM Pro 26.1.1, with dialog off) on with no sort order leaves the found set unsorted, while off re-sorts by the last sort order and ignores a kept one."
       },
       {
         "xmlElement": "SortList",

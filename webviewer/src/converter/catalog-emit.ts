@@ -1231,21 +1231,22 @@ function matchParamValues(
   // fmLineToken: FileMaker draws a derived hidden boolean as a bare token when it
   // is on (Sort Records `[ Restore ; With dialog: Off ]`). Its state is derived
   // on emit from whether a sibling it gates has a value (P7.1), so the token adds
-  // nothing: consume it when that derived state is on; otherwise it stays
-  // unconsumed. Mirrors the reference converter.
-  for (const param of entry.params) {
+  // nothing: consume it when that derived state is on (an explicit
+  // hrOffKeepsGated `<hrLabel>: On` included); otherwise it stays unconsumed.
+  // Mirrors the reference converter.
+  entry.params.forEach((param, pi) => {
     const lineToken = rawStr(param.raw, 'fmLineToken');
-    if (!lineToken || !param.hrHidden || param.type !== 'boolean') continue;
+    if (!lineToken || !param.hrHidden || param.type !== 'boolean') return;
     const key = paramKey(param);
-    const derivedOn = entry.params.some(
+    const derivedOn = values[pi] === 'On' || entry.params.some(
       (q, qi) =>
         !!q.visibleWhen && q.visibleWhen.param === key && q.visibleWhen.values.length > 0 &&
         q.visibleWhen.values[0] === 'True' && trim(values[qi]) !== '',
     );
-    if (!derivedOn) continue;
+    if (!derivedOn) return;
     for (let i = 0; i < hrParams.length; i++)
       if (!consumed[i] && reserved[i] && ciEquals(trim(hrParams[i]), lineToken)) consumed[i] = true;
-  }
+  });
 
   return values;
 }

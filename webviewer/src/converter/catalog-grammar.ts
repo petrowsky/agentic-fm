@@ -602,18 +602,24 @@ function keptWhileOff(entry: GrammarEntry, step: Element, param: GrammarParam): 
 }
 
 /**
- * `<hrLabel>: Off` for an `hrOffKeepsGated` gate that is off while a companion
- * it gates holds a non-default value (Import Records' `Specify import order:
- * Off`); otherwise nothing, and the state is derived.
+ * The explicit state an `hrOffKeepsGated` gate prints, or '' when HR -> XML
+ * derives the stored one from its companions (on exactly when one has a token):
+ * `<hrLabel>: Off` when off while a companion holds a non-default value (Import
+ * Records' `Specify import order: Off`), `<hrLabel>: On` when on while no
+ * companion prints a token (Sort Records with Restore on and no sort order,
+ * which FileMaker runs as no sort; Restore off re-sorts by the last sort order).
  */
-function offKeptToken(entry: GrammarEntry, step: Element, gate: GrammarParam): string {
+function gateStateToken(entry: GrammarEntry, step: Element, gate: GrammarParam): string {
   const key = paramKey(gate);
   const gated = entry.params.filter(
     (q) => q.visibleWhen !== null && q.visibleWhen.param === key && q.visibleWhen.values.length > 0,
   );
   if (gated.length === 0 || !gate.hrLabel) return '';
   const v = readGateRawValue(entry, step, gate) || (gate.defaultValue || '');
-  if (gated[0].visibleWhen!.values.includes(v)) return '';
+  if (gated[0].visibleWhen!.values.includes(v)) {
+    if (gated.some((q) => computeParamHr(entry, step, q) !== '')) return '';
+    return gate.hrLabel + ': On';
+  }
   if (!gated.some((q) => keptWhileOff(entry, step, q))) return '';
   return gate.hrLabel + ': Off';
 }
@@ -1749,8 +1755,8 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
     const param = entry.params[pi];
     if (param.hrHidden) {
       if (param.raw.hrOffKeepsGated === true && param.type === 'boolean') {
-        const off = offKeptToken(entry, step, param);
-        if (off) add(paramToken(entry, param, off));
+        const state = gateStateToken(entry, step, param);
+        if (state) add(paramToken(entry, param, state));
       }
       continue;
     }
