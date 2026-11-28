@@ -633,6 +633,38 @@ def default_when_given_conflicts(entry: CatalogEntry, values: list[str]) -> list
     return out
 
 
+def value_needs_warnings(entry: CatalogEntry, values: list[str]) -> list[str]:
+    """One warning per enum ``valueNeeds`` rule whose value the step holds while
+    the HR gives no value for the named sibling group. FileMaker keeps such a step
+    and holds nothing for the value: Import Records' or Convert File's XMLSource
+    with no Profile keeps no XML source."""
+    out: list[str] = []
+
+    def given(i: int) -> str:
+        return _trim(values[i]) if i < len(values) else ""
+
+    for pi, p in enumerate(entry.params):
+        needs = _raw_arr(p.raw, "valueNeeds")
+        if not needs:
+            continue
+        xml_value = _resolve_enum_xml_value(p, given(pi)) if given(pi) else (p.default_value or "")
+        for need in needs:
+            if not any(_ci_equals(v, xml_value) for v in _raw_str_arr(need, "values")):
+                continue
+            gi = next((i for i, q in enumerate(entry.params)
+                       if param_key(q) == _raw_str(need, "param")), None)
+            # A rule naming no sibling never warns; a test checks the shipped catalog.
+            if gi is None or given(gi):
+                continue
+            g = entry.params[gi]
+            group = g.hr_label or g.xml_element
+            out.append(
+                f"In {entry.name}, {xml_value} needs a {group}: without one FileMaker keeps "
+                f"the step but holds no {xml_value}. Write the {group} that {xml_value} needs."
+            )
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Raw-facet accessors (the untyped tail on StepParam.raw)
 # ---------------------------------------------------------------------------
@@ -1941,7 +1973,7 @@ def convert_step_with_catalog(
     """Emit one step's fmxmlsnippet XML from its per-param ``values[]`` token array."""
     params = entry.params
     values = list(values) + [""] * max(0, len(params) - len(values))
-    for message in default_when_given_conflicts(entry, values):
+    for message in default_when_given_conflicts(entry, values) + value_needs_warnings(entry, values):
         warnings.warn(message, stacklevel=2)
 
     # mirrorOf: FileMaker writes this param as a copy of a field inside a sibling

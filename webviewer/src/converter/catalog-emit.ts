@@ -1427,6 +1427,35 @@ export function defaultWhenGivenConflicts(entry: GrammarEntry, values: string[])
   return out;
 }
 
+/**
+ * One warning per enum `valueNeeds` rule whose value the step holds while the
+ * HR gives no value for the named sibling group. FileMaker keeps such a step and
+ * holds nothing for the value: Import Records' or Convert File's XMLSource with
+ * no Profile keeps no XML source.
+ */
+export function valueNeedsWarnings(entry: GrammarEntry, values: string[]): string[] {
+  const out: string[] = [];
+  const given = (i: number): string => (i < values.length ? trim(values[i]) : '');
+  entry.params.forEach((p, pi) => {
+    const needs = rawArr(p.raw, 'valueNeeds');
+    if (needs.length === 0) return;
+    const xmlValue = given(pi) ? resolveEnumXmlValue(p, given(pi)) : p.defaultValue || '';
+    for (const need of needs) {
+      if (!rawStrArr(need, 'values').some((v) => ciEquals(v, xmlValue))) continue;
+      const gi = entry.params.findIndex((q) => paramKey(q) === rawStr(need, 'param'));
+      // A rule naming no sibling never warns; a test checks the shipped catalog.
+      if (gi < 0 || given(gi)) continue;
+      const g = entry.params[gi];
+      const group = g.hrLabel || g.xmlElement;
+      out.push(
+        `In ${entry.name}, ${xmlValue} needs a ${group}: without one FileMaker keeps ` +
+          `the step but holds no ${xmlValue}. Write the ${group} that ${xmlValue} needs.`,
+      );
+    }
+  });
+  return out;
+}
+
 function emitGroupElement(
   element: string,
   fields: Rec[],
@@ -1728,7 +1757,7 @@ export function convertStepWithCatalog(
   const values = matchParamValues(entry, line.params, (message) =>
     resolver.addWarning(line.lineNumber, message),
   );
-  for (const message of defaultWhenGivenConflicts(entry, values)) {
+  for (const message of [...defaultWhenGivenConflicts(entry, values), ...valueNeedsWarnings(entry, values)]) {
     resolver.addWarning(line.lineNumber, message);
   }
 

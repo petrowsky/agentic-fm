@@ -7,8 +7,10 @@
  * and XSLType from the source keys the HR gives (the catalog's
  * `defaultWhenGiven`): `Profile: XMLCalc=$x` is a whole XML source. A blank
  * DataType carried over from a File source gives way; any other value is kept
- * and reported, since FileMaker would drop the source. Every shape here was
- * pasted into FileMaker Pro 26.0.3 and read back. Mirrors
+ * and reported, since FileMaker would drop the source, and the XMLSource token
+ * with no Profile is reported, since FileMaker keeps it with no XML source.
+ * Every shape here was pasted into FileMaker Pro 26.0.3 or 26.1.1 and read
+ * back. Mirrors
  * agent/scripts/test_xml_source_profile_hr.py.
  */
 import { describe, it, expect } from 'vitest';
@@ -77,5 +79,29 @@ describe('XML source Profile follows its keys', () => {
     expect(type.xml).toContain('XMLType="XMLHttp"');
     expect(type.warnings).toHaveLength(1);
     expect(type.warnings[0].message).toContain('XMLFile');
+  });
+
+  // Pasted as `XMLSource ; $url` with no Profile, FileMaker keeps
+  // DataSourceType="XMLSource" and the path, writes no Profile and draws the
+  // path as a file source's: the step holds no XML source (FileMaker Pro
+  // 26.1.1, pasted and read back). The catalog's `valueNeeds` reports it.
+  it.each([
+    'Convert File [ With dialog: Off ; XMLSource ; $url ]',
+    'Convert File [ With dialog: Off ; XMLSource ]',
+    'Import Records [ With dialog: Off ; XMLSource ; $url ; Add ; UTF-8 ]',
+    'Import Records [ With dialog: Off ; XMLSource ; Add ; UTF-8 ]',
+  ])('reports an XML source with no Profile: %s', (hr) => {
+    const r = hrToXml(hr);
+    expect(r.xml).toContain('<DataSourceType value="XMLSource"/>');
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0].message).toContain('XMLSource needs a Profile');
+  });
+
+  it.each([
+    'Import Records [ With dialog: Off ; "file:data.csv" ; Add ; UTF-8 ]',
+    'Import Records [ With dialog: Off ; File ; "file:data.csv" ; Add ; UTF-8 ]',
+    'Convert File [ With dialog: Off ; "file:data.csv" ]',
+  ])('leaves a file source silent: %s', (hr) => {
+    expect(hrToXml(hr).warnings).toEqual([]);
   });
 });

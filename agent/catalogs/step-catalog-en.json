@@ -1607,7 +1607,15 @@
           "File",
           "XMLSource"
         ],
-        "notes": "Implicit in HR based on source paths shown inline. Not a labeled HR parameter. FileMaker never draws it on its line, for File or XMLSource (fmLineHidden; FM 26.0.3)."
+        "valueNeeds": [
+          {
+            "values": [
+              "XMLSource"
+            ],
+            "param": "Profile"
+          }
+        ],
+        "notes": "Implicit in HR based on source paths shown inline. Not a labeled HR parameter. FileMaker never draws it on its line, for File or XMLSource (fmLineHidden; FM 26.0.3). Given XMLSource with no Profile, FileMaker keeps <DataSourceType value=\"XMLSource\"/> and any path, writes no Profile and draws the path quoted as for a file source: the step holds no XML source (FM 26.1.1, pasted and read back), so HR->XML warns (valueNeeds)."
       },
       {
         "xmlElement": "Profile",
@@ -4415,7 +4423,15 @@
           "Folder",
           "XMLSource"
         ],
-        "notes": "Determines Profile structure. See shared-enums.md for details. FileMaker never draws it on its line, for File, Folder or XMLSource (fmLineHidden; FM 26.0.3). A step pasted with no <DataSourceType> draws the same line; HR->XML writes File for it (FM 26.0.3, pasted and read back)."
+        "valueNeeds": [
+          {
+            "values": [
+              "XMLSource"
+            ],
+            "param": "Profile"
+          }
+        ],
+        "notes": "Determines Profile structure. See shared-enums.md for details. FileMaker never draws it on its line, for File, Folder or XMLSource (fmLineHidden; FM 26.0.3). A step pasted with no <DataSourceType> draws the same line; HR->XML writes File for it (FM 26.0.3, pasted and read back). Given XMLSource with no Profile, FileMaker keeps <DataSourceType value=\"XMLSource\"/> and any path, writes no Profile and draws the path quoted as for a file source: the step holds no XML source (FM 26.1.1, pasted and read back), so HR->XML warns (valueNeeds)."
       },
       {
         "xmlElement": "Profile",
