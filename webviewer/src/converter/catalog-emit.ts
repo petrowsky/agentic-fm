@@ -1523,9 +1523,11 @@ export function defaultWhenGivenConflicts(entry: GrammarEntry, values: string[])
 
 /**
  * One warning per enum `valueNeeds` rule whose value the step holds while the
- * HR gives no value for the named sibling group. FileMaker keeps such a step and
- * holds nothing for the value: Import Records' or Convert File's XMLSource with
- * no Profile keeps no XML source.
+ * HR gives no value for the named sibling. For a sibling group FileMaker keeps
+ * the step and holds nothing for the value (Import Records' or Convert File's
+ * XMLSource with no Profile keeps no XML source); any other sibling is written
+ * at its default, which the warning names (Go to Portal Row By calculation with
+ * no `With dialog` asks the user for the row).
  */
 export function valueNeedsWarnings(entry: GrammarEntry, values: string[]): string[] {
   const out: string[] = [];
@@ -1540,14 +1542,36 @@ export function valueNeedsWarnings(entry: GrammarEntry, values: string[]): strin
       // A rule naming no sibling never warns; a test checks the shipped catalog.
       if (gi < 0 || given(gi)) continue;
       const g = entry.params[gi];
-      const group = g.hrLabel || g.xmlElement;
+      const label = g.hrLabel || g.xmlElement;
+      if (g.type === 'attrGroup') {
+        out.push(
+          `In ${entry.name}, ${xmlValue} needs a ${label}: without one FileMaker keeps ` +
+            `the step but holds no ${xmlValue}. Write the ${label} that ${xmlValue} needs.`,
+        );
+        continue;
+      }
+      // Any other sibling still emits its catalog default, FileMaker's own for a
+      // new step, which can do what the author did not mean (Go to Portal Row's
+      // By calculation dialog holds an automated run).
       out.push(
-        `In ${entry.name}, ${xmlValue} needs a ${group}: without one FileMaker keeps ` +
-          `the step but holds no ${xmlValue}. Write the ${group} that ${xmlValue} needs.`,
+        `In ${entry.name}, ${xmlValue} reads ${label}, which the HR leaves out: it is ` +
+          `written as FileMaker's default for a new step, ${label}: ${hrDefaultToken(g)}. ` +
+          `Write ${label}: to choose it.`,
       );
     }
   });
   return out;
+}
+
+/**
+ * The HR token of a param's catalog default: On/Off for a labeled boolean
+ * (`invertedHr` flips it), an enum value's display label, else the raw default.
+ */
+function hrDefaultToken(p: GrammarParam): string {
+  const d = p.defaultValue || '';
+  if (p.type === 'boolean') return ciEquals(d, 'True') !== Boolean(p.invertedHr) ? 'On' : 'Off';
+  if (p.type === 'enum' && p.hrEnumValues[d]) return p.hrEnumValues[d];
+  return d;
 }
 
 function emitGroupElement(

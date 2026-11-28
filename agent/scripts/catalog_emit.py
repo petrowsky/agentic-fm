@@ -635,9 +635,11 @@ def default_when_given_conflicts(entry: CatalogEntry, values: list[str]) -> list
 
 def value_needs_warnings(entry: CatalogEntry, values: list[str]) -> list[str]:
     """One warning per enum ``valueNeeds`` rule whose value the step holds while
-    the HR gives no value for the named sibling group. FileMaker keeps such a step
-    and holds nothing for the value: Import Records' or Convert File's XMLSource
-    with no Profile keeps no XML source."""
+    the HR gives no value for the named sibling. For a sibling group FileMaker
+    keeps the step and holds nothing for the value (Import Records' or Convert
+    File's XMLSource with no Profile keeps no XML source); any other sibling is
+    written at its default, which the warning names (Go to Portal Row By
+    calculation with no ``With dialog`` asks the user for the row)."""
     out: list[str] = []
 
     def given(i: int) -> str:
@@ -657,12 +659,33 @@ def value_needs_warnings(entry: CatalogEntry, values: list[str]) -> list[str]:
             if gi is None or given(gi):
                 continue
             g = entry.params[gi]
-            group = g.hr_label or g.xml_element
+            label = g.hr_label or g.xml_element
+            if g.type == "attrGroup":
+                out.append(
+                    f"In {entry.name}, {xml_value} needs a {label}: without one FileMaker keeps "
+                    f"the step but holds no {xml_value}. Write the {label} that {xml_value} needs."
+                )
+                continue
+            # Any other sibling still emits its catalog default, FileMaker's own
+            # for a new step, which can do what the author did not mean (Go to
+            # Portal Row's By calculation dialog holds an automated run).
             out.append(
-                f"In {entry.name}, {xml_value} needs a {group}: without one FileMaker keeps "
-                f"the step but holds no {xml_value}. Write the {group} that {xml_value} needs."
+                f"In {entry.name}, {xml_value} reads {label}, which the HR leaves out: it is "
+                f"written as FileMaker's default for a new step, {label}: {_hr_default_token(g)}. "
+                f"Write {label}: to choose it."
             )
     return out
+
+
+def _hr_default_token(p: StepParam) -> str:
+    """The HR token of a param's catalog default: On/Off for a labeled boolean
+    (``invertedHr`` flips it), an enum value's display label, else the raw default."""
+    default = p.default_value or ""
+    if p.type == "boolean":
+        return "On" if _ci_equals(default, "True") != bool(p.inverted_hr) else "Off"
+    if p.type == "enum" and p.hr_enum_values.get(default):
+        return p.hr_enum_values[default]
+    return default
 
 
 # ---------------------------------------------------------------------------

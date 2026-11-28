@@ -3906,7 +3906,8 @@
           "ByCalculation": "By Calculation"
         },
         "hrHiddenValues": ["ByCalculation"],
-        "notes": "FileMaker renders NO location token for ByCalculation \u2014 the row calculation appears in that slot instead (live copy-back: `[ With dialog: Off ; 1 ]`), so the calculation's presence is what selects it. The other four values render their own bare token."
+        "valueNeeds": [{ "values": ["ByCalculation"], "param": "NoInteract" }],
+        "notes": "FileMaker renders NO location token for ByCalculation \u2014 the row calculation appears in that slot instead (live copy-back: `[ With dialog: Off ; 1 ]`), so the calculation's presence is what selects it. The other four values render their own bare token. valueNeeds: FileMaker's line always draws `With dialog: On|Off` for ByCalculation, so HR that leaves it out was written by hand; HR->XML writes the default (dialog On) and warns."
       },
       {
         "xmlElement": "Exit",
@@ -3935,7 +3936,7 @@
           "On",
           "Off"
         ],
-        "notes": "Only applies when RowPageLocation is ByCalculation"
+        "notes": "Only applies when RowPageLocation is ByCalculation. defaultValue False (dialog On) is FileMaker's own for a new step, unlike Go to Record/Request/Page's True: a step inserted from the Script Workspace step list copies back <NoInteract state=\"False\"/>, and a pasted step with no <NoInteract> takes False too (FileMaker Pro 26.1.1)."
       },
       {
         "xmlElement": "Calculation",
