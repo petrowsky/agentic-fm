@@ -105,7 +105,9 @@ def _seed_resolver(step_el: ET.Element) -> SeededResolver:
         except ValueError:
             fid = 0
         r.add_field(table, fid, fr.get("name", ""))
-    for sr in step_el.iter("ScriptReference"):
+    # Every script reference, whatever its element: the callback script of Perform
+    # Script on Server with Callback exports as <CallbackScriptReference>.
+    for sr in (el for el in step_el.iter() if el.tag.endswith("ScriptReference")):
         try:
             sid = int(sr.get("id", "0"))
         except ValueError:
@@ -1887,8 +1889,24 @@ def _cb_dialog_options(entry: CatalogEntry, param: StepParam, step_el: ET.Elemen
 
 
 # ── Perform Script on Server with Callback (dedicated: mixed blob) ────────────
+# Measured on FileMaker Pro 26.0.1 Save a Copy as XML (FM_Quickstart_v26_0_1): the
+# callback chosen From list exports as <Parameter type="CallbackScriptReference">
+# <CallbackScriptReference id name/>, its parameter as CallbackScriptParameter, the
+# main script as the <Parameter type="List"> Perform Script on Server exports (From
+# list <ScriptReference>, By name <Calculation>). A By name callback has not been
+# seen in an export: a CallbackScriptReference parameter without that element, or a
+# parameter type this decoder does not know, is refused rather than dropped.
+_PSOS_CALLBACK_PARAM_TYPES = frozenset(
+    {"CallbackScriptState", "CallbackScriptReference", "CallbackScriptParameter",
+     "List", "Parameter"})
+
+
 @_decoder("Perform Script on Server with Callback")
 def _dec_psos(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
+    unknown = sorted({sp.get("type", "") for sp in _params(step_el)}
+                     - _PSOS_CALLBACK_PARAM_TYPES)
+    if unknown:
+        raise UnsupportedSaXML(f"{entry.name}: no decoder for parameter type(s) {unknown}")
     v = _Vals(entry)
     # Callback script state enum.
     st = _ptype(step_el, "CallbackScriptState")
@@ -1900,18 +1918,30 @@ def _dec_psos(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
     par = _ptype(step_el, "Parameter")
     if par is not None:
         v.set(_calc_text(par), xml="Calculation")
-    # The server script reference (Specified: From list) — empty ref emits <Script/>.
-    sref = None
-    for lst in _ptypes(step_el, "List"):
-        r = lst.find(".//ScriptReference")
-        if r is not None:
-            sref = r
-            break
-    if sref is not None and sref.get("name"):
-        v.set('"' + sref.get("name", "") + '"', xml="Script")
-    # Callback script attrGroup: Parameter (calc) + optional Script name.
-    cp = _ptype(step_el, "CallbackScriptParameter")
+    # The server script: From list names a <ScriptReference> (an empty ref emits no
+    # <Script>), By name carries the calculation that names it.
+    lst = _ptype(step_el, "List")
+    inner = lst.find("List") if lst is not None else None
+    if inner is not None:
+        sref = inner.find("ScriptReference")
+        if sref is not None:
+            if sref.get("name"):
+                v.set('"' + sref.get("name", "") + '"', xml="Script")
+        else:
+            by_name = _calc_of(inner.find("Calculation"))
+            if by_name:
+                v.set(by_name, xml="Calculated")
+    # Callback script attrGroup: the Script chosen From list + its Parameter calc.
     cb_parts = []
+    cr = _ptype(step_el, "CallbackScriptReference")
+    if cr is not None:
+        ref = cr.find("CallbackScriptReference")
+        if ref is None:
+            raise UnsupportedSaXML(f"{entry.name}: a callback script with no "
+                                   "<CallbackScriptReference> (By name is unmeasured)")
+        if ref.get("name"):
+            cb_parts.append(("Script", '"' + ref.get("name", "") + '"'))
+    cp = _ptype(step_el, "CallbackScriptParameter")
     if cp is not None:
         calc = _calc_text(cp)
         if calc:

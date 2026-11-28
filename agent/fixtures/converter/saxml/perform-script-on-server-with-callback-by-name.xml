@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<Script>
+  <ObjectList>
+    <Step id="210" name="Perform Script on Server with Callback" enable="True">
+      <Options>17218</Options>
+      <ParameterValues membercount="5">
+        <Parameter type="CallbackScriptState">
+          <List name="Continue" value="0" />
+        </Parameter>
+        <Parameter type="CallbackScriptReference">
+          <CallbackScriptReference id="1408" name="FM Agent - Run Callback" />
+        </Parameter>
+        <Parameter type="CallbackScriptParameter">
+          <Parameter type="Calculation">
+            <Calculation datatype="1" position="4">
+              <Calculation>
+                <Text>$cb</Text>
+              </Calculation>
+            </Calculation>
+          </Parameter>
+        </Parameter>
+        <Parameter type="List">
+          <List name="By name" value="2">
+            <Calculation datatype="1" position="2">
+              <Calculation>
+                <Text>$scriptName</Text>
+              </Calculation>
+            </Calculation>
+          </List>
+        </Parameter>
+        <Parameter type="Parameter">
+          <Parameter>
+            <Calculation datatype="1" position="0">
+              <Calculation>
+                <Text>$params</Text>
+              </Calculation>
+            </Calculation>
+          </Parameter>
+        </Parameter>
+      </ParameterValues>
+    </Step>
+  </ObjectList>
+</Script>
