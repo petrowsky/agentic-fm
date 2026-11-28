@@ -9622,6 +9622,13 @@
         "hrLabel": null,
         "xmlAttr": "type",
         "required": false,
+        "defaultValue": "SMTPEncryptionNone",
+        "enumValues": [
+          "SMTPEncryptionNone",
+          "SMTPEncryptionTLS",
+          "SMTPEncryptionSSL"
+        ],
+        "note": "FileMaker stores an absent, empty, unknown or differently cased type as SMTPEncryptionNone (FM 26.1.1).",
         "hrSlot": 26,
         "fmLineHidden": true
       },
@@ -9631,6 +9638,12 @@
         "hrLabel": null,
         "xmlAttr": "type",
         "required": false,
+        "defaultValue": "SMTPAuthenticationNone",
+        "enumValues": [
+          "SMTPAuthenticationNone",
+          "SMTPAuthenticationPlain"
+        ],
+        "note": "FileMaker stores an absent, empty, unknown or differently cased type as SMTPAuthenticationNone (FM 26.1.1).",
         "hrSlot": 27,
         "fmLineHidden": true
       },
@@ -9640,6 +9653,12 @@
         "hrLabel": null,
         "xmlAttr": "type",
         "required": false,
+        "defaultValue": "OAuthProviderGoogle",
+        "enumValues": [
+          "OAuthProviderGoogle",
+          "OAuthProviderMicrosoft"
+        ],
+        "note": "FileMaker stores an absent, empty, unknown or differently cased type as OAuthProviderGoogle (FM 26.1.1).",
         "fmMin": "20.1",
         "fmMinSource": "measured",
         "fmGateWhen": {

@@ -487,6 +487,11 @@ function resolveEnumXmlValue(param: GrammarParam, hrValue: string): string {
       if (label && ciEquals(label, hrValue)) return k;
     }
   }
+  // A token matches a declared value case-insensitively, so write FileMaker's own
+  // spelling: FileMaker reads the type case-sensitively and stores a differently
+  // cased one as its default, silently (Send Mail `smtpencryptiontls` was stored as
+  // SMTPEncryptionNone; FM 26.1.1).
+  for (const v of enumValues) if (ciEquals(v, hrValue)) return v;
   return hrValue === '' ? (param.defaultValue ?? '') : hrValue;
 }
 

@@ -689,6 +689,13 @@ def _resolve_enum_xml_value(param: StepParam, hr_value: str) -> str:
             label = param.hr_enum_values[k]
             if label and _ci_equals(label, hr_value):
                 return k
+    # A token matches a declared value case-insensitively, so write FileMaker's own
+    # spelling: FileMaker reads the type case-sensitively and stores a differently
+    # cased one as its default, silently (Send Mail ``smtpencryptiontls`` was stored
+    # as SMTPEncryptionNone; FM 26.1.1).
+    for v in enum_values:
+        if _ci_equals(v, hr_value):
+            return v
     return (param.default_value or "") if hr_value == "" else hr_value
 
 
