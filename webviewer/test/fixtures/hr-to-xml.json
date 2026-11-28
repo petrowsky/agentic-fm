@@ -352,7 +352,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"33\" name=\"Open File\">\n    <Option state=\"False\"/>\n    <FileReference id=\"0\" name=\"\">\n      <UniversalPathList>file:NameOfFile</UniversalPathList>\n    </FileReference>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Print Setup.xml": {
-    "hr": "Print Setup [ With dialog: Off ; Restore ; Page format: PageOrientation=Portrait, ScaleFactor=1, PrintableHeight=734, PrintableWidth=576, PaperTop=-18, PaperLeft=-18, PaperBottom=774, PaperRight=594 ]",
+    "hr": "Print Setup [ Restore ; With dialog: Off ; Page format: PageOrientation=Portrait, ScaleFactor=1, PrintableHeight=734, PrintableWidth=576, PaperTop=-18, PaperLeft=-18, PaperBottom=774, PaperRight=594 ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"42\" name=\"Print Setup\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <PageFormat PageOrientation=\"Portrait\" ScaleFactor=\"1\" PrintableHeight=\"734\" PrintableWidth=\"576\" PaperTop=\"-18\" PaperLeft=\"-18\" PaperBottom=\"774\" PaperRight=\"594\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Print.xml": {

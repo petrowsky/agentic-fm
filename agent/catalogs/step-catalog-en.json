@@ -7799,7 +7799,8 @@
         "invertedHr": true,
         "xmlAttr": "state",
         "required": false,
-        "defaultValue": "True"
+        "defaultValue": "True",
+        "hrSlot": 1
       },
       {
         "xmlElement": "Restore",
@@ -7808,7 +7809,8 @@
         "flagStyle": true,
         "xmlAttr": "state",
         "required": false,
-        "defaultValue": "True"
+        "defaultValue": "True",
+        "hrSlot": 0
       },
       {
         "xmlElement": "PageFormat",
@@ -7826,7 +7828,9 @@
           { "key": "PaperRight", "kind": "attr", "xmlAttr": "PaperRight", "defaultValue": "594" }
         ],
         "opaqueChildren": ["PlatformData"],
-        "note": "attrGroup: <PageFormat> carries the expressible page-setup geometry (orientation/scale/printable area/paper margins). Its <PlatformData> children (opaqueChildren) are the machine's stored page format: FileMaker keeps pasted ones byte for byte, drops empty ones, and stores none when they are left out; its line is the same either way (FM 26.0.3). No HR carries them: HR converted to new XML writes none, so only an edit that starts from the step's original XML keeps them."
+        "hrSlot": 2,
+        "fmLineHidden": true,
+        "note": "attrGroup: <PageFormat> carries the expressible page-setup geometry (orientation/scale/printable area/paper margins). Its <PlatformData> children (opaqueChildren) are the machine's stored page format: FileMaker keeps pasted ones byte for byte, drops empty ones, and stores none when they are left out. FileMaker's line never draws the page format, its PlatformData or a printer name, even from a PrNm one: `Restore ; With dialog: Off` whatever it holds (FM 26.0.3, 26.1.1). No HR carries them: HR converted to new XML writes none, so only an edit that starts from the step's original XML keeps them."
       }
     ],
     "hrSignature": "[ Restore ; With dialog: <On/Off> ]",
