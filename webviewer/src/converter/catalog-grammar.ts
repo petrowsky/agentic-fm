@@ -25,8 +25,12 @@ import type { StepCatalogEntry } from './catalog-types';
 import {
   hrSep,
   isCalcBackslash,
-  isCalcQuote,
+  isCalcCloseBracket,
+  isCalcCloseParen,
   isCalcEscape,
+  isCalcOpenBracket,
+  isCalcOpenParen,
+  isCalcQuote,
   quoteCalcLiteral,
   readsAsQuotedLiteralText,
   skipCalcLiteral,
@@ -165,16 +169,23 @@ function joinWithComma(items: string[]): string {
 // literals (calc-literal.ts), so a quoted value is written as one: an embedded
 // `"` is doubled, any other delimiter (`“ ” „ ‟ ＂`) and any backslash form
 // (`\ ＼ ﹨`) that would otherwise escape the next character, or the closing
-// quote, are backslash-escaped. A value needs quoting when it carries a top-level
-// comma, any of the six delimiters, or leading/trailing whitespace (Execute SQL's tab
-// `FieldDelimiter`). `calc` children are never quoted: a well-formed calculation
-// is already literal/paren-nested.
+// quote, are backslash-escaped. A value needs quoting when it carries a character
+// some splitter reading it back treats as structure: a comma; a `;`, the step's
+// own parameter separator, which a path list from FileMaker's Specify XML and XSL
+// Options dialog holds (`file:a.xml;$b`); any parenthesis, bracket or brace form,
+// whose depth the splitters count, so an unbalanced one (`file:a(1.xml`) would
+// glue the rest of the step onto the value; any of the six delimiters; or
+// leading/trailing whitespace (Execute SQL's tab `FieldDelimiter`). `calc`
+// children are never quoted: a well-formed calculation is already
+// literal/paren-nested.
 function needsGroupQuote(v: string): boolean {
   if (!v) return false;
   const ws = ' \t\n\r';
   if (ws.includes(v[0]) || ws.includes(v[v.length - 1])) return true;
-  if (v.includes(',')) return true;
-  for (const c of v) if (isCalcQuote(c)) return true;
+  for (const c of v) {
+    if (',;{}'.includes(c) || isCalcQuote(c)) return true;
+    if (isCalcOpenParen(c) || isCalcCloseParen(c) || isCalcOpenBracket(c) || isCalcCloseBracket(c)) return true;
+  }
   return false;
 }
 

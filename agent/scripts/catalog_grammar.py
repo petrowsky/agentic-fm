@@ -32,6 +32,10 @@ from typing import Any, Union
 
 from calc_literal import (
     CALC_BACKSLASHES,
+    CALC_CLOSE_BRACKETS,
+    CALC_CLOSE_PARENS,
+    CALC_OPEN_BRACKETS,
+    CALC_OPEN_PARENS,
     CALC_QUOTES,
     hr_sep,
     is_calc_escape,
@@ -866,16 +870,23 @@ def _join_with_comma(items: list[str]) -> str:
 # written as one: an embedded ``"`` is doubled, any other delimiter (``“ ” „ ‟ ＂``)
 # and any backslash form (``\ ＼ ﹨``) that would otherwise escape the next character,
 # or the closing quote, are backslash-escaped. A value needs quoting when it carries
-# a top-level comma, any of the six delimiters, or leading/trailing whitespace
-# (Execute SQL's tab ``FieldDelimiter``). ``calc`` children are never quoted: a
-# well-formed calculation is already literal/paren-nested.
+# a character some splitter reading it back treats as structure: a comma; a ``;``,
+# the step's own parameter separator, which a path list from FileMaker's Specify XML
+# and XSL Options dialog holds (``file:a.xml;$b``); any parenthesis, bracket or brace
+# form, whose depth the splitters count, so an unbalanced one (``file:a(1.xml``)
+# would glue the rest of the step onto the value; any of the six delimiters; or
+# leading/trailing whitespace (Execute SQL's tab ``FieldDelimiter``). ``calc``
+# children are never quoted: a well-formed calculation is already literal/paren-nested.
+_GROUP_STRUCTURE = frozenset(",;{}") | CALC_OPEN_PARENS | CALC_CLOSE_PARENS | CALC_OPEN_BRACKETS | CALC_CLOSE_BRACKETS
+
+
 def _needs_group_quote(v: str) -> bool:
     if not v:
         return False
     ws = " \t\n\r"
     if v[0] in ws or v[-1] in ws:
         return True
-    return "," in v or any(c in CALC_QUOTES for c in v)
+    return any(c in _GROUP_STRUCTURE or c in CALC_QUOTES for c in v)
 
 
 def _group_quote_value(v: str) -> str:

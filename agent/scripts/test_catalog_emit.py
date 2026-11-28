@@ -894,3 +894,43 @@ def test_new_window_reads_the_line_filemaker_draws():
     written = emit('Layout: "Clients"')
     assert 'name="Clients"' in written
     assert emit("Using layout: “Clients” (Primary)") == written
+
+
+# --- XML / XSL source path lists: a group value holding `;` or a bracket ---------
+# FileMaker's Specify XML and XSL Options dialog stores several paths `;`-separated.
+# The value printed bare in the Profile body was cut by the step's own `;`
+# separator, and an unbalanced parenthesis, bracket or brace glued the rest of the
+# step onto it. Mirrors webviewer/test/xml-source-path-list-hr.test.ts.
+_XML_SOURCE_PROFILES = {
+    "xsl-list": ("XMLFile", "XSLFile", "<XMLFile>first.xml</XMLFile><XSLFile>file:dir/s.xsl;$xslVar</XSLFile>"),
+    "xml-list": ("XMLFile", "XSLFile", "<XMLFile>file:a.xml;file:dir/b.xml</XMLFile><XSLFile>file:s.xsl</XSLFile>"),
+    "both-lists": ("XMLFile", "XSLFile",
+                   "<XMLFile>file:a.xml;file:dir/b.xml;$x</XMLFile><XSLFile>file:s.xsl;$xslVar</XSLFile>"),
+    "spaces": ("XMLFile", "NoXSL", "<XMLFile>file:a.xml ; file:dir/b.xml</XMLFile>"),
+    "http": ("XMLHttp", "XSLHttp", "<XMLHttp>https://e.com/a.xml;v=1</XMLHttp><XSLHttp>https://e.com/s.xsl;x=2</XSLHttp>"),
+    "paren": ("XMLFile", "XSLFile", "<XMLFile>file:a(1.xml</XMLFile><XSLFile>file:dir/[x.xsl</XSLFile>"),
+    "brace": ("XMLFile", "XSLFile", "<XMLFile>file:{a.xml</XMLFile><XSLFile>file:s.xsl</XSLFile>"),
+}
+
+
+def _profile_content(step_xml: str):
+    import xml.etree.ElementTree as ET
+
+    p = ET.fromstring(step_xml).find(".//Profile")
+    return sorted(p.attrib.items()), [(c.tag, c.text or "") for c in p]
+
+
+def test_xml_source_path_list_round_trips():
+    by_name, _ = _load()
+    for case, (xt, st, body) in _XML_SOURCE_PROFILES.items():
+        step = (
+            '<Step enable="True" id="139" name="Convert File"><NoInteract state="False"/><Option state="False"/>'
+            '<SkipIndexes state="False"/><VerifySSLCertificates state="True"/><DataSourceType value="XMLSource"/>'
+            f'<Profile XSLType="{st}" XMLType="{xt}" FieldDelimiter="&#09;" IsPredefined="-1" FieldNameRow="-1"'
+            f' DataType="XML ">{body}</Profile>'
+            '<ImportOptions TargetTableName="Table" CharacterSet="Macintosh" KeepOriginalData="False"'
+            ' PreserveContainer="False" MatchFieldNames="False" AutoEnter="False" SplitRepetitions="False"'
+            ' method="Add"/></Step>'
+        )
+        back = _emit_hr(by_name, _xml_hr(step))
+        assert _profile_content(back) == _profile_content(step), case
