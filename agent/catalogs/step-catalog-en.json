@@ -9653,7 +9653,6 @@
         "hrLabel": null,
         "xmlAttr": "type",
         "required": false,
-        "defaultValue": "OAuthProviderGoogle",
         "enumValues": [
           "OAuthProviderGoogle",
           "OAuthProviderMicrosoft"

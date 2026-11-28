@@ -5,11 +5,14 @@
  * (SMTPEncryptionNone | SMTPEncryptionTLS | SMTPEncryptionSSL),
  * SMTPAuthenticationType (SMTPAuthenticationNone | SMTPAuthenticationPlain) and
  * OAuthProvider (OAuthProviderGoogle | OAuthProviderMicrosoft). The catalog now
- * closes their vocabularies with `enumValues` and gives each FileMaker's default.
+ * closes their vocabularies with `enumValues` and gives the first two FileMaker's
+ * default as `defaultValue`.
  * Measured on FileMaker Pro 26.1.1: FileMaker stores an absent, empty, unknown or
  * differently cased type as that default, silently. So a bare token claims only
  * the enum whose value it names, a token naming none of them is left unplaced, an
- * absent type writes the default, and a value is written in FileMaker's spelling.
+ * absent encryption or authentication type writes the default (an absent provider
+ * is written empty, which FileMaker stores as Google), and a value is written in
+ * FileMaker's spelling.
  * Mirrors agent/scripts/test_send_mail_type_enums_hr.py.
  */
 import { describe, it, expect } from 'vitest';
@@ -36,7 +39,8 @@ function types(tail: string): string[] {
 
 describe('Send Mail type enums', () => {
   it('writes FileMaker\'s defaults for absent types', () => {
-    expect(types('')).toEqual(['SMTPEncryptionNone', 'SMTPAuthenticationNone', 'OAuthProviderGoogle']);
+    // OAuthProvider declares no default and is written empty; FileMaker stores it as Google.
+    expect(types('')).toEqual(['SMTPEncryptionNone', 'SMTPAuthenticationNone', '']);
   });
 
   it('keeps all three values', () => {
@@ -61,7 +65,7 @@ describe('Send Mail type enums', () => {
   });
 
   it('never writes a stray token as a type', () => {
-    expect(types(' ; Priority: High')).toEqual(['SMTPEncryptionNone', 'SMTPAuthenticationNone', 'OAuthProviderGoogle']);
+    expect(types(' ; Priority: High')).toEqual(['SMTPEncryptionNone', 'SMTPAuthenticationNone', '']);
   });
 
   it('writes a type in FileMaker\'s spelling', () => {

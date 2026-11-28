@@ -5,13 +5,14 @@ Send Mail ends with three unlabeled enums: ``SMTPEncryptionType``
 (``SMTPEncryptionNone`` | ``SMTPEncryptionTLS`` | ``SMTPEncryptionSSL``),
 ``SMTPAuthenticationType`` (``SMTPAuthenticationNone`` | ``SMTPAuthenticationPlain``)
 and ``OAuthProvider`` (``OAuthProviderGoogle`` | ``OAuthProviderMicrosoft``). The
-catalog now closes their vocabularies with ``enumValues`` and gives each
-FileMaker's default. Measured on FileMaker Pro 26.1.1: FileMaker stores an absent,
+catalog now closes their vocabularies with ``enumValues`` and gives the first two
+FileMaker's default as ``defaultValue``. Measured on FileMaker Pro 26.1.1: FileMaker stores an absent,
 empty, unknown or differently cased type as that default, silently. So a bare
 token claims only the enum whose value it names (a lone ``OAuthProviderMicrosoft``
 is the provider, not the encryption type, which FileMaker would have turned into
-Google), a token naming none of them is left unplaced, an absent type writes the
-default, and a value is written in FileMaker's spelling. Mirrors the webviewer
+Google), a token naming none of them is left unplaced, an absent encryption or
+authentication type writes the default (an absent provider is written empty, which
+FileMaker stores as Google), and a value is written in FileMaker's spelling. Mirrors the webviewer
 ``send-mail-type-enums-hr.test.ts``. Runs under pytest, or standalone.
 """
 
@@ -51,7 +52,8 @@ def _types(tail: str) -> tuple[str, str, str]:
 
 
 def test_absent_types_write_filemakers_defaults():
-    assert _types("") == ("SMTPEncryptionNone", "SMTPAuthenticationNone", "OAuthProviderGoogle")
+    # OAuthProvider declares no default and is written empty; FileMaker stores it as Google.
+    assert _types("") == ("SMTPEncryptionNone", "SMTPAuthenticationNone", "")
 
 
 def test_all_three_types_keep_their_values():
@@ -72,7 +74,7 @@ def test_a_lone_token_lands_on_the_enum_it_names():
 
 
 def test_a_stray_token_is_never_written_as_a_type():
-    assert _types(" ; Priority: High") == ("SMTPEncryptionNone", "SMTPAuthenticationNone", "OAuthProviderGoogle")
+    assert _types(" ; Priority: High") == ("SMTPEncryptionNone", "SMTPAuthenticationNone", "")
 
 
 def test_a_type_is_written_in_filemakers_spelling():
