@@ -6863,7 +6863,7 @@
             "None"
           ]
         },
-        "emitEmptyDefault": true
+        "note": "Outside LLMCreateFind. FileMaker keeps a step pasted with no <Field> without one and draws no Response Target, so no Response Target writes no <Field> (no emitEmptyDefault); `Response Target: <Table Missing>` writes the empty <Field table=\"\" id=\"0\" name=\"\"/> (FM 26.0.3, 26.1.1). fieldOrVariable so a $variable Response Target round-trips."
       }
     ],
     "hrSignature": "[ Account Name: <name> ; Model: <model> ; Prompt: <prompt> ; Get: <Found Set | Found Set as JSON | Find Request as JSON> ; Parameters: <params> ; Response Target: <field or variable> ; Prompt Template Name: <name> ]",
@@ -7033,8 +7033,7 @@
         "type": "fieldOrVariable",
         "hrLabel": "Response Target",
         "required": false,
-        "emitEmptyDefault": true,
-        "note": "Outside RAGSpace. Governed companion revealed only by the Send Prompt action (RAGSpaceAction=Prompt). emitEmptyDefault: when revealed but unset FM serializes the empty <Field table=\"\" id=\"0\" name=\"\"/> target; when NOT revealed (Add/Remove Data) the governed-companion emit gate drops it, matching FM. fieldOrVariable so a $variable Response Target round-trips."
+        "note": "Outside RAGSpace. Governed companion revealed only by the Send Prompt action (RAGSpaceAction=Prompt); for Add/Remove Data the governed-companion emit gate drops it, matching FM. FileMaker keeps a step pasted with no <Field> without one and draws no Response Target, so no Response Target writes no <Field> (no emitEmptyDefault); `Response Target: <Table Missing>` writes the empty <Field table=\"\" id=\"0\" name=\"\"/> (FM 26.0.3, 26.1.1). fieldOrVariable so a $variable Response Target round-trips."
       },
       {
         "xmlElement": "RAGAccountName",
@@ -7520,10 +7519,9 @@
         "hrLabel": "Save result",
         "hrSlot": 11,
         "parentElement": "LLMSemanticFind/SaveResult",
-        "emitEmptyDefault": true,
         "required": false,
         "hrNoTableBlank": true,
-        "note": "The <Field> inside <SaveResult> (nested in LLMSemanticFind) — dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field refs, or <Field>$var</Field> for variables. emitEmptyDefault keeps FM's empty placeholder so the unconfigured SaveResult round-trips. Variable form also emits a <Text/> at step level before the outer Target field (FM's variable-target marker).",
+        "note": "The <Field> inside <SaveResult> (nested in LLMSemanticFind) — dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field refs, or <Field>$var</Field> for variables. A step FileMaker inserts new holds no <SaveResult> and draws no Save result, so no Save result writes no <SaveResult> (no emitEmptyDefault); an empty <SaveResult> reads as the same HR (hrNoTableBlank) and so converts back to none (FM 26.0.3, 26.1.1). Variable form also emits a <Text/> at step level before the outer Target field (FM's variable-target marker).",
         "fmLineDrawEmpty": true
       }
     ],
@@ -7576,7 +7574,7 @@
         "type": "fieldOrVariable",
         "hrLabel": "Response Target",
         "required": false,
-        "note": "Outside the wrapper. Governed companion revealed by both values -> renders 'Response Target: <field|$var>' after the tail. No emitEmptyDefault: FM omits <Field> when unset (unlike Perform RAG Action), so an unconfigured target emits nothing. fieldOrVariable so a $variable target round-trips."
+        "note": "Outside the wrapper. Governed companion revealed by both values -> renders 'Response Target: <field|$var>' after the tail. No emitEmptyDefault: FM omits <Field> when unset, so an unconfigured target emits nothing. fieldOrVariable so a $variable target round-trips."
       },
       {
         "xmlElement": "Calculation",

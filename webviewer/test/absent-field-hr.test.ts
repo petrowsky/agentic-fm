@@ -66,6 +66,12 @@ const calcs = (xml: string): string[] =>
     .map((m) => m[1])
     .filter((c) => c);
 
+// Our line cannot tell an empty <SaveResult> (Perform Semantic Find) from none:
+// both read without a Save result, which writes no <SaveResult>, the way
+// FileMaker's own new step holds it. So the empty one is not expected back.
+const withoutEmptySaveResult = (xml: string): string =>
+  xml.replace(/<SaveResult><Field table="" id="0" name=""(?:\/>|><\/Field>)<\/SaveResult>/, "");
+
 const snippet = (stepXml: string) =>
   `<fmxmlsnippet type="FMObjectList">${stepXml}</fmxmlsnippet>`;
 
@@ -88,7 +94,7 @@ describe("Single-field steps with no field", () => {
       if (field(c.xml) === null && !c.lineAmbiguous)
         expect(line).not.toContain("[  ;");
       const xml = hrToXml(line).xml;
-      expect(field(xml)).toBe(field(c.xml));
+      expect(field(xml)).toBe(field(withoutEmptySaveResult(c.xml)));
       expect(calcs(xml)).toEqual(calcs(c.xml));
     },
   );

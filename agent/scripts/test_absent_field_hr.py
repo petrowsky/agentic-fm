@@ -61,6 +61,13 @@ def _emit(hr: str) -> str:
     return convert_step_with_catalog(entry, pl.disabled, match_param_values(entry, pl.params), EmptyResolver())
 
 
+def _without_empty_save_result(xml: str) -> str:
+    """Our line cannot tell an empty <SaveResult> (Perform Semantic Find) from
+    none: both read without a Save result, which writes no <SaveResult>, the way
+    FileMaker's own new step holds it. So the empty one is not expected back."""
+    return re.sub(r'<SaveResult><Field table="" id="0" name=""(?:/>|></Field>)</SaveResult>', "", xml, count=1)
+
+
 def _snippet(step_xml: str) -> str:
     return f'<fmxmlsnippet type="FMObjectList">{step_xml}</fmxmlsnippet>'
 
@@ -82,7 +89,7 @@ def test_our_line_converts_back_to_the_stored_step():
         if _field(c["xml"]) is None and not c.get("lineAmbiguous"):
             assert "[  ;" not in line, line
         xml = _emit(line)
-        assert _field(xml) == _field(c["xml"]), line
+        assert _field(xml) == _field(_without_empty_save_result(c["xml"])), line
         assert _calcs(xml) == _calcs(c["xml"]), line
 
 
