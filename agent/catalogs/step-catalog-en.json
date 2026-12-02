@@ -10992,7 +10992,8 @@
           "-1": "<Current Table>"
         },
         "rosterKind": "Table",
-        "note": "Generic name-only reference (FM re-resolves id by name on paste). FileMaker draws a named table quoted, `Table: “Line Items”` (hrQuoted), and the current table bare, `Table: <Current Table>`, stored as id=\"-1\" name=\"<Current Table>\" (a fixed-id built-in). FM 26.0.3. FileMaker resolves the name against the file's base tables, case-insensitively; a table occurrence name (`Clients Primary`) or a name the file lacks draws `<Table Missing>` and copies back as id=\"-1\" name=\"<Current Table>\" (FM 26.0.3), so a named table is checked against the file's base tables where a converter knows them (rosterKind)."
+        "refuseUnknownName": true,
+        "note": "Generic name-only reference (FM re-resolves id by name on paste). FileMaker draws a named table quoted, `Table: “Line Items”` (hrQuoted), and the current table bare, `Table: <Current Table>`, stored as id=\"-1\" name=\"<Current Table>\" (a fixed-id built-in). FM 26.0.3. FileMaker resolves the name against the file's base tables, case-insensitively; a table occurrence name (`Clients Primary`) or a name the file lacks draws `<Table Missing>` and copies back as id=\"-1\" name=\"<Current Table>\" (FM 26.0.3, re-measured 26.1.1), so a named table is checked against the file's base tables where a converter knows them (rosterKind). Run, that step deletes every record of the current layout's table with Get ( LastError ) 0 (FM 26.1.1), so a name the file's base tables lack is refused, never emitted (refuseUnknownName)."
       }
     ],
     "hrSignature": "[ With dialog: <On/Off> ; Table: “<table>” ]",
