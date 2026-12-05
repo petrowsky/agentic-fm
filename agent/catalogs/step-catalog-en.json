@@ -1209,14 +1209,15 @@
         "enumValues": [
           "SQLQuery",
           "FindRequest",
-          "RAGPrompt"
+          "RAGPromptRequest"
         ],
         "enumStyle": "text",
         "hrEnumValues": {
           "SQLQuery": "SQL Query",
           "FindRequest": "Find Request",
-          "RAGPrompt": "RAG Prompt"
-        }
+          "RAGPromptRequest": "RAG Prompt"
+        },
+        "note": "FileMaker writes RAGPromptRequest for a RAG Prompt template, with the prompt in <RAGPrompt> (FM 26.1.1 copy-back). Pasted as RAGPrompt, or with the prompt in <RAGPPrompt>, it reads back as SQL Query or with no prompt."
       },
       {
         "xmlElement": "Calculation",
@@ -1246,7 +1247,7 @@
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "RAG Prompt",
-        "wrapperElement": "RAGPPrompt",
+        "wrapperElement": "RAGPrompt",
         "parentElement": "ConfigurePromptTemplate",
         "required": false
       },
@@ -1995,12 +1996,13 @@
       {
         "xmlElement": "UseDialPreferences",
         "type": "boolean",
-        "hrHidden": true,
-        "hrLabel": null,
+        "flagStyle": true,
+        "fmLineHidden": true,
+        "hrLabel": "Use dialing preferences",
         "xmlAttr": "value",
         "required": false,
         "defaultValue": "False",
-        "notes": "Renders no HR token in either state (live copy-back; both states landed once forced on the `value` attribute FM actually keys off, not `state`)."
+        "notes": "FileMaker stores the dialog's Use dialing preferences option on the `value` attribute and draws no token for it in either state (FM 26.1.1: pasted True with a number, copied back True, line `Dial Phone [ With dialog: Off ; \"555\" ]`). The converter's HR carries it as a bare flag, present when True (flagStyle), so it survives XML to HR to XML; fmLineHidden keeps FileMaker's own line form without it."
       },
       {
         "xmlElement": "Calculation",
@@ -2009,7 +2011,7 @@
         "required": false
       }
     ],
-    "hrSignature": "Dial Phone [ With dialog: {On|Off} ; {calc} ]",
+    "hrSignature": "Dial Phone [ With dialog: {On|Off} ; Use dialing preferences ; {calc} ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/dial-phone.html",

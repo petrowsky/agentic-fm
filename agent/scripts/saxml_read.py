@@ -381,6 +381,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "TemplateName":          "TemplateName",
         "SQLPrompt":             "SQLPrompt",
         "NaturalLanguagePrompt": "NaturalLanguagePrompt",
+        "RAGPrompt":             "RAGPrompt",
     },
     "Configure RAG Account ": {
         "RAGAccountName": "RAGAccountName",

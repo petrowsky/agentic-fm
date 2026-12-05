@@ -1,0 +1,31 @@
+{
+ "provenance": "Configure Prompt Template steps pasted into FileMaker Pro 26.1.1 on macOS (one paste, one copy-back, 2026-12-05). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`. FileMaker writes RequestType RAGPromptRequest for a RAG Prompt template and keeps its prompt in <RAGPrompt>; the same step pasted with RequestType RAGPrompt came back as a SQL Query template, and a prompt in <RAGPPrompt> came back with no prompt. `saxml`, where present, is the same step as FileMaker's Save a Copy as XML (Scripts catalog) exported it from that script; it carries the prompt as <Parameter type=\"RAGPrompt\"> and the type as the label \"RAG Prompt\".",
+ "cases": [
+  {
+   "case": "cpt-rag-custom",
+   "xml": "<Step enable=\"True\" id=\"226\" name=\"Configure Prompt Template\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigurePromptTemplate><TemplateName><Calculation><![CDATA[\"t\"]]></Calculation></TemplateName><ModelProvider>Custom</ModelProvider><RequestType>RAGPromptRequest</RequestType><RAGPrompt><Calculation><![CDATA[\"p\"]]></Calculation></RAGPrompt></ConfigurePromptTemplate></Step>",
+   "fmLine": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: Custom ; Template Type: RAG Prompt ; RAG Prompt: \"p\" ]",
+   "hr": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: Custom ; Template Type: RAG Prompt ; RAG Prompt: \"p\" ]",
+   "saxml": "<Step hash=\"E7E92625345BA7DE3FBDE853E3FF0350\" index=\"24\" id=\"226\" name=\"Configure Prompt Template\" enable=\"True\"><UUID>1C6EB27C-EA25-42CA-B1E5-6BADE998A8F9</UUID><OwnerID></OwnerID><Options>18432</Options><DDRREF kind=\"StepText\" hash=\"B175C3F533A0C3A416BF2895A0D1D341\">_1C6EB27C-EA25-42CA-B1E5-6BADE998A8F9</DDRREF><ParameterValues membercount=\"5\"><Parameter type=\"RAGPrompt\"><Calculation datatype=\"1\" position=\"7\"><Calculation><DDRREF kind=\"ChunkList\" hash=\"08E69ED1C1CD7B098F1A84AFEFDD861E\">_1C6EB27C-EA25-42CA-B1E5-6BADE998A8F9_7</DDRREF><Text><![CDATA[\"p\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"TemplateType\"><List name=\"RAG Prompt\" value=\"3\"></List></Parameter><Parameter type=\"ModelProvider\"><List name=\"Custom\" value=\"20\"></List></Parameter><Parameter type=\"TemplateName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><DDRREF kind=\"ChunkList\" hash=\"3E397BF46130178F9450F7151CC5F2F9\">_1C6EB27C-EA25-42CA-B1E5-6BADE998A8F9_1</DDRREF><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"List\"><List name=\"\" value=\"0\"></List></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "cpt-rag-openai",
+   "xml": "<Step enable=\"True\" id=\"226\" name=\"Configure Prompt Template\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigurePromptTemplate><TemplateName><Calculation><![CDATA[\"t\"]]></Calculation></TemplateName><ModelProvider>ChatGPT</ModelProvider><RequestType>RAGPromptRequest</RequestType></ConfigurePromptTemplate></Step>",
+   "fmLine": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: OpenAI ; Template Type: RAG Prompt ]",
+   "hr": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: OpenAI ; Template Type: RAG Prompt ]",
+   "saxml": "<Step hash=\"CB310C99623F7C9DE2AE73B0CDBB5C00\" index=\"26\" id=\"226\" name=\"Configure Prompt Template\" enable=\"True\"><UUID>2587DDEB-186A-433D-B565-6A8E80BA506B</UUID><OwnerID></OwnerID><Options>16384</Options><DDRREF kind=\"StepText\" hash=\"5951F8552605CFC7F8A8095EE27D5075\">_2587DDEB-186A-433D-B565-6A8E80BA506B</DDRREF><ParameterValues membercount=\"4\"><Parameter type=\"TemplateType\"><List name=\"RAG Prompt\" value=\"3\"></List></Parameter><Parameter type=\"ModelProvider\"><List name=\"OpenAI\" value=\"0\"></List></Parameter><Parameter type=\"TemplateName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><DDRREF kind=\"ChunkList\" hash=\"3E397BF46130178F9450F7151CC5F2F9\">_2587DDEB-186A-433D-B565-6A8E80BA506B_1</DDRREF><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"List\"><List name=\"\" value=\"0\"></List></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "cpt-sql-custom",
+   "xml": "<Step enable=\"True\" id=\"226\" name=\"Configure Prompt Template\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigurePromptTemplate><TemplateName><Calculation><![CDATA[\"t\"]]></Calculation></TemplateName><ModelProvider>Custom</ModelProvider><RequestType>SQLQuery</RequestType><SQLPrompt><Calculation><![CDATA[\"s\"]]></Calculation></SQLPrompt></ConfigurePromptTemplate></Step>",
+   "fmLine": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: Custom ; Template Type: SQL Query ; SQL Prompt: \"s\" ]",
+   "hr": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: Custom ; Template Type: SQL Query ; SQL Prompt: \"s\" ]"
+  },
+  {
+   "case": "cpt-find-custom",
+   "xml": "<Step enable=\"True\" id=\"226\" name=\"Configure Prompt Template\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigurePromptTemplate><TemplateName><Calculation><![CDATA[\"t\"]]></Calculation></TemplateName><ModelProvider>Custom</ModelProvider><RequestType>FindRequest</RequestType><FindRequestPrompt><Calculation><![CDATA[\"f\"]]></Calculation></FindRequestPrompt></ConfigurePromptTemplate></Step>",
+   "fmLine": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: Custom ; Template Type: Find Request ; Find Request Prompt: \"f\" ]",
+   "hr": "Configure Prompt Template [ Template Name: \"t\" ; Model Provider: Custom ; Template Type: Find Request ; Find Request Prompt: \"f\" ]"
+  }
+ ]
+}

@@ -15,10 +15,10 @@
   </Step>
 </fmxmlsnippet>
 <!-- ModelProvider: "ChatGPT" (HR: OpenAI) | "Anthropic" | "Cohere" | "Custom". Custom allows custom prompt text. -->
-<!-- RequestType: "SQLQuery" (HR: SQL Query) | "FindRequest" (HR: Find Request) | "RAGPrompt" (HR: RAG Prompt). -->
+<!-- RequestType: "SQLQuery" (HR: SQL Query) | "FindRequest" (HR: Find Request) | "RAGPromptRequest" (HR: RAG Prompt). -->
 <!-- All child params are inside <ConfigurePromptTemplate>. -->
 <!-- For SQLQuery + Custom: SQLPrompt calc, optional NaturalLanguagePrompt calc. -->
 <!-- For FindRequest + Custom: FindRequestPrompt calc. -->
-<!-- For RAGPrompt + Custom: RAGPPrompt calc. Note: XML element has typo "RAGPPrompt" (extra P). This is canonical. -->
+<!-- For RAGPromptRequest + Custom: RAGPrompt calc (FileMaker 26.1.1 drops a RAGPPrompt element). -->
 <!-- Option state="True" when NaturalLanguagePrompt is present (enables natural language response for SQL queries). -->
 <!-- Non-Custom providers use built-in prompts; prompt calc elements are omitted. -->

@@ -1,0 +1,23 @@
+{
+ "provenance": "Dial Phone steps pasted into FileMaker Pro 26.1.1 on macOS (one paste, one copy-back, 2026-12-05). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`. FileMaker keeps <UseDialPreferences value=\"True\"/> (the Use dialing preferences option) on paste but never draws it; the converter's line carries it as the bare token `Use dialing preferences` when True.",
+ "cases": [
+  {
+   "case": "dial-prefs-nodialog",
+   "xml": "<Step enable=\"True\" id=\"65\" name=\"Dial Phone\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UseDialPreferences value=\"True\"></UseDialPreferences><Calculation><![CDATA[\"555\"]]></Calculation></Step>",
+   "fmLine": "Dial Phone [ With dialog: Off ; \"555\" ]",
+   "hr": "Dial Phone [ With dialog: Off ; Use dialing preferences ; \"555\" ]"
+  },
+  {
+   "case": "dial-prefs-dialog",
+   "xml": "<Step enable=\"True\" id=\"65\" name=\"Dial Phone\"><NoInteract state=\"False\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UseDialPreferences value=\"True\"></UseDialPreferences><Calculation><![CDATA[$n]]></Calculation></Step>",
+   "fmLine": "Dial Phone [ With dialog: On ; $n ]",
+   "hr": "Dial Phone [ With dialog: On ; Use dialing preferences ; $n ]"
+  },
+  {
+   "case": "dial-noprefs",
+   "xml": "<Step enable=\"True\" id=\"65\" name=\"Dial Phone\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UseDialPreferences value=\"False\"></UseDialPreferences><Calculation><![CDATA[\"555\"]]></Calculation></Step>",
+   "fmLine": "Dial Phone [ With dialog: Off ; \"555\" ]",
+   "hr": "Dial Phone [ With dialog: Off ; \"555\" ]"
+  }
+ ]
+}

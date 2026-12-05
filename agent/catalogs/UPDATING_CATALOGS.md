@@ -52,7 +52,7 @@ The user either pastes both the HR format and fmxmlsnippet XML for each step or 
 - **`parentElement`** — for params nested inside wrapper elements (e.g., `<FineTuneLLM>`, `<LLMRequestWithTools>`)
 - **HR boolean values** — often "On"/"Off" or "Yes"/"No" while XML uses "True"/"False"
 - **Flag-style booleans** — some params shown as a word when True, omitted when False (e.g., "Select", "Automatically open", "Stream", "Agentic mode")
-- **Canonical XML typos** — `SetLLMAccout`, `AccoutName` (missing 'n'), `RAGPPrompt` (extra P) — these are FileMaker's actual XML
+- **Canonical XML typos** — `SetLLMAccout`, `AccoutName` (missing 'n') — these are FileMaker's actual XML
 - **Dual-format Field** — `<Field table="" id="" name=""/>` for field refs OR `<Field>$variable</Field>` with `<Text/>` for variables. Both support `repetition` attribute. This is system-wide.
 - **Typed Field elements** — inside wrappers like `<Field type="ToolCalls">` or `<Field type="Messages">`
 - **`<Text/>` empty element** — appears as sibling when Field holds a variable; not a real HR param
