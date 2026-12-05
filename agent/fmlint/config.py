@@ -70,7 +70,7 @@ _KNOWN_PREFIXES = {
     "S": (*range(1, 12), 15),  # S001–S011, S015 (S012–S014 reserved)
     "N": range(1, 8),     # N001–N007
     "D": range(1, 4),     # D001–D003
-    "R": range(1, 10),    # R001–R009
+    "R": range(1, 12),    # R001–R011
     "B": range(1, 7),     # B001–B006
     "C": range(1, 7),     # C001–C006
 }

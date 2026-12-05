@@ -8,11 +8,12 @@ import { AISettings } from '@/ai/settings/AISettings';
 import { LoadScriptDialog } from '@/ui/LoadScriptDialog';
 import { LibraryPanel } from '@/ui/LibraryPanel';
 import type { FMContext } from '@/context/types';
-import { fetchContext, fetchSteps, fetchStepCatalog, fetchSettings, fetchDocs, fetchCustomInstructions, fetchSystemPrompt, validateSnippet, clipboardWrite, writeSandbox, fetchAgentOutput, fetchVersion } from '@/api/client';
+import { fetchContext, fetchIndex, fetchSteps, fetchStepCatalog, fetchSettings, fetchDocs, fetchCustomInstructions, fetchSystemPrompt, validateSnippet, clipboardWrite, writeSandbox, fetchAgentOutput, fetchVersion } from '@/api/client';
 import type { StepInfo, AgentOutput, VersionInfo } from '@/api/client';
 import { AgentOutputPanel } from '@/ui/AgentOutputPanel';
 import type { StepCatalogEntry } from '@/converter/catalog-types';
-import { hrToXml, loadCatalog } from '@/converter/hr-to-xml';
+import { hrToXml, loadCatalog, baseTableRoster } from '@/converter/hr-to-xml';
+import type { ConversionRosters } from '@/converter/hr-to-xml';
 import { saveDraft, restoreDraft } from '@/autosave';
 import { loadEditorMode, saveEditorMode, loadSavedPresetId, LIGHT_PRESETS, getThemeBackgrounds } from '@/editor/language/themes';
 import { loadLayoutPrefsSync, saveLayoutPrefs, loadLayoutPrefsFromServer, hasLocalPrefs } from '@/layout-prefs';
@@ -72,6 +73,10 @@ export function App() {
   const [initialPrefs] = useState(loadLayoutPrefsSync);
 
   const [context, setContext] = useState<FMContext | null>(null);
+  // The file's objects a catalog `rosterKind` reference is checked against:
+  // base tables from the solution index (every table) and CONTEXT.json (some).
+  const [tableOccurrences, setTableOccurrences] = useState<string[][] | null>(null);
+  const [rosters, setRosters] = useState<ConversionRosters | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | undefined>(undefined);
   const [status, setStatus] = useState('Ready');
   const [editorContent, setEditorContent] = useState(sampleScript);
@@ -222,11 +227,27 @@ export function App() {
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
+  // The solution index lists every base table; without it (no export parsed, or
+  // several solutions and no CONTEXT.json naming one) the roster is CONTEXT.json's
+  // partial list, and a refusable name only warns that it went unchecked.
+  useEffect(() => {
+    let live = true;
+    fetchIndex('table_occurrences', context?.solution)
+      .then(rows => { if (live) setTableOccurrences(rows); })
+      .catch(() => { if (live) setTableOccurrences(null); });
+    return () => { live = false; };
+  }, [context?.solution]);
+
+  useEffect(() => {
+    const table = baseTableRoster(context, tableOccurrences);
+    setRosters(table ? { Table: table } : null);
+  }, [context, tableOccurrences]);
+
   const handleNewScript = useCallback(async () => {
     const name = prompt('Script name:');
     if (!name) return;
     const hr = `# ${name} - 00\n`;
-    const { xml } = hrToXml(hr, context);
+    const { xml } = hrToXml(hr, context, rosters);
     const filename = `${name} - 00.xml`;
     setEditorContent(hr);
     setScriptName(name);
@@ -236,13 +257,13 @@ export function App() {
     } catch {
       setStatus(`New script: ${name} (failed to save file)`);
     }
-  }, [context]);
+  }, [context, rosters]);
 
   const handleValidate = useCallback(async () => {
     setStatus('Validating...');
     setStatusDetail(null);
     const content = getLiveContent.current?.() ?? editorContent;
-    const { xml, errors, warnings } = hrToXml(content, context);
+    const { xml, errors, warnings } = hrToXml(content, context, rosters);
     if (errors.length > 0) {
       console.warn('[validate] conversion errors:', errors);
       const detail = errors.map((e: { line: number; message: string }) => `L${e.line}: ${e.message}`).join('\n');
@@ -271,11 +292,11 @@ export function App() {
     } catch {
       setStatus('Validation failed (server error)');
     }
-  }, [editorContent, context]);
+  }, [editorContent, context, rosters]);
 
   const handleClipboard = useCallback(async () => {
     setStatus('Converting & copying to clipboard...');
-    const { xml, errors, warnings } = hrToXml(editorContent, context);
+    const { xml, errors, warnings } = hrToXml(editorContent, context, rosters);
     if (errors.length > 0) {
       setStatus(`Cannot copy: ${errors.length} conversion error(s)`);
       return;
@@ -294,7 +315,7 @@ export function App() {
     } catch {
       setStatus('Clipboard write failed (server error)');
     }
-  }, [editorContent, context]);
+  }, [editorContent, context, rosters]);
 
   const handleInsertScript = useCallback((script: string, lineRange?: { start: number; end: number }) => {
     const before = editorContentRef.current;
@@ -448,6 +469,7 @@ export function App() {
                 value={editorContent}
                 onChange={setEditorContent}
                 context={context}
+                rosters={rosters}
                 getLiveContent={getLiveContent}
                 editorMode={editorMode}
               />
@@ -464,7 +486,7 @@ export function App() {
             {/* XML preview below editor */}
             {showXmlPreview && (
               <div class="flex-1 w-full min-h-0">
-                <XmlPreview hrText={editorContent} context={context} />
+                <XmlPreview hrText={editorContent} context={context} rosters={rosters} />
               </div>
             )}
           </div>

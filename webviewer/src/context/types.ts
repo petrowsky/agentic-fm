@@ -25,6 +25,7 @@ export interface FMContext {
 
 export interface FMTable {
   id: number;
+  base_table?: string;
   to: string;
   to_id: number;
   fields: Record<string, FMField>;

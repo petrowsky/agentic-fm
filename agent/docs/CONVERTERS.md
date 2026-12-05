@@ -287,9 +287,13 @@ The webviewer's built-in converter for displaying script content in the editor. 
 
 The webviewer's primary feature — converts human-readable script text into paste-ready fmxmlsnippet XML.
 
-- Entry point: `hrToXml(text: string, resolver: IdResolver): ConversionResult`
+- Entry point: `hrToXml(text: string, context?: FMContext | null, rosters?: ConversionRosters | null): ConversionResult`
 - Parses HR via `parser.ts`, then emits via the catalog engine in `catalog-emit.ts` (the TS twin of `catalog_emit.py`); control-flow via `steps/control.ts`
 - Resolves field/layout/script IDs via `id-resolver.ts` (queries CONTEXT.json)
+- Checks a catalog `rosterKind` reference against the file's objects of that kind (`baseTableRoster`: every base table from the solution's `table_occurrences.index`, some from CONTEXT.json).
+  A `refuseUnknownName` name a complete roster lacks is a conversion error and the step is not emitted: Truncate Table naming a table occurrence or a missing table would paste as `<Current Table>` and empty the current layout's table when run.
+  With only CONTEXT.json, or nothing, the name converts with a warning that it went unchecked.
+  `catalog_emit.py` does the same through a resolver's optional `roster(kind)` (`RosterResolver`); FMLint R010/R011 apply it to hand-written XML and HR.
 
 ### `catalog-grammar.ts` / `catalog-emit.ts` / `catalog-types.ts`
 

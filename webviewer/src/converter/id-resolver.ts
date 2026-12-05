@@ -1,5 +1,60 @@
 import type { FMContext } from '@/context/types';
 
+/**
+ * The target file's objects of one catalog `rosterKind`. `complete` is true when
+ * `names` holds every object of the kind (the solution's table_occurrences.index,
+ * written from the whole file's XML export), false when it holds only some
+ * (CONTEXT.json lists the tables of the current layout's fields); only a complete
+ * roster can show that a name is missing. `aliases` maps a lower-cased name that
+ * is not an object of the kind but stands for one (a table occurrence) to that
+ * object's name; `aliasWords` says what such a name is.
+ */
+export interface Roster {
+  names: string[];
+  complete: boolean;
+  aliases: Record<string, string>;
+  aliasWords: string;
+}
+
+/** Rosters keyed by catalog `rosterKind`. */
+export type ConversionRosters = Record<string, Roster>;
+
+/**
+ * The `Table` roster from what the agent has about the file: the rows of the
+ * solution's table_occurrences.index (TOName|TOID|BaseTableName|...; complete)
+ * and CONTEXT.json's `tables[*].base_table` (partial). Null when neither has any.
+ * Mirrors agent/scripts/catalog_emit.py `base_table_roster`.
+ */
+export function baseTableRoster(
+  context: FMContext | null,
+  tableOccurrences: string[][] | null,
+): Roster | null {
+  const names: string[] = [];
+  const aliases: Record<string, string> = {};
+  let complete = false;
+  for (const row of tableOccurrences ?? []) {
+    const base = (row[2] ?? '').trim();
+    if (row.length >= 3 && base) {
+      names.push(base);
+      aliases[(row[0] ?? '').trim().toLowerCase()] = base;
+      complete = true;
+    }
+  }
+  for (const [key, info] of Object.entries(context?.tables ?? {})) {
+    const base = (info.base_table ?? '').trim();
+    if (base) {
+      names.push(base);
+      aliases[(info.to ?? key).trim().toLowerCase()] = base;
+    }
+  }
+  if (names.length === 0) return null;
+  const lower = new Set(names.map(n => n.toLowerCase()));
+  for (const k of Object.keys(aliases)) if (lower.has(k)) delete aliases[k];
+  const unique = [...new Map(names.map(n => [n, n])).values()]
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  return { names: unique, complete, aliases, aliasWords: 'table occurrence' };
+}
+
 export interface UnresolvedRef {
   type: 'layout' | 'field' | 'script';
   name: string;
@@ -20,9 +75,17 @@ export interface IdResolver {
   addWarning(line: number, message: string): void;
   /** Returns the conversion warnings recorded so far */
   getWarnings(): { line: number; message: string }[];
+  /**
+   * The target file's objects of a catalog `rosterKind`, or null when unknown.
+   * Optional: a resolver without it checks no names.
+   */
+  roster?(kind: string): Roster | null;
 }
 
-export function createIdResolver(context: FMContext | null): IdResolver {
+export function createIdResolver(
+  context: FMContext | null,
+  rosters: ConversionRosters | null = null,
+): IdResolver {
   const unresolved: UnresolvedRef[] = [];
   const warnings: { line: number; message: string }[] = [];
 
@@ -110,6 +173,10 @@ export function createIdResolver(context: FMContext | null): IdResolver {
 
     getWarnings() {
       return warnings;
+    },
+
+    roster(kind: string) {
+      return rosters?.[kind] ?? null;
     },
   };
 }

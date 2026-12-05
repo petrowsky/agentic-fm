@@ -104,6 +104,8 @@
     },
 
     "R009": { "enabled": true, "severity": "info" },
+    "R010": { "enabled": true, "severity": "error" },
+    "R011": { "enabled": true, "severity": "warning" },
 
 
     "B001": {

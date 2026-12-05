@@ -1,14 +1,16 @@
 import { useMemo } from 'preact/hooks';
 import { hrToXml } from '@/converter/hr-to-xml';
 import type { FMContext } from '@/context/types';
+import type { ConversionRosters } from '@/converter/hr-to-xml';
 
 interface XmlPreviewProps {
   hrText: string;
   context: FMContext | null;
+  rosters?: ConversionRosters | null;
 }
 
-export function XmlPreview({ hrText, context }: XmlPreviewProps) {
-  const result = useMemo(() => hrToXml(hrText, context), [hrText, context]);
+export function XmlPreview({ hrText, context, rosters = null }: XmlPreviewProps) {
+  const result = useMemo(() => hrToXml(hrText, context, rosters), [hrText, context, rosters]);
 
   return (
     <div class="flex flex-col h-full bg-neutral-900 border-t border-neutral-700">

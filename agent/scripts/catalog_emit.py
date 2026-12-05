@@ -125,6 +125,134 @@ class EmptyResolver:
 
 
 # ---------------------------------------------------------------------------
+# Rosters: the target file's objects of one ``rosterKind``
+# ---------------------------------------------------------------------------
+# A catalog ``reference`` param with ``rosterKind`` names an object FileMaker
+# swaps on paste when the file lacks it; with ``refuseUnknownName`` the swap is a
+# live default the step then acts on (Truncate Table's <Current Table>: run, it
+# empties the current layout's table). A resolver that knows the file's objects
+# of a kind offers them through an optional ``roster(kind)`` method; a resolver
+# without that method (EmptyResolver, the SaXML reader's) checks nothing, since a
+# name read from a file's own export already names one of its objects.
+ROSTER_KIND_WORDS = {
+    "Table": "base table",
+    "CustomMenuSet": "custom menu set",
+    "PrivilegeSet": "privilege set",
+}
+
+# Names listed in a message before it says how many more there are.
+_ROSTER_LIST_CAP = 40
+
+
+class Roster:
+    """The target file's objects of one kind.
+
+    ``complete`` is True when ``names`` holds every object of the kind (a
+    solution index read from the file's XML export), False when it holds only
+    some (CONTEXT.json lists the tables of the current layout's fields). Only a
+    complete roster can show that a name is missing. ``aliases`` maps a
+    lower-cased name that is not an object of the kind but stands for one (a
+    table occurrence) to that object's name; ``alias_words`` says what such a
+    name is."""
+
+    def __init__(self, names, complete: bool, aliases: dict[str, str] | None = None,
+                 alias_words: str = ""):
+        self.names = sorted(set(names), key=str.lower)
+        self.complete = complete
+        self.aliases = dict(aliases or {})
+        self.alias_words = alias_words
+
+
+class ReferenceRefused(ValueError):
+    """A ``refuseUnknownName`` reference names an object the target file lacks."""
+
+
+def _roster_message(step: str, kind: str, name: str, roster: Roster | None,
+                    builtins: list[str], refused: bool) -> str:
+    words = ROSTER_KIND_WORDS.get(kind, kind)
+    swap = " or ".join(builtins) if builtins else "another " + words
+    alias = roster.aliases.get(name.lower()) if roster else None
+    hint = (f' "{name}" is a {roster.alias_words} of {words} "{alias}".'
+            if alias and roster and roster.alias_words else "")
+    if refused:
+        shown = roster.names[:_ROSTER_LIST_CAP]
+        more = len(roster.names) - len(shown)
+        listed = ", ".join(f'"{n}"' for n in shown) + (f", and {more} more" if more > 0 else "")
+        return (f'{step}: "{name}" is not a {words} in this file. FileMaker would paste it '
+                f"as {swap}, which the step then acts on.{hint} The {words}s in this file: "
+                f"{listed or '(none)'}.")
+    why = "only some of them are known" if roster else "they are not known"
+    return (f'{step}: "{name}" could not be checked against the {words}s in this file '
+            f"({why}). If the file has no such {words}, FileMaker pastes it as {swap}, "
+            f"which the step then acts on.{hint}")
+
+
+def check_roster_name(resolver, step: str, param, name: str) -> str:
+    """Check a ``rosterKind`` reference's name against the resolver's roster.
+
+    Returns the name to emit (the file's spelling when the roster holds it, as
+    FileMaker matches case-insensitively). A name the roster cannot vouch for
+    warns; with ``refuseUnknownName`` and a complete roster that lacks it, raises
+    ReferenceRefused instead. A resolver with no ``roster`` method checks nothing."""
+    kind = _raw_str(param.raw, "rosterKind")
+    lookup = getattr(resolver, "roster", None)
+    if not kind or lookup is None:
+        return name
+    roster = lookup(kind)
+    if roster is not None:
+        for known in roster.names:
+            if _ci_equals(known, name):
+                return known
+    builtins = [v for v in param.hr_enum_values.values() if v]
+    refuse = bool(param.raw.get("refuseUnknownName"))
+    if refuse and roster is not None and roster.complete:
+        raise ReferenceRefused(_roster_message(step, kind, name, roster, builtins, True))
+    if refuse or roster is not None:
+        warnings.warn(_roster_message(step, kind, name, roster, builtins, False), stacklevel=3)
+    return name
+
+
+class RosterResolver(EmptyResolver):
+    """EmptyResolver plus the target file's rosters, keyed by ``rosterKind``."""
+
+    def __init__(self, rosters: dict[str, Roster] | None = None):
+        self._rosters = dict(rosters or {})
+
+    def roster(self, kind: str) -> Roster | None:
+        return self._rosters.get(kind)
+
+
+def base_table_roster(context: dict | None = None,
+                      table_occurrences: list[list[str]] | None = None) -> Roster | None:
+    """The ``Table`` roster from what the agent has about the file.
+
+    ``table_occurrences`` are the rows of the solution's
+    ``agent/context/<solution>/table_occurrences.index`` (TOName|TOID|
+    BaseTableName|...), written from the whole file's XML export: complete.
+    ``context`` is CONTEXT.json, whose ``tables`` cover only the table
+    occurrences of the current layout's fields: partial. Both together give the
+    names; either gives the table occurrence aliases. None when neither has any."""
+    names: list[str] = []
+    aliases: dict[str, str] = {}
+    complete = False
+    for row in table_occurrences or []:
+        if len(row) >= 3 and row[2].strip():
+            names.append(row[2].strip())
+            aliases[row[0].strip().lower()] = row[2].strip()
+            complete = True
+    for key, info in ((context or {}).get("tables") or {}).items():
+        base = str(info.get("base_table") or "").strip()
+        if base:
+            names.append(base)
+            aliases[str(info.get("to") or key).strip().lower()] = base
+    if not names:
+        return None
+    lower = {n.lower() for n in names}
+    aliases = {k: v for k, v in aliases.items() if k not in lower}
+    return Roster(names, complete, aliases, "table occurrence")
+
+
+# ---------------------------------------------------------------------------
 # String helpers — ported to match the reference exactly (trim strips only
 # spaces/tabs, not newlines, so multi-line calcs survive).
 # ---------------------------------------------------------------------------
@@ -2484,6 +2612,8 @@ def convert_step_with_catalog(
                 if label and _ci_equals(label, name):
                     fixed_id, name = k, label
                     break
+            if name and not fixed_id:
+                name = check_roster_name(resolver, entry.name, param, name)
             if name != "" or param.required:
                 wa = _raw_str(param.raw, "wrapperAttr")
                 extra = " " + wa if wa else ""

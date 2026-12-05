@@ -94,6 +94,8 @@ Cross-references against CONTEXT.json or index files. These are **tier 2** rules
 | R007 | Table occurrence name is recognized in context |
 | R008 | CONTEXT.json is older than a configurable threshold (default: 60 minutes) |
 | R009 | Reserved for scope mismatch detection (stub) |
+| R010 | A reference the catalog marks `refuseUnknownName` (Truncate Table's base table) names an object the file has; error when the solution index lacks the name, since FileMaker would paste it as `<Current Table>` and the step would empty the current layout's table |
+| R011 | Such a name could not be checked: only CONTEXT.json's tables, or none, are known (warning; emitted by R010) |
 
 ### B — Best Practices
 
@@ -129,7 +131,7 @@ FMLint operates in three progressive tiers based on what data is available:
 | Tier | When Available | What It Adds |
 |------|---------------|--------------|
 | **1 — Offline** | Always | All S, N, D, B, and C001–C003 rules. Needs only the step catalog. |
-| **2 — Context** | CONTEXT.json or index files present | Adds R001–R009 (reference validation against the solution) |
+| **2 — Context** | CONTEXT.json or index files present | Adds R001–R011 (reference validation against the solution) |
 | **3 — Live FM** | OData configured + FM Server reachable | Adds C004–C005 (calculation evaluation against the live FM engine) |
 
 The tier is auto-detected. Override with `--tier N` on the CLI.
@@ -502,7 +504,7 @@ agent/fmlint/
     structure.py         S001–S011, S015
     naming.py            N001–N007
     documentation.py     D001–D003
-    references.py        R001–R009
+    references.py        R001–R011
     best_practices.py    B001–B005
     calculations.py      C001–C003
     live_eval.py         C004–C005

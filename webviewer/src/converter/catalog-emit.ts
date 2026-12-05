@@ -18,7 +18,7 @@
  */
 
 import type { ParsedLine } from './parser';
-import type { IdResolver } from './id-resolver';
+import type { IdResolver, Roster } from './id-resolver';
 import { cdata, escXml } from './step-registry';
 import {
   decodeWholeCalcLiteral,
@@ -1862,6 +1862,89 @@ function emitFieldList(
 }
 
 // ---------------------------------------------------------------------------
+// Rosters: the target file's objects of one `rosterKind`.
+// ---------------------------------------------------------------------------
+// A catalog `reference` param with `rosterKind` names an object FileMaker swaps
+// on paste when the file lacks it; with `refuseUnknownName` the swap is a live
+// default the step then acts on (Truncate Table's <Current Table>: run, it empties
+// the current layout's table). Mirrors agent/scripts/catalog_emit.py.
+const ROSTER_KIND_WORDS: Record<string, string> = {
+  Table: 'base table',
+  CustomMenuSet: 'custom menu set',
+  PrivilegeSet: 'privilege set',
+};
+
+// Names listed in a message before it says how many more there are.
+const ROSTER_LIST_CAP = 40;
+
+/** A `refuseUnknownName` reference names an object the target file lacks. */
+export class ReferenceRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ReferenceRefusedError';
+  }
+}
+
+function rosterMessage(
+  step: string,
+  kind: string,
+  name: string,
+  roster: Roster | null,
+  builtins: string[],
+  refused: boolean,
+): string {
+  const words = ROSTER_KIND_WORDS[kind] ?? kind;
+  const swap = builtins.length ? builtins.join(' or ') : `another ${words}`;
+  const alias = roster ? roster.aliases[name.toLowerCase()] : undefined;
+  const hint = alias && roster && roster.aliasWords
+    ? ` "${name}" is a ${roster.aliasWords} of ${words} "${alias}".`
+    : '';
+  if (refused && roster) {
+    const shown = roster.names.slice(0, ROSTER_LIST_CAP);
+    const more = roster.names.length - shown.length;
+    const listed = shown.map(n => `"${n}"`).join(', ') + (more > 0 ? `, and ${more} more` : '');
+    return `${step}: "${name}" is not a ${words} in this file. FileMaker would paste it ` +
+      `as ${swap}, which the step then acts on.${hint} The ${words}s in this file: ` +
+      `${listed || '(none)'}.`;
+  }
+  const why = roster ? 'only some of them are known' : 'they are not known';
+  return `${step}: "${name}" could not be checked against the ${words}s in this file ` +
+    `(${why}). If the file has no such ${words}, FileMaker pastes it as ${swap}, ` +
+    `which the step then acts on.${hint}`;
+}
+
+/**
+ * Check a `rosterKind` reference's name against the resolver's roster. Returns
+ * the name to emit (the file's spelling when the roster holds it, as FileMaker
+ * matches case-insensitively). A name the roster cannot vouch for warns; with
+ * `refuseUnknownName` and a complete roster that lacks it, throws
+ * ReferenceRefusedError instead, so the name is never emitted. A resolver with no
+ * `roster` method checks nothing.
+ */
+function checkRosterName(
+  resolver: IdResolver,
+  lineNumber: number,
+  step: string,
+  param: GrammarParam,
+  name: string,
+): string {
+  const kind = rawStr(param.raw, 'rosterKind');
+  if (!kind || !resolver.roster) return name;
+  const roster = resolver.roster(kind);
+  const known = roster?.names.find(n => ciEquals(n, name));
+  if (known !== undefined) return known;
+  const builtins = Object.values(param.hrEnumValues).filter(v => v);
+  const refuse = rawBool(param.raw, 'refuseUnknownName');
+  if (refuse && roster?.complete) {
+    throw new ReferenceRefusedError(rosterMessage(step, kind, name, roster, builtins, true));
+  }
+  if (refuse || roster) {
+    resolver.addWarning(lineNumber, rosterMessage(step, kind, name, roster, builtins, false));
+  }
+  return name;
+}
+
+// ---------------------------------------------------------------------------
 // The orchestrator: parse-HR → emit-XML in catalog param order.
 // ---------------------------------------------------------------------------
 export function convertStepWithCatalog(
@@ -2242,6 +2325,9 @@ export function convertStepWithCatalog(
           name = label;
           break;
         }
+      }
+      if (name !== '' && !fixedId) {
+        name = checkRosterName(resolver, line.lineNumber, entry.name, param, name);
       }
       if (name !== '' || param.required) {
         const wa = rawStr(param.raw, 'wrapperAttr');
