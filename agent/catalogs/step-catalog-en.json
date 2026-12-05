@@ -807,6 +807,7 @@
           "ChatGPT",
           "Anthropic",
           "Cohere",
+          "Google",
           "Other"
         ],
         "hrEnumValues": {
@@ -9082,13 +9083,14 @@
         "hrLabel": null,
         "required": false,
         "defaultValue": "RecordsBeingBrowsed",
-        "enumValues": ["RecordsBeingBrowsed", "CurrentRecord", "BlankRecord|AsFormatted", "BlankRecord|WithBoxes", "BlankRecord|WithUnderlines"],
+        "enumValues": ["RecordsBeingBrowsed", "CurrentRecord", "BlankRecord|AsFormatted", "BlankRecord|WithBoxes", "BlankRecord|WithUnderlines", "BlankRecord|WithPlaceholderText"],
         "hrEnumValues": {
           "RecordsBeingBrowsed": "Records being browsed",
           "CurrentRecord": "Current record",
           "BlankRecord|AsFormatted": "Blank record, as formatted",
           "BlankRecord|WithBoxes": "Blank record, with boxes",
-          "BlankRecord|WithUnderlines": "Blank record, with underlines"
+          "BlankRecord|WithUnderlines": "Blank record, with underlines",
+          "BlankRecord|WithPlaceholderText": "Blank record, with placeholder text"
         },
         "fmLineHiddenWhen": [
           { "param": "Restore", "values": ["False"] },
@@ -9733,7 +9735,8 @@
         "defaultValue": "SMTPAuthenticationNone",
         "enumValues": [
           "SMTPAuthenticationNone",
-          "SMTPAuthenticationPlain"
+          "SMTPAuthenticationPlain",
+          "SMTPAuthenticationCramMD5"
         ],
         "note": "FileMaker stores an absent, empty, unknown or differently cased type as SMTPAuthenticationNone (FM 26.1.1).",
         "hrSlot": 27,
@@ -10267,6 +10270,7 @@
         "xmlAttr": "value",
         "required": true,
         "defaultValue": "GoToURL",
+        "enumValues": ["GoToURL", "Reset", "Reload", "GoForward", "GoBack"],
         "hrEnumValues": { "GoForward": "Go Forward", "GoBack": "Go Back" },
         "discriminatorValues": { "GoToURL": { "reveal": ["URL"] } }
       },
