@@ -35,6 +35,9 @@ Notes:
       ``UnsupportedSaXML`` and is emitted as a clearly-marked TODO placeholder with a
       stderr warning — never silently-wrong output (fail loud, constraint #3).
     - Step types absent from the catalog emit a self-closing Step and a TODO comment.
+    - A step the emitter refuses (an enum value the catalog marks ``unknownValueBlanks``
+      that is not one of its choices) is emitted as a ``[NOT CONVERTED: …]`` comment
+      step with a stderr warning, never as the step.
 """
 
 import os
@@ -44,7 +47,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from catalog_emit import EmptyResolver, convert_step_with_catalog
+from catalog_emit import EmptyResolver, StepRefused, check_menu_value, convert_step_with_catalog
 from catalog_grammar import load_catalog
 from saxml_read import UnsupportedSaXML, read_saxml_step
 
@@ -224,6 +227,13 @@ def tx_loop(step) -> str:
     # normalise it so the emitted snippet matches the catalog enum value.
     if flush.lower() == 'minimum':
         flush = 'Min'
+    entry = _BY_NAME.get('Loop')
+    for param in (entry.params if entry else []):
+        if param.xml_element == 'FlushType':
+            try:
+                check_menu_value('Loop', param, flush)
+            except StepRefused as ex:
+                return refused_step(step, 'Loop', str(ex))
     return (
         f'{S}<Step enable="{enable}" id="{sid}" name="Loop">\n'
         f'{L1}<Restore state="{restore}"/>\n'
@@ -341,7 +351,26 @@ def tx_engine(step, stats: dict) -> str:
                 f'{S}<Step enable="{enable}" id="{sid}" name="{escape_xml(name)}"/>')
     if entry.self_closing and not entry.params:
         return _self_close(entry, disabled)
-    return convert_step_with_catalog(entry, disabled, values, resolver)
+    try:
+        return convert_step_with_catalog(entry, disabled, values, resolver)
+    except StepRefused as ex:
+        stats['refused'] = stats.get('refused', 0) + 1
+        return refused_step(step, name, str(ex))
+
+
+def refused_step(step, name: str, message: str) -> str:
+    """A step the converter refuses, as a comment step saying why.
+
+    The step itself is not emitted: it would paste wrong (an enum value FileMaker
+    draws as a blank menu pastes a step whose copy crashes FileMaker). The comment
+    keeps its place in the script so the gap is seen after the paste."""
+    enable, _sid = step_attrs(step)
+    print(f'WARNING: {message}', file=sys.stderr)
+    return (
+        f'{S}<Step enable="{enable}" id="89" name="# (comment)">\n'
+        f'{L1}<Text>{escape_xml(f"[NOT CONVERTED: {name}] {message}")}</Text>\n'
+        f'{S}</Step>'
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -397,9 +426,9 @@ def main():
     else:
         print(result)
 
-    if stats['unknown'] or stats['unsupported']:
-        print(f'NOTE: {stats["unknown"]} unknown, {stats["unsupported"]} unsupported step(s)',
-              file=sys.stderr)
+    if stats['unknown'] or stats['unsupported'] or stats.get('refused'):
+        print(f'NOTE: {stats["unknown"]} unknown, {stats["unsupported"]} unsupported, '
+              f'{stats.get("refused", 0)} refused step(s)', file=sys.stderr)
 
 
 # Kept for the emptyresolver id-normalized path (tests / no-context conversion).

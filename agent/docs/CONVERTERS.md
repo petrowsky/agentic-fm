@@ -294,6 +294,7 @@ The webviewer's primary feature — converts human-readable script text into pas
   A `refuseUnknownName` name a complete roster lacks is a conversion error and the step is not emitted: Truncate Table naming a table occurrence or a missing table would paste as `<Current Table>` and empty the current layout's table when run.
   With only CONTEXT.json, or nothing, the name converts with a warning that it went unchecked.
   `catalog_emit.py` does the same through a resolver's optional `roster(kind)` (`RosterResolver`); FMLint R010/R011 apply it to hand-written XML and HR.
+- Refuses a value the catalog marks `unknownValueBlanks` (Loop `FlushType`, the `DataSourceType` of Read from Data File and Write to Data File) when the HR token names none of its choices: FileMaker would draw the menu blank, and copying that step crashes FileMaker. The step becomes a `[NOT CONVERTED: …]` comment. `catalog_emit.py` raises `MenuValueRefused` (`fm_xml_to_snippet.py` writes the same comment step); both refusals derive from `StepRefused` / `StepRefusedError`.
 
 ### `catalog-grammar.ts` / `catalog-emit.ts` / `catalog-types.ts`
 

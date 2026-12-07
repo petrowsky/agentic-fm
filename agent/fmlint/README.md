@@ -54,6 +54,7 @@ Structural integrity of the script. These rules catch problems that would cause 
 | S010 | Script contains no steps (empty file) |
 | S011 | XML comments detected — FileMaker silently discards `<!-- -->` on paste |
 | S015 | A computed option integer agrees with the style it is written for (New Window's `NewWndStyles` `Styles` vs `Style`); FileMaker reads only the integer, so a wrong one silently builds a different window. Driven by the catalog's `bitmaskGroup` data |
+| S016 | An enum the catalog marks `unknownValueBlanks` (Loop `FlushType`, the `DataSourceType` of Read from Data File and Write to Data File) holds one of its `enumValues`, matched exactly in XML; FileMaker draws any other value, and a missing `absentValueBlanks` element, as a blank menu, and copying that step crashes FileMaker. In HR, a token that names no choice |
 
 ### N — Naming & Conventions
 
@@ -501,7 +502,7 @@ agent/fmlint/
     hr_parser.py        Human-readable script parser
   rules/
     __init__.py          Imports all rule modules
-    structure.py         S001–S011, S015
+    structure.py         S001–S011, S015–S016
     naming.py            N001–N007
     documentation.py     D001–D003
     references.py        R001–R011

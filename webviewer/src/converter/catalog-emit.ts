@@ -1877,12 +1877,74 @@ const ROSTER_KIND_WORDS: Record<string, string> = {
 // Names listed in a message before it says how many more there are.
 const ROSTER_LIST_CAP = 40;
 
+/** A step that would paste wrong is not emitted; the message says why and what to write. */
+export class StepRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'StepRefusedError';
+  }
+}
+
 /** A `refuseUnknownName` reference names an object the target file lacks. */
-export class ReferenceRefusedError extends Error {
+export class ReferenceRefusedError extends StepRefusedError {
   constructor(message: string) {
     super(message);
     this.name = 'ReferenceRefusedError';
   }
+}
+
+/** An `unknownValueBlanks` enum's value is not one of its `enumValues`. */
+export class MenuValueRefusedError extends StepRefusedError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MenuValueRefusedError';
+  }
+}
+
+/** An `unknownValueBlanks` enum's choices: each display label with its XML value. */
+export function menuValueChoices(enumValues: string[], hrEnumValues: Record<string, string>): string {
+  return enumValues
+    .map(v => {
+      const label = hrEnumValues[v] || v;
+      return label !== v ? `${label} (XML ${v})` : v;
+    })
+    .join(', ');
+}
+
+/** The refusal of an XML value FileMaker would draw as a blank menu. */
+export function menuValueRefusal(
+  step: string,
+  paramName: string,
+  element: string,
+  attr: string,
+  value: string,
+  choices: string,
+): MenuValueRefusedError {
+  return new MenuValueRefusedError(
+    `${step}: ${paramName} "${value}" (XML <${element} ${attr}="${value}"/>) is not a choice ` +
+      'FileMaker has. FileMaker would paste it as an empty menu, and copying that step crashes ' +
+      `FileMaker, so the step was not converted. Use one of: ${choices}.`,
+  );
+}
+
+/**
+ * Refuse an XML value FileMaker would draw as a blank menu. For a param the catalog
+ * marks `unknownValueBlanks` (Loop's `FlushType`, the `DataSourceType` of Read from
+ * Data File and Write to Data File) FileMaker does not coerce a value outside
+ * `enumValues` to one of its choices: it draws the menu blank, and copying that step
+ * out of the Script Workspace crashes FileMaker (FileMaker Pro 26.0.3). The match is
+ * exact; an HR token has already been mapped to its XML value (`Minimum` and `min`
+ * to `Min`), so what is left is a token that names no choice. Mirrors
+ * agent/scripts/catalog_emit.py `check_menu_value`.
+ */
+function checkMenuValue(step: string, param: GrammarParam, value: string): void {
+  if (!rawBool(param.raw, 'unknownValueBlanks') || param.type !== 'enum' || param.enumStyle === 'text') {
+    return;
+  }
+  const allowed = rawStrArr(param.raw, 'enumValues');
+  if (!allowed.length || allowed.includes(value)) return;
+  throw menuValueRefusal(step, param.hrLabel || param.xmlElement, param.xmlElement,
+    param.xmlAttr || 'value', value, menuValueChoices(allowed, param.hrEnumValues));
 }
 
 function rosterMessage(
@@ -2256,6 +2318,7 @@ export function convertStepWithCatalog(
       } else if (param.omitWhenEmpty && !trim(hrValue)) {
         // present-driven enum omitted when unset.
       } else {
+        checkMenuValue(entry.name, param, resolveEnumXmlValue(param, hrValue));
         piece = emitEnum(param, hrValue);
       }
     } else if (param.type === 'calculation' || param.type === 'calc') {

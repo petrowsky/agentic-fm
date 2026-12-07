@@ -2,6 +2,7 @@ import type { ParsedLine } from '../parser';
 import { encodeHrCommentText } from '../parser';
 import { registerHrToXml, registerXmlToHr, stepOpen, stepSelfClose, cdata, escXml } from '../step-registry';
 import { hrSep } from '../calc-literal';
+import { menuValueChoices, menuValueRefusal } from '../catalog-emit';
 
 // --- # (comment) ---
 registerHrToXml({
@@ -133,10 +134,17 @@ registerHrToXml({
         // unknown token: keep the default (no warning channel here)
       } else if (label === 'flush') {
         // Map the display label to the value FileMaker writes; accept raw "Min".
+        // FileMaker draws any other FlushType value as a blank menu, and copying
+        // that step crashes FileMaker (catalog `unknownValueBlanks`), so an
+        // unknown token refuses the step rather than guessing a choice.
         if (value === 'always') flush = 'Always';
         else if (value === 'minimum' || value === 'min') flush = 'Min';
         else if (value === 'defer') flush = 'Defer';
-        // unknown token: keep Always
+        else if (value !== '') {
+          const given = clause.slice(idx + 1).trim();
+          throw menuValueRefusal('Loop', 'Flush', 'FlushType', 'value', given,
+            menuValueChoices(['Always', 'Min', 'Defer'], { Min: 'Minimum' }));
+        }
       }
     }
     return [

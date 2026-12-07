@@ -1,4 +1,4 @@
-"""Structure rules S001–S011 and S015 for FMLint.
+"""Structure rules S001–S011, S015 and S016 for FMLint.
 
 These are tier-1 (offline) rules that validate the structural integrity
 of fmxmlsnippet XML and human-readable FileMaker scripts.
@@ -737,3 +737,121 @@ class ComputedStyleInteger(LintRule):
             line=line,
             fix_hint=f'{value_attr}="{expect}"',
         )]
+
+
+# ---------------------------------------------------------------------------
+# S016 — unknown-menu-value
+# ---------------------------------------------------------------------------
+#
+# Every enum FileMaker reads from XML coerces a value it does not know to one of
+# its choices, except the params the catalog marks `unknownValueBlanks` (Loop's
+# FlushType, the DataSourceType of Read from Data File and Write to Data File).
+# There FileMaker draws the menu blank (`Read from Data File [ ... ; Read as: ]`),
+# and copying that step out of the Script Workspace crashes FileMaker (FileMaker
+# Pro 26.0.3). The XML match is exact: `min` for `Min`, an empty value and the
+# display label `UTF-8` for `2` all draw blank. A param also marked
+# `absentValueBlanks` draws blank when its element is missing. In HR the token
+# goes through the converters' mapping first (a display label or a differently
+# cased value is written as FileMaker's value; an empty one as the default), so
+# only a token that names no choice is an error. Mirrors the converters' refusal
+# (agent/scripts/catalog_emit.py `check_menu_value`).
+
+def _menu_value_params(catalog, step_name):
+    entry = catalog.get(step_name) if step_name else None
+    for p in (entry or {}).get("params", []):
+        if (p.get("unknownValueBlanks") and p.get("type") == "enum"
+                and p.get("enumStyle") != "text" and p.get("enumValues")):
+            yield p
+
+
+def _menu_value_label(param, value):
+    return (param.get("hrEnumValues") or {}).get(value) or value
+
+
+def _menu_value_choices(param, with_xml):
+    out = []
+    for v in param["enumValues"]:
+        label = _menu_value_label(param, v)
+        out.append(f"{label} (XML {v})" if with_xml and label != v else label)
+    return ", ".join(out)
+
+
+@rule
+class UnknownMenuValue(LintRule):
+    """An enum FileMaker draws blank for an unknown value must hold one of its choices."""
+
+    rule_id = "S016"
+    name = "unknown-menu-value"
+    category = "structure"
+    default_severity = Severity.ERROR
+    formats = {"xml", "hr"}
+    tier = 1
+
+    def check_xml(self, parse_result, catalog, context, config):
+        if not parse_result.ok:
+            return []
+        sev = self.severity(config)
+        diags = []
+        for idx, step in enumerate(parse_result.steps):
+            step_name = step.get("name", "")
+            for param in _menu_value_params(catalog, step_name):
+                msg = self._xml_message(step, step_name, param)
+                if msg:
+                    diags.append(Diagnostic(rule_id=self.rule_id, severity=sev,
+                                            message=msg, line=idx + 1))
+        return diags
+
+    @staticmethod
+    def _xml_message(step, step_name, param):
+        element = param.get("xmlElement", "")
+        attr = param.get("xmlAttr") or "value"
+        label = param.get("hrLabel") or element
+        parent = param.get("parentElement", "")
+        base = step.find(parent) if parent else step
+        el = base.find(element) if base is not None else None
+        if el is None:
+            if not param.get("absentValueBlanks"):
+                return None  # FileMaker supplies its default
+            default = param.get("defaultValue", "")
+            example = default if default in param["enumValues"] else param["enumValues"][0]
+            return (f"{step_name}: the XML has no <{element}> element. FileMaker would paste "
+                    f"{label} as an empty menu, and copying that step crashes FileMaker. Add "
+                    f'<{element} {attr}="{example}"/> or another of: '
+                    f"{_menu_value_choices(param, True)}.")
+        # A missing attribute is an empty value, which FileMaker draws blank too.
+        given = el.get(attr, "")
+        if given in param["enumValues"]:
+            return None
+        return (f'{step_name}: {label} "{given}" (XML <{element} {attr}="{given}"/>) is not a '
+                "choice FileMaker has. FileMaker would paste it as an empty menu, and copying "
+                f"that step crashes FileMaker. Use one of: {_menu_value_choices(param, True)}.")
+
+    def check_hr(self, lines, catalog, context, config):
+        sev = self.severity(config)
+        diags = []
+        for ln in lines:
+            if ln.is_comment or not ln.step_name:
+                continue
+            for param in _menu_value_params(catalog, ln.step_name):
+                label = (param.get("hrLabel") or "").strip()
+                if not label:
+                    continue
+                for token in ln.params or []:
+                    head, sep, value = token.partition(":")
+                    if not sep or head.strip().casefold() != label.casefold():
+                        continue
+                    value = value.strip()
+                    names = list(param["enumValues"]) + \
+                        [v for v in (param.get("hrEnumValues") or {}).values() if v]
+                    if not value or any(_ci_equal(value, n) for n in names):
+                        continue
+                    diags.append(Diagnostic(
+                        rule_id=self.rule_id,
+                        severity=sev,
+                        message=(f'{ln.step_name}: {label} "{value}" is not a choice FileMaker '
+                                 "has. FileMaker would paste it as an empty menu, and copying "
+                                 "that step crashes FileMaker. Use one of: "
+                                 f"{_menu_value_choices(param, False)}."),
+                        line=ln.line_number,
+                    ))
+        return diags

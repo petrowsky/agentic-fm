@@ -163,8 +163,54 @@ class Roster:
         self.alias_words = alias_words
 
 
-class ReferenceRefused(ValueError):
+class StepRefused(ValueError):
+    """A step that would paste wrong is not emitted; the message says why and what to write."""
+
+
+class ReferenceRefused(StepRefused):
     """A ``refuseUnknownName`` reference names an object the target file lacks."""
+
+
+class MenuValueRefused(StepRefused):
+    """An ``unknownValueBlanks`` enum's value is not one of its ``enumValues``."""
+
+
+def _enum_value_label(param, value: str) -> str:
+    label = param.hr_enum_values.get(value, "")
+    return label or value
+
+
+def menu_value_choices(param) -> str:
+    """An ``unknownValueBlanks`` enum's choices: each display label with its XML value."""
+    out = []
+    for v in _raw_str_arr(param.raw, "enumValues"):
+        label = _enum_value_label(param, v)
+        out.append(f"{label} (XML {v})" if label != v else v)
+    return ", ".join(out)
+
+
+def check_menu_value(step: str, param, value: str) -> None:
+    """Refuse an XML value FileMaker would draw as a blank menu.
+
+    For a param the catalog marks ``unknownValueBlanks`` (Loop's ``FlushType``, the
+    ``DataSourceType`` of Read from Data File and Write to Data File) FileMaker does not
+    coerce a value outside ``enumValues`` to one of its choices: it draws the menu
+    blank, and copying that step out of the Script Workspace crashes FileMaker
+    (FileMaker Pro 26.0.3). The match is exact; an HR token has already been mapped to
+    its XML value (``Minimum`` and ``min`` to ``Min``), so what is left is a token that
+    names no choice. Raises MenuValueRefused."""
+    if not param.raw.get("unknownValueBlanks") or param.type != "enum" or param.enum_style == "text":
+        return
+    allowed = _raw_str_arr(param.raw, "enumValues")
+    if not allowed or value in allowed:
+        return
+    element, attr = param.xml_element, param.xml_attr or "value"
+    raise MenuValueRefused(
+        f'{step}: {param.hr_label or element} "{value}" (XML <{element} {attr}="{value}"/>) '
+        "is not a choice FileMaker has. FileMaker would paste it as an empty menu, and copying "
+        f"that step crashes FileMaker, so the step was not converted. Use one of: "
+        f"{menu_value_choices(param)}."
+    )
 
 
 def _roster_message(step: str, kind: str, name: str, roster: Roster | None,
@@ -2539,6 +2585,7 @@ def convert_step_with_catalog(
             elif param.omit_when_empty and not _trim(hr_value):
                 pass  # present-driven enum omitted when unset
             else:
+                check_menu_value(entry.name, param, _resolve_enum_xml_value(param, hr_value))
                 piece = _emit_enum(param, hr_value)
         elif param.type in ("calculation", "calc"):
             if not param.omit_when_empty or _trim(hr_value):

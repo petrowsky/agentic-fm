@@ -20,6 +20,7 @@
     "S010": { "enabled": true, "severity": "info" },
     "S011": { "enabled": true, "severity": "warning" },
     "S015": { "enabled": true, "severity": "error" },
+    "S016": { "enabled": true, "severity": "error" },
 
 
     "N001": {

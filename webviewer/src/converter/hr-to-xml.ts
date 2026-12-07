@@ -11,7 +11,7 @@ import { createIdResolver } from './id-resolver';
 import type { FMContext } from '@/context/types';
 import type { StepCatalogEntry } from './catalog-types';
 import { registerCatalogConverters } from './catalog-converter';
-import { ReferenceRefusedError } from './catalog-emit';
+import { StepRefusedError } from './catalog-emit';
 import { initGrammar } from './catalog-grammar';
 
 // Control-flow hand-coders (the sanctioned catalog exception) — side-effect
@@ -108,9 +108,10 @@ export function hrToXml(
       try {
         stepXmls.push(converter.toXml(line, resolver));
       } catch (err) {
-        // A refused reference names an object the file lacks that FileMaker
-        // would swap for a live default: the step is left out, never emitted.
-        const refused = err instanceof ReferenceRefusedError;
+        // A refused step would paste wrong (a reference FileMaker would swap for
+        // a live default, a menu value it would draw blank): the step is left
+        // out, never emitted.
+        const refused = err instanceof StepRefusedError;
         errors.push({
           line: line.lineNumber,
           message: refused ? err.message : `Error converting "${line.stepName}": ${err}`,
