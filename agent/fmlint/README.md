@@ -119,7 +119,7 @@ Calculation expression analysis. Tier 1 rules check syntax offline. Tier 3 rules
 | C001 | Unclosed string literal (odd number of `"` in calculation) |
 | C002 | Unbalanced parentheses |
 | C003 | Function name not in built-in FM function list. Custom functions can be added via config (`extra_known_functions`) |
-| C004 | **Tier 3 only.** Calculation fails when evaluated by the live FM engine via AGFMEvaluation over OData |
+| C004 | **Tier 3 only.** Calculation fails when evaluated by the live FM engine via AGFMEvaluation over OData. In HR only the tokens the step catalog places in a calculation param are evaluated (`hr_calcs.py`), never a labeled option such as `Table: “Clients”`; a bare token whose param cannot be told is not evaluated |
 | C005 | **Tier 3 only.** Reserved for non-fatal evaluation issues (stub) |
 | C006 | HTML/XML entities (`&gt;`, `&lt;`, `&amp;`, `&ge;`, `&le;`) in calculation expressions — these must be literal operators inside CDATA blocks |
 
@@ -494,6 +494,7 @@ agent/fmlint/
   config.py             Config file loading and merging
   catalog.py            Step catalog lazy loader
   context.py            CONTEXT.json + index file loader
+  hr_calcs.py           The calculations of an HR step line, read from the step catalog
   fmlint.config.json    Built-in default configuration
   pyproject.toml        For standalone pip installation
   formats/

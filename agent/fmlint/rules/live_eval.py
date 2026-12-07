@@ -11,6 +11,7 @@ import urllib.error
 import base64
 
 from ..engine import rule, LintRule
+from ..hr_calcs import hr_calculations
 from ..types import Diagnostic, Severity
 
 
@@ -154,18 +155,18 @@ class LiveEvalError(LintRule):
                     calcs.append((idx + 1, calc.text.strip()))
         return calcs
 
-    def _extract_calcs_hr(self, lines):
-        """Extract (line_number, calc_text) from HR lines."""
+    def _extract_calcs_hr(self, lines, catalog):
+        """Extract (line_number, calc_text) from HR lines.
+
+        Only the tokens the step catalog says are calculations
+        (hr_calculations): a labeled option such as Truncate Table's
+        `Table: “Clients”` is not one, and evaluating it fails a valid step."""
         calcs = []
         for ln in lines:
             if ln.is_comment or not ln.bracket_content:
                 continue
-            # The bracket content itself is the expression for most steps
-            if ln.params:
-                # For Set Variable, the calc is the last param
-                calc = next((p.strip() for p in reversed(ln.params) if p.strip()), "")
-                if calc:
-                    calcs.append((ln.line_number, calc))
+            for calc in hr_calculations(ln.step_name, ln.params or [], catalog):
+                calcs.append((ln.line_number, calc))
         return calcs
 
     def _evaluate_calcs(self, calcs, context):
@@ -225,7 +226,7 @@ class LiveEvalError(LintRule):
         return self._evaluate_calcs(calcs, context)
 
     def check_hr(self, lines, catalog, context, config):
-        calcs = self._extract_calcs_hr(lines)
+        calcs = self._extract_calcs_hr(lines, catalog)
         return self._evaluate_calcs(calcs, context)
 
 
