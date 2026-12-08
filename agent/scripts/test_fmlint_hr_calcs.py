@@ -57,6 +57,11 @@ CASES = [
      ['"f"']),
     ('Insert from URL [ Select ; With dialog: Off ; Target: $r ; "https://x" ; Verify SSL Certificates ]',
      ['"https://x"']),
+    # FileMaker draws a calculated repetition as a subscript on the name: two calculations.
+    ('Set Variable by Name [ "$x"[$i] ; Value: "v" ]', ['"$x"', "$i", '"v"']),
+    ('Set Variable by Name [ $name[$i + 1] ; Value: "a;b" ]', ["$name", "$i + 1", '"a;b"']),
+    ('Set Variable by Name [ "$x"["]"] ; Value: 1 ]', ['"$x"', '"]"', "1"]),
+    ('Set Variable by Name [ "$x" ; Value: 1 ; Repetition: 2 ]', ['"$x"', "1", "2"]),
 ]
 
 

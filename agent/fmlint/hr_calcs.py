@@ -153,9 +153,48 @@ def hr_calculations(step_name: str, tokens: list, catalog: dict) -> list[str]:
 
     positional = [p for pi, p in _hr_order(list(enumerate(params)))
                   if pi not in claimed and not _is_flag(p) and _renders_bare(p)]
+    subscripted = {p.get("fmLineSubscriptOf") for pi, p in enumerate(params)
+                   if pi not in claimed and p.get("fmLineSubscriptOf")
+                   and p.get("type") in CALC_TYPES}
     if positional and all(p.get("type") in CALC_TYPES for p in positional):
-        found += [(ti, t) for (ti, t), p in zip(free, positional) if t and not _drawn_empty(p, t)]
+        pairs, bare_is_calc = zip(free, positional), lambda p: True
     elif len(free) == len(positional):
-        found += [(ti, t) for (ti, t), p in zip(free, positional)
-                  if t and p.get("type") in CALC_TYPES and not _drawn_empty(p, t)]
-    return [t for _, t in sorted(found)]
+        pairs, bare_is_calc = zip(free, positional), lambda p: p.get("type") in CALC_TYPES
+    else:
+        pairs = ()
+    for (ti, t), p in pairs:
+        if not t or _drawn_empty(p, t):
+            continue
+        bare, sub = _subscript_split(t, p, subscripted)
+        if bare and bare_is_calc(p):
+            found.append((ti, bare))
+        if sub:
+            found.append((ti, sub))
+    return [t for _, t in sorted(found, key=lambda f: f[0])]
+
+
+def _subscript_split(token: str, param: dict, subscripted: set) -> tuple[str, str]:
+    """``(bare, subscript)`` of ``token``. FileMaker draws a calculated repetition
+    as a subscript on the token of the sibling whose ``fmLineSubscriptOf`` names
+    this param's key (``"$x"[$i]``, ``$result[$i]``), so the token holds the
+    param's own value and the repetition calculation; any other token is
+    ``(token, "")``. A ``\\"`` inside a quoted subscript is not modelled: such a
+    token is left whole."""
+    key = param.get("wrapperElement") or param.get("xmlElement")
+    if key not in subscripted or not token.endswith("]"):
+        return token, ""
+    depth, quoted = 0, False
+    for i in reversed(range(len(token))):
+        ch = token[i]
+        if ch == '"':
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif ch == "]":
+            depth += 1
+        elif ch == "[":
+            depth -= 1
+            if depth == 0:
+                bare, sub = token[:i].strip(), token[i + 1:-1].strip()
+                return (bare, sub) if bare else (token, "")
+    return token, ""

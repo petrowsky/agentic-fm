@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<Script>
+  <ObjectList>
+    <Step id="249" name="Replace Field Contents by Name" enable="True">
+      <Options>167788548</Options>
+      <ParameterValues membercount="4">
+        <Parameter type="Boolean">
+          <Boolean type="With dialog" id="128" value="True"/>
+        </Parameter>
+        <Parameter type="Boolean">
+          <Boolean type="Specify target field" id="134217728" value="True"/>
+        </Parameter>
+        <Parameter type="Calculation">
+          <Calculation datatype="1" position="1">
+            <Calculation>
+              <Text>&quot;Invoices::Notes&quot;</Text>
+            </Calculation>
+          </Calculation>
+        </Parameter>
+        <Parameter type="replace">
+          <List name="Replace with serial numbers: " value="2">
+            <List name="Entry option values" value="False">
+              <Initial value="10"/>
+              <increment value="1"/>
+            </List>
+            <Boolean type="Update Entry Options" value="True"/>
+            <Boolean type="Skip auto-enter options" value="True"/>
+          </List>
+        </Parameter>
+      </ParameterValues>
+    </Step>
+  </ObjectList>
+</Script>

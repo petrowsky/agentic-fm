@@ -191,6 +191,10 @@
     "hr": "Set Revert Transaction on Error [ Revert on error: Off ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"223\" name=\"Set Revert Transaction on Error\">\n    <Set state=\"False\"/>\n  </Step>\n</fmxmlsnippet>"
   },
+  "control/Set Variable by Name.xml": {
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\">\n    <Name>\n      <Calculation><![CDATA[\"$varName\"]]></Calculation>\n    </Name>\n    <Value>\n      <Calculation><![CDATA[\"value\"]]></Calculation>\n    </Value>\n    <Repetition>\n      <Calculation><![CDATA[2]]></Calculation>\n    </Repetition>\n  </Step>\n</fmxmlsnippet>",
+    "hr": "Set Variable by Name [ \"$varName\" ; Value: \"value\" ; Repetition: 2 ]"
+  },
   "control/Set Variable.xml": {
     "hr": "Set Variable [ $varName ; Value:  ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"141\" name=\"Set Variable\">\n    <Value>\n      <Calculation><![CDATA[]]></Calculation>\n    </Value>\n    <Repetition>\n      <Calculation><![CDATA[]]></Calculation>\n    </Repetition>\n    <Name>$varName</Name>\n  </Step>\n</fmxmlsnippet>"
@@ -290,6 +294,10 @@
   "fields/Relookup Field Contents.xml": {
     "hr": "Relookup Field Contents [ With dialog: Off ; <Table Missing> ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"40\" name=\"Relookup Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+  },
+  "fields/Replace Field Contents by Name.xml": {
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"False\"/>\n    <With value=\"Calculation\"/>\n    <Calculation><![CDATA[\"value\"]]></Calculation>\n    <TargetName>\n      <Calculation><![CDATA[\"Table::Field\"]]></Calculation>\n    </TargetName>\n    <SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\"/>\n  </Step>\n</fmxmlsnippet>",
+    "hr": "Replace Field Contents by Name [ With dialog: Off ; \"Table::Field\" ; \"value\" ]"
   },
   "fields/Replace Field Contents.xml": {
     "hr": "Replace Field Contents [ With dialog: Off ; <Table Missing> ; \"value\" ]",

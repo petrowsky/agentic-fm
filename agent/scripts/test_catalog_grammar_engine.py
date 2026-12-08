@@ -53,9 +53,9 @@ def test_engine_renders_whole_corpus_without_error():
         name = step.get("name", "")
         entry = ENTRIES.get(name)
         assert entry is not None, f"no catalog entry for {name!r}"
-        G.render_step_hr(entry, step)  # must not raise for any of the 216
+        G.render_step_hr(entry, step)  # must not raise for any of the 218
         n += 1
-    assert n == 216, f"expected 216 corpus steps, rendered {n}"
+    assert n == 218, f"expected 218 corpus steps, rendered {n}"
 
 
 def test_inverted_hr_boolean():

@@ -3,7 +3,7 @@
  * agent/scripts/test_catalog_grammar_engine.py so the two ports stay structurally
  * parallel (a facet regressed in one is obviously flagged in the other). These
  * lock the port's *behaviour* (that it faithfully applies specific catalog grammar
- * facets); the 216-step byte-identity suite is the comprehensive gate.
+ * facets); the 218-step byte-identity suite is the comprehensive gate.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';

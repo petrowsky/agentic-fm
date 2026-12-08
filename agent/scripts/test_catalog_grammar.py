@@ -31,7 +31,7 @@ FUNCTION_CATALOG = os.path.join(REPO_ROOT, "agent", "catalogs", "function-catalo
 
 def test_no_params_dropped():
     rep = load_report(CATALOG)
-    assert rep.entries == 216, f"expected 216 entries, got {rep.entries}"
+    assert rep.entries == 218, f"expected 218 entries, got {rep.entries}"
     assert rep.dropped == 0, f"{rep.dropped} params dropped on load"
 
 

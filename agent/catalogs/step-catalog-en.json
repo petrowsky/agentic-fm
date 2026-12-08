@@ -8298,6 +8298,163 @@
     "fmMinSource": "measured"
   },
   {
+    "name": "Replace Field Contents by Name",
+    "id": 249,
+    "category": "fields",
+    "snippetFile": "fields/Replace Field Contents by Name.xml",
+    "selfClosing": false,
+    "params": [
+      {
+        "xmlElement": "NoInteract",
+        "type": "boolean",
+        "hrLabel": "With dialog",
+        "invertedHr": true,
+        "xmlAttr": "state",
+        "required": false,
+        "defaultValue": "True",
+        "hrSlot": 0
+      },
+      {
+        "xmlElement": "Restore",
+        "type": "boolean",
+        "hrLabel": "Restore",
+        "hrHidden": true,
+        "xmlAttr": "state",
+        "required": false,
+        "defaultValue": "False",
+        "hrSlot": 6,
+        "notes": "As Replace Field Contents (91): no HR token of its own; FileMaker draws `Skip auto-enter options` when Restore is True and <SerialNumbers PerformAutoEnter> is False (the projection below). Measured on FileMaker Pro 26.1.1.54."
+      },
+      {
+        "xmlElement": "With",
+        "type": "enum",
+        "hrLabel": null,
+        "xmlAttr": "value",
+        "required": false,
+        "defaultValue": "None",
+        "hrSlot": 2,
+        "enumValues": [
+          "None",
+          "CurrentContents",
+          "SerialNumbers",
+          "Calculation"
+        ],
+        "discriminatorValues": {
+          "None": {},
+          "CurrentContents": {
+            "hrToken": "Current contents"
+          },
+          "SerialNumbers": {
+            "hrToken": "Serial numbers"
+          },
+          "Calculation": {}
+        },
+        "notes": "As Replace Field Contents (91). All four values measured on FileMaker Pro 26.1.1.54: None and Calculation draw no token, Current contents / Serial numbers their bare tokens."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "calc",
+        "hrLabel": null,
+        "required": false,
+        "omitWhenEmpty": true,
+        "hrSlot": 3,
+        "visibleWhen": {
+          "param": "With",
+          "values": [
+            "Calculation"
+          ]
+        },
+        "note": "The replacement value; FileMaker writes it before <TargetName> but draws it after the target name (hrSlot)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": null,
+        "wrapperElement": "TargetName",
+        "required": true,
+        "hrSlot": 1,
+        "note": "The calculated target field name, drawn bare first (`\"T::f\"`); FileMaker keeps it as <TargetName><Calculation> (FileMaker Pro 26.1.1.54)."
+      },
+      {
+        "xmlElement": "SerialNumbers",
+        "type": "attrGroup",
+        "hrLabel": "Serial number options",
+        "required": false,
+        "hrSlot": 4,
+        "visibleWhen": {
+          "param": "With",
+          "values": [
+            "SerialNumbers"
+          ]
+        },
+        "hrOmitAtDefault": true,
+        "fmLineHidden": true,
+        "fields": [
+          {
+            "key": "PerformAutoEnter",
+            "kind": "attr",
+            "xmlAttr": "PerformAutoEnter",
+            "defaultValue": "False"
+          },
+          {
+            "key": "UpdateEntryOptions",
+            "kind": "attr",
+            "xmlAttr": "UpdateEntryOptions",
+            "defaultValue": "False"
+          },
+          {
+            "key": "increment",
+            "kind": "attr",
+            "xmlAttr": "increment",
+            "defaultValue": "0"
+          },
+          {
+            "key": "InitialValue",
+            "kind": "attr",
+            "xmlAttr": "InitialValue",
+            "defaultValue": ""
+          },
+          {
+            "key": "UseEntryOptions",
+            "kind": "attr",
+            "xmlAttr": "UseEntryOptions",
+            "defaultValue": "False"
+          }
+        ],
+        "notes": "As Replace Field Contents (91): always present in FileMaker's copy-back, in this attribute order; FileMaker keeps every attribute on paste, drops increment and InitialValue while UseEntryOptions is True, and draws none of them except PerformAutoEnter (the projection below). Under Serial numbers the converter's HR prints the group once it differs from these defaults (hrOmitAtDefault). Measured on FileMaker Pro 26.1.1.54."
+      },
+      {
+        "xmlElement": "SerialNumbers",
+        "groupFields": [
+          "PerformAutoEnter"
+        ],
+        "type": "enum",
+        "flagStyle": true,
+        "hrLabel": "Skip auto-enter options",
+        "visibleWhen": {
+          "param": "Restore",
+          "values": [
+            "True"
+          ]
+        },
+        "required": false,
+        "defaultValue": "True",
+        "enumValues": [
+          "True",
+          "False"
+        ],
+        "hrSlot": 5,
+        "note": "As Replace Field Contents (91): FileMaker draws `Skip auto-enter options` last when Restore is True and PerformAutoEnter is False, in every With mode, and nothing for Restore True with PerformAutoEnter True (FileMaker Pro 26.1.1.54)."
+      }
+    ],
+    "hrSignature": "[ With dialog: <On/Off> ; <field name calculation> ; <calculation | Current contents | Serial numbers> ; Serial number options: <options> ; Skip auto-enter options ]",
+    "blockPair": null,
+    "status": "complete",
+    "helpUrl": "https://help.claris.com/en/pro-help/content/replace-field-contents-by-name.html",
+    "fmMin": "26.1",
+    "fmMinSource": "documented"
+  },
+  {
     "name": "Reset Account Password",
     "id": 136,
     "category": "accounts",
@@ -10319,6 +10476,46 @@
     "helpUrl": "https://help.claris.com/en/pro-help/content/set-variable.html",
     "fmMin": "any",
     "fmMinSource": "measured"
+  },
+  {
+    "name": "Set Variable by Name",
+    "id": 250,
+    "category": "control",
+    "snippetFile": "control/Set Variable by Name.xml",
+    "selfClosing": false,
+    "params": [
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": null,
+        "wrapperElement": "Name",
+        "required": true,
+        "note": "The calculated variable name, drawn bare; FileMaker keeps it as <Name><Calculation> (FileMaker Pro 26.1.1.54)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Value",
+        "wrapperElement": "Value",
+        "required": true
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Repetition",
+        "wrapperElement": "Repetition",
+        "required": false,
+        "omitWhenEmpty": true,
+        "fmLineSubscriptOf": "Name",
+        "note": "Labeled in the converter's HR. FileMaker draws it as a subscript on the name (`\"$x\"[2]`, `$name[$i + 1]`), nothing for 1, which it keeps as <Repetition>, and writes no element for an empty one (FileMaker Pro 26.1.1.54)."
+      }
+    ],
+    "hrSignature": "[ <variable name calculation> ; Value: <calculation> ; Repetition: <calculation> ]",
+    "blockPair": null,
+    "status": "complete",
+    "helpUrl": "https://help.claris.com/en/pro-help/content/set-variable-by-name.html",
+    "fmMin": "26.1",
+    "fmMinSource": "documented"
   },
   {
     "name": "Set Web Viewer",

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<fmxmlsnippet type="FMObjectList">
+  <Step enable="True" id="250" name="Set Variable by Name">
+    <Name>
+      <Calculation><![CDATA["$varName"]]></Calculation>
+    </Name>
+    <Value>
+      <Calculation><![CDATA["value"]]></Calculation>
+    </Value>
+    <Repetition>
+      <Calculation><![CDATA[2]]></Calculation>
+    </Repetition>
+  </Step>
+</fmxmlsnippet>
+<!-- New in FileMaker Pro 26.1. Set Variable with the variable named by a calculation. -->
+<!-- Required: Name (calculation returning "$local" or "$$global"), Value (calculation). -->
+<!-- Optional: Repetition (calculation, defaults to 1). FileMaker draws it as a subscript on the name: "$varName"[2]. -->
+<!-- See https://help.claris.com/en/pro-help/content/set-variable-by-name.html -->

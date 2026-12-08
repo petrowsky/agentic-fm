@@ -500,6 +500,10 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccountName": "Name",
         "Password":    "Password",
     },
+    "Replace Field Contents by Name": {
+        "TargetName":  "Calculation",
+        "Calculation": "replace/List",
+    },
     "Revert Transaction": {
         "Condition":    "Condition",
         "ErrorCode":    "ErrorCode",
@@ -521,6 +525,11 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "Set Selection": {
         "StartPosition": "Select/Start",
         "EndPosition":   "Select/End",
+    },
+    "Set Variable by Name": {
+        "Name":       "Variable/Name",
+        "Value":      "Variable/value",
+        "Repetition": "Variable/repetition",
     },
     "Set Web Viewer": {
         "ObjectName": "Calculation",
@@ -666,6 +675,11 @@ _SAXML_ENUM_LABELS: dict[str, dict[str, dict[str, str]]] = {
             "Replace with calculation: ":    "Calculation",
         },
     },
+    # Read through its replace <List value> (_SAXML_ENUM_ATTRS): the list's name
+    # cannot tell None from Current contents, both exported as "Current contents".
+    "Replace Field Contents by Name": {
+        "With": {"0": "None", "1": "CurrentContents", "2": "SerialNumbers", "3": "Calculation"},
+    },
     "Set Web Viewer": {
         "Action": {
             "Go to URL...": "GoToURL",
@@ -697,6 +711,9 @@ _SAXML_FLAG_BOOLEANS: dict[str, dict[str, str]] = {
     "Replace Field Contents": {
         "SerialNumbers#PerformAutoEnter": "Skip auto-enter options",
     },
+    "Replace Field Contents by Name": {
+        "SerialNumbers#PerformAutoEnter": "Skip auto-enter options",
+    },
 }
 
 
@@ -714,8 +731,13 @@ _SAXML_FLAG_BOOLEANS: dict[str, dict[str, str]] = {
 # ``Read from Data File`` / ``Write to Data File``: ``Read as`` / ``Write as`` is a bare
 # ``<Encoding type="1|2|3" name="UTF-16|UTF-8|Bytes"/>``, ``type`` being
 # ``DataSourceType``'s value (FileMaker Pro 26.0.3, every value).
+#
+# ``Replace Field Contents by Name``: With is the replace ``<List value>``, 0-3 for
+# None, Current contents, Serial numbers, Calculation (FileMaker Pro 26.1.1, every
+# value), reversed through ``_SAXML_ENUM_LABELS``.
 _SAXML_ENUM_ATTRS: dict[str, dict[str, str]] = {
     "Read from Data File": {"DataSourceType": "Encoding@type"},
+    "Replace Field Contents by Name": {"With": "replace/List@value"},
     "Write to Data File": {"DataSourceType": "Encoding@type"},
 }
 
@@ -823,6 +845,14 @@ def _take_labeled_boolean(
 # ``<increment value>``, exported only when UseEntryOptions is False.
 _SAXML_ATTR_GROUP_FIELDS: dict[str, dict[str, dict[str, str]]] = {
     "Replace Field Contents": {
+        "SerialNumbers": {
+            "UseEntryOptions": "replace/List/List[Entry option values]@value",
+            "UpdateEntryOptions": "replace/List/Boolean[Update Entry Options]@value",
+            "InitialValue": "replace/List/List[Entry option values]/Initial@value",
+            "increment": "replace/List/List[Entry option values]/increment@value",
+        },
+    },
+    "Replace Field Contents by Name": {
         "SerialNumbers": {
             "UseEntryOptions": "replace/List/List[Entry option values]@value",
             "UpdateEntryOptions": "replace/List/Boolean[Update Entry Options]@value",
