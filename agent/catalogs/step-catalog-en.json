@@ -1334,7 +1334,9 @@
         "hrLabel": "Parameter",
         "required": false,
         "omitWhenEmpty": true,
-        "hrSlot": 3
+        "hrSlot": 3,
+        "fmLineHiddenWhen": [{ "param": "Script", "empty": true }],
+        "note": "The script parameter. With no Script FileMaker keeps the parameter on paste and copies it back, but its line draws no `Parameter:` (`Configure Region Monitor Script [ Monitor: iBeacon ; Name: \"r\" ; UUID: \"u\" ]`); with a Script it draws `Script: \u201cTesting\u201d ; Parameter: \"p\"` (fmLineHiddenWhen; FM Pro 26.1.1)."
       },
       {
         "xmlElement": "Script",
