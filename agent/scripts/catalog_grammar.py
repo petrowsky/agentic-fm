@@ -1484,7 +1484,10 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
             group_node = None
         if group_node is not None:
             # A field a visible display projection prints as its own token is
-            # left out of the body; one whose projection is hidden stays.
+            # left out of the body; one whose projection is hidden, or prints
+            # nothing (a flagStyle projection at its default), stays: the emitter
+            # derives a hidden gate from the projection's token, so a token that
+            # is not there cannot carry the field back.
             shown = {
                 k
                 for q in entry.params
@@ -1493,6 +1496,7 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
                 # With an hrOffKeepsGated gate a projection prints its field
                 # whenever it is not the default, which the emitter writes back.
                 and (param_visible(entry, step, q) or off_kept_gate(entry, q) is not None)
+                and compute_param_hr(entry, step, q)
                 for k in q.group_fields
             }
             fields = [f for f in param.raw.get("fields", []) if f.get("key") not in shown]

@@ -327,15 +327,15 @@ def _bool_type(sp: ET.Element) -> str:
 # calcs as ``<Parameter type="Calculation">``); they then claim that address's calcs
 # in document order, which is catalog order for every case measured.
 #
-# The names are DATA, not a rule — 91 of the 118 below differ from the param's
+# The names are DATA, not a rule — 92 of the 119 below differ from the param's
 # fmxmlsnippet element name, and no prefix rule relates them (``LLMInstruction`` →
 # ``Instructions``, ``LLMSlidingWindowCount`` → ``SlidingWindowMessageCount``,
 # ``Name`` → ``AccountName``). Every entry was measured, not inferred: each calc was
 # pinned to a distinguishable literal in a script built for the purpose, exported
-# from FileMaker Pro 26.0.1 on macOS (Configure AI Account from 26.1.1), and read
-# back to see which <Parameter> carried it. Extend it the same way — a guessed
-# address is worse than no address, because it looks authoritative. A step absent
-# here still reads positionally.
+# from FileMaker Pro 26.0.1 on macOS (Configure AI Account and Perform RAG Action's
+# Tokens per Text Chunk from 26.1.1), and read back to see which <Parameter>
+# carried it. Extend it the same way — a guessed address is worse than no address,
+# because it looks authoritative. A step absent here still reads positionally.
 _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "AVPlayer Play": {
         "Repetition":       "Source",
@@ -464,6 +464,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "Model":          "RAGModel",
         "TemplateName":   "TemplateName",
         "Parameters":     "RAGPromptParameters",
+        "RAGSpaceTokensPerTextChunk": "RAGTokensPerTextChunk",
     },
     "Perform SQL Query by Natural Language": {
         "AccountName":   "LLMAccountName",
@@ -803,9 +804,9 @@ def _take_labeled_boolean(
 
 
 # ---------------------------------------------------------------------------
-# Fields of a hidden attrGroup FileMaker still exports
+# Fields of an attrGroup FileMaker exports field by field
 # ---------------------------------------------------------------------------
-# step -> hrHidden attrGroup xmlElement -> group field key -> SaXML attribute
+# step -> attrGroup xmlElement -> group field key -> SaXML attribute
 # address. An address is ``/``-separated element steps from a top-level
 # ``<Parameter>`` (named by its type, as ``_saxml_seg`` reads it) down direct
 # children, each ``Tag`` or ``Tag[label]`` (label = the element's ``name`` or
@@ -885,7 +886,7 @@ def _take_addressed_attr(
 def _hidden_attr_group_token(
     entry: CatalogEntry, param: StepParam, sparams: list[ET.Element], claimed: set[int]
 ) -> str:
-    """A hidden attrGroup's measured fields as the group's HR body
+    """An attrGroup's measured fields as the group's HR body
     (``key=value, …``, values quoted the way the emit parses them back). Empty when
     the step has no addresses for the group."""
     table = _SAXML_ATTR_GROUP_FIELDS.get(entry.name, {}).get(param.xml_element)
@@ -2641,11 +2642,12 @@ def read_saxml_step(
     for pi, param in enumerate(entry.params):
         if param.type == "complex":
             continue
+        if param.type == "attrGroup" and param.xml_element in _SAXML_ATTR_GROUP_FIELDS.get(entry.name, {}):
+            # An attrGroup FileMaker exports field by field (Replace Field
+            # Contents' serial-number options): its measured fields.
+            values[pi] = _hidden_attr_group_token(entry, param, sparams, claimed)
+            continue
         if param.hr_hidden:
-            # A hidden attrGroup FileMaker still exports (Replace Field Contents'
-            # serial-number options): its measured fields.
-            if param.type == "attrGroup":
-                values[pi] = _hidden_attr_group_token(entry, param, sparams, claimed)
             continue
         if param.type in _COMPOSITE_TYPES:
             builder = _COMPOSITE_BUILDERS.get((entry.name, param.xml_element))

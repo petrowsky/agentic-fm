@@ -7018,7 +7018,7 @@
         "hrHidden": true,
         "required": false,
         "defaultValue": "False",
-        "note": "FM 26 internal flag FM always serializes ahead of RAGSpace (live copy-back: <RAGSpaceTokensPerTextChunk state=\"False\"/>); renders NO HR token (hrHidden). FM re-canonicalizes on paste, so the hidden default round-trips."
+        "note": "The Add Data option 'Tokens per Text Chunk', serialized ahead of RAGSpace. It draws no token of its own (hrHidden): FileMaker draws `Tokens per Text Chunk: <calc>` exactly when it is True, the calculation empty or not, and drops both it and the calculation under Send Prompt and Remove Data (FM Pro 26.1.1). Its state is derived on HR->XML from the Tokens per Text Chunk companion's token (visibleWhen): the token gives True, its absence False."
       },
       {
         "xmlElement": "Stream",
@@ -7157,6 +7157,16 @@
         "parentElement": "RAGSpace",
         "required": false,
         "note": "Send Prompt action only"
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Tokens per Text Chunk",
+        "wrapperElement": "RAGSpaceTokensPerTextChunk",
+        "parentElement": "RAGSpace",
+        "required": false,
+        "visibleWhen": { "param": "RAGSpaceTokensPerTextChunk", "values": ["True"] },
+        "note": "Add Data's chunk size, the last child of RAGSpace. FileMaker keeps it only while the RAGSpaceTokensPerTextChunk flag is True and draws it last, labeled, `... ; \"txt\" ; Tokens per Text Chunk: 500 ]`, and as a bare `Tokens per Text Chunk:` with the flag True and no calculation (FM Pro 26.1.1). Shown while the flag is True (visibleWhen), and its token derives the flag on HR->XML."
       }
     ],
     "hrSignature": "[ RAG Account Name: <name> ; Space ID: <id> ; Action: <Add Data | Send Prompt | Remove Data> ; <action companions> ]",
@@ -8196,9 +8206,11 @@
       {
         "xmlElement": "SerialNumbers",
         "type": "attrGroup",
-        "hrLabel": "Serial numbers",
-        "hrHidden": true,
+        "hrLabel": "Serial number options",
         "required": false,
+        "visibleWhen": { "param": "With", "values": ["SerialNumbers"] },
+        "hrOmitAtDefault": true,
+        "fmLineHidden": true,
         "fields": [
           { "key": "PerformAutoEnter", "kind": "attr", "xmlAttr": "PerformAutoEnter", "defaultValue": "False" },
           { "key": "UpdateEntryOptions", "kind": "attr", "xmlAttr": "UpdateEntryOptions", "defaultValue": "False" },
@@ -8206,7 +8218,7 @@
           { "key": "InitialValue", "kind": "attr", "xmlAttr": "InitialValue", "defaultValue": "" },
           { "key": "UseEntryOptions", "kind": "attr", "xmlAttr": "UseEntryOptions", "defaultValue": "False" }
         ],
-        "notes": "Always-present <SerialNumbers> config attrs, in FileMaker's serialization order (PerformAutoEnter, UpdateEntryOptions, increment, InitialValue, UseEntryOptions). FM never renders them in HR (the 'Serial numbers' HR token comes from the With enum value, not this group), except PerformAutoEnter, which FileMaker draws as `Skip auto-enter options` under Restore (the projection below). Hidden: emits catalog defaults, never claims an HR token. The serial start (InitialValue) / increment and the auto-enter sub-options are not encoded in FM's HR text, so they are not authorable from HR and an HR round-trip emits these defaults - the same fidelity FM's own serialization has."
+        "notes": "Always-present <SerialNumbers> config attrs, in FileMaker's serialization order (PerformAutoEnter, UpdateEntryOptions, increment, InitialValue, UseEntryOptions); a step pasted without the element gets these defaults. FileMaker keeps every attribute on paste in every With mode and Restore state, drops increment and InitialValue while UseEntryOptions is True, and draws none of them except PerformAutoEnter, as `Skip auto-enter options` under Restore (the projection below) (FM Pro 26.1.1). Under Serial numbers, the mode that uses them, the converter's HR prints the group once it differs from these defaults, every attribute it holds, as `Serial number options: PerformAutoEnter=True, UpdateEntryOptions=True, increment=2, InitialValue=5, UseEntryOptions=False` (hrOmitAtDefault, visibleWhen), never on FileMaker's own line (fmLineHidden); PerformAutoEnter is in the body unless the projection prints it."
       },
       {
         "xmlElement": "SerialNumbers",
@@ -8221,7 +8233,7 @@
         "note": "Display projection of SerialNumbers' PerformAutoEnter (groupFields), the dialog's 'Perform auto-enter options' checkbox: FileMaker draws the bare `Skip auto-enter options` last on the line when Restore is True and PerformAutoEnter is False, for None, Current contents, Serial numbers and Calculation alike (FM Pro 26.0.3). flagStyle with defaultValue True: the label prints only for False, and only under Restore True (visibleWhen). Reading the token back writes PerformAutoEnter False and derives Restore True; without it the group keeps its own defaults and Restore is False."
       }
     ],
-    "hrSignature": "[ With dialog: <On/Off> ; <Table::Field> ; <calculation | Current contents | Serial numbers> ; Skip auto-enter options ]",
+    "hrSignature": "[ With dialog: <On/Off> ; <Table::Field> ; <calculation | Current contents | Serial numbers> ; Serial number options: <options> ; Skip auto-enter options ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/replace-field-contents.html",

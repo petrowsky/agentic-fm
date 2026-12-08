@@ -1128,7 +1128,10 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
     }
     if (groupNode !== null) {
       // A field a visible display projection prints as its own token is left
-      // out of the body; one whose projection is hidden stays.
+      // out of the body; one whose projection is hidden, or prints nothing (a
+      // flagStyle projection at its default), stays: the emitter derives a
+      // hidden gate from the projection's token, so a token that is not there
+      // cannot carry the field back.
       const shown = new Set<string>();
       for (const q of entry.params) {
         const gf = groupFieldsOf(q);
@@ -1136,7 +1139,8 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
             || (q.parentElement || '') !== (param.parentElement || '')) continue;
         // With an hrOffKeepsGated gate a projection prints its field whenever it
         // is not the default, which the emitter writes back.
-        if (paramVisible(entry, step, q) || offKeptGate(entry, q) !== null) gf.forEach((k) => shown.add(k));
+        if ((paramVisible(entry, step, q) || offKeptGate(entry, q) !== null)
+            && computeParamHr(entry, step, q) !== '') gf.forEach((k) => shown.add(k));
       }
       const fields = ((param.raw.fields as Record<string, unknown>[]) ?? [])
         .filter((f) => !shown.has(f.key as string));
