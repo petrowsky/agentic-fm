@@ -83,9 +83,11 @@ describe('catalog-grammar engine (TS port parity with Python)', () => {
   });
 
   it('empty reference token is omitted', () => {
-    const out = render('Install OnTimer Script');
+    // The corpus Configure Local Notification holds <Script id="0" name=""/>.
+    const out = render('Configure Local Notification');
     expect(out).not.toContain('""');
-    expect(out).toMatch(/^Install OnTimer Script \[ Interval:/);
+    expect(out).toMatch(/^Configure Local Notification \[ Action: Queue ; Name:/);
+    expect(out).not.toContain('Script:');
   });
 
   it('flagBoolean params render (normalized to boolean at load)', () => {

@@ -94,9 +94,11 @@ def test_parent_element_descent_reveals_nested_named_calcs():
 
 def test_empty_reference_token_omitted():
     # An empty script reference contributes no token (current renderer emits '""').
-    out = _render("Install OnTimer Script")
+    # The corpus Configure Local Notification holds <Script id="0" name=""/>.
+    out = _render("Configure Local Notification")
     assert '""' not in out
-    assert out.startswith("Install OnTimer Script [ Interval:")
+    assert out.startswith("Configure Local Notification [ Action: Queue ; Name:")
+    assert "Script:" not in out
 
 
 def test_flag_boolean_normalized_to_boolean():

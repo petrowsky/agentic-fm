@@ -144,8 +144,8 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"68\" name=\"If\">\n    <Restore state=\"False\"/>\n    <Calculation><![CDATA[]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Install OnTimer Script.xml": {
-    "hr": "Install OnTimer Script [ Interval: 10 // Number of seconds ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\">\n    <Interval>\n      <Calculation><![CDATA[10 // Number of seconds]]></Calculation>\n    </Interval>\n    <Script id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "hr": "Install OnTimer Script [ \"Refresh Dashboard\" ; Parameter: Get ( RecordID ) ; Interval: 10 // Number of seconds ]",
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\">\n    <Interval>\n      <Calculation><![CDATA[10 // Number of seconds]]></Calculation>\n    </Interval>\n    <Calculation><![CDATA[Get ( RecordID )]]></Calculation>\n    <Script id=\"0\" name=\"Refresh Dashboard\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Loop.xml": {
     "hr": "Loop",

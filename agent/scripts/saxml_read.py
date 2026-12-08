@@ -425,6 +425,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccountName": "LLMEmbeddingAccountName",
         "Model":       "LLMEmbeddingModel",
         "InputText":   "LLMEmbeddingInputText",
+        "Parameters":  "LLMParameters",
     },
     "Insert Embedding in Found Set": {
         "AccountName": "LLMEmbeddingAccountName",
@@ -450,6 +451,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "Model":         "LLMModel",
         "PromptMessage": "LLMMessage",
         "Parameters":    "LLMParameters",
+        "TemplateName":  "TemplateName",
     },
     "Perform Find/Replace": {
         "FindCalc":    "find",

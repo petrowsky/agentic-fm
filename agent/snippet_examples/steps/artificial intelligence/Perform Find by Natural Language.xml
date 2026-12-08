@@ -27,5 +27,5 @@
 <!-- Required inside LLMCreateFind: AccountName (HR: "Account Name"), Model, PromptMessage (HR: "Prompt"), Action (HR: "Get"). -->
 <!-- Optional inside LLMCreateFind: Parameters. -->
 <!-- Optional: Field (HR: "Response Target") — dual-format: <Field table="" id="0" name=""/> for field refs, or <Text/> + <Field>$variable</Field> for variables. Placed before LLMCreateFind. -->
-<!-- Optional inside LLMCreateFind: PromptTemplateName (HR: "Prompt Template Name") — XML element name unconfirmed; likely <PromptTemplateName><Calculation/></PromptTemplateName>. -->
+<!-- Optional inside LLMCreateFind: TemplateName (HR: "Prompt Template Name", drawn last, after Response Target): <TemplateName><Calculation/></TemplateName>. FileMaker drops a <PromptTemplateName> element. -->
 <!-- See https://help.claris.com/en/pro-help/content/perform-find-by-natural-language.html -->

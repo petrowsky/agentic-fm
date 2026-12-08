@@ -863,13 +863,26 @@
     "selfClosing": false,
     "params": [
       {
+        "xmlElement": "Calculation",
+        "type": "calculation",
+        "hrLabel": "Parameter",
+        "required": false,
+        "omitWhenEmpty": true,
+        "hrSlot": 3,
+        "fmLineHiddenWhen": [{ "param": "Script", "empty": true }, { "or": true, "param": "Action", "values": ["Clear"] }],
+        "note": "The script parameter, written before the Script. With no Script FileMaker keeps the parameter on paste and copies it back, but its line draws no `Parameter:` (`Configure Local Notification [ Action: Queue ; Name: \"n\" ; Delay: 5 ; Title: \"t\" ]`); with a Script it draws `Script: \u201cSandbox\u201d ; Parameter: \"p\"` before Delay (fmLineHiddenWhen; FM Pro 26.1.1)."
+      },
+      {
         "xmlElement": "Script",
         "type": "script",
         "hrLabel": "Script",
         "hrLabeled": true,
         "omitWhenEmpty": true,
         "required": false,
-        "hrSlot": 2
+        "hrSlot": 2,
+        "fmLineCurly": true,
+        "fmLineHiddenWhen": [{ "param": "Action", "values": ["Clear"] }],
+        "note": "FileMaker draws the script name curly-quoted (`Script: \u201cSandbox\u201d`) and, with Action Clear, draws neither Script nor Parameter (`Configure Local Notification [ Action: Clear ; Name: \"n\" ]`) while keeping both on paste (fmLineCurly, fmLineHiddenWhen; FM Pro 26.1.1)."
       },
       {
         "xmlElement": "Action",
@@ -900,7 +913,7 @@
         "wrapperElement": "Delay",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 3
+        "hrSlot": 4
       },
       {
         "xmlElement": "Calculation",
@@ -909,7 +922,7 @@
         "wrapperElement": "Title",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 4
+        "hrSlot": 5
       },
       {
         "xmlElement": "Calculation",
@@ -918,7 +931,7 @@
         "wrapperElement": "Body",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 5
+        "hrSlot": 6
       },
       {
         "xmlElement": "Calculation",
@@ -927,7 +940,7 @@
         "wrapperElement": "Button1Label",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 6
+        "hrSlot": 7
       },
       {
         "xmlElement": "Calculation",
@@ -936,7 +949,7 @@
         "wrapperElement": "Button2Label",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 7
+        "hrSlot": 8
       },
       {
         "xmlElement": "Calculation",
@@ -945,7 +958,7 @@
         "wrapperElement": "Button3Label",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 8
+        "hrSlot": 9
       },
       {
         "xmlElement": "Calculation",
@@ -954,7 +967,7 @@
         "wrapperElement": "Button1ForceFgnd",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 9
+        "hrSlot": 10
       },
       {
         "xmlElement": "Calculation",
@@ -963,7 +976,7 @@
         "wrapperElement": "Button2ForceFgnd",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 10
+        "hrSlot": 11
       },
       {
         "xmlElement": "Calculation",
@@ -972,7 +985,7 @@
         "wrapperElement": "Button3ForceFgnd",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 11
+        "hrSlot": 12
       },
       {
         "xmlElement": "Calculation",
@@ -981,10 +994,10 @@
         "wrapperElement": "ShowWhenAppInForeground",
         "parentElement": "Action",
         "required": false,
-        "hrSlot": 12
+        "hrSlot": 13
       }
     ],
-    "hrSignature": "[ Action: Queue|Clear ; Name: calc ; Script: script ; Delay: calc ; Title: calc ; Body: calc ; Button 1 Label: calc ; Button 2 Label: calc ; Button 3 Label: calc ; Button 1 Foreground: calc ; Button 2 Foreground: calc ; Button 3 Foreground: calc ; Show when app in foreground: calc ]",
+    "hrSignature": "[ Action: Queue|Clear ; Name: calc ; Script: script ; Parameter: calc ; Delay: calc ; Title: calc ; Body: calc ; Button 1 Label: calc ; Button 2 Label: calc ; Button 3 Label: calc ; Button 1 Foreground: calc ; Button 2 Foreground: calc ; Button 3 Foreground: calc ; Show when app in foreground: calc ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/configure-local-notification.html",
@@ -4853,14 +4866,14 @@
         "required": false,
         "hrSlot": 0,
         "defaultValue": "False",
-        "note": "Internal flag FM always serializes (live copy-back: <Option state=\"False\"/> ahead of LLMEmbedding); renders NO HR token (hrHidden). FM re-canonicalizes it on paste, so the hidden default round-trips (Perform SQL Query by Natural Language / Perform Find precedent)."
+        "note": "Whether Parameters is specified: FM always serializes it ahead of LLMEmbedding and draws no token of its own (hrHidden). HR\u2192XML derives it from the Parameters token (visibleWhen); FileMaker writes True whenever <Parameters> is present (FM Pro 26.1.1)."
       },
       {
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Target",
         "required": false,
-        "hrSlot": 4,
+        "hrSlot": 5,
         "notes": "Dual-format: <Field table=\"\" id=\"0\" name=\"\"/> for field, or <Text/><Field></Field> for variable. Supports repetition attribute. When omitted, uses active field: FileMaker keeps a step pasted with no <Field> without one and draws no Target, so an omitted Target emits nothing (no emitEmptyDefault; `Target: <Table Missing>` emits the empty <Field>; FM 26.0.3). FileMaker draws Target last, after Input, and an empty Account Name, Model or Input as the label alone (`Input:    ;`) (hrSlot, fmLineEmptyAs; FM 26.0.3)."
       },
       {
@@ -4898,6 +4911,17 @@
           { "param": "InputText", "empty": true }
         ],
         "notes": "FileMaker leaves Input off its line when the step holds no account, model or input (`[ Account Name:    ; Model:    ; Target: $t ]`; fmLineHiddenWhen; FM 26.0.3)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Parameters",
+        "wrapperElement": "Parameters",
+        "parentElement": "LLMEmbedding",
+        "required": false,
+        "hrSlot": 4,
+        "visibleWhen": { "param": "Option", "values": ["True"] },
+        "note": "The model parameters (a JSON object), after Input. FileMaker writes <Option state=\"True\"> whenever <Parameters> is present (it turns a pasted False to True) and draws `Parameters: \"p\"` before Target; Option False with no Parameters draws none (visibleWhen; FM Pro 26.1.1)."
       }
     ],
     "hrSignature": "[ Account Name: calc ; Embedding Model: calc ; Input: calc ; Target: Table::Field| ]",
@@ -5687,20 +5711,35 @@
     "selfClosing": false,
     "params": [
       {
-        "xmlElement": "Script",
-        "type": "script",
-        "hrLabel": null,
-        "required": false
-      },
-      {
         "xmlElement": "Calculation",
         "type": "namedCalc",
         "hrLabel": "Interval",
         "wrapperElement": "Interval",
-        "required": false
+        "required": false,
+        "hrSlot": 2
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "calculation",
+        "hrLabel": "Parameter",
+        "required": false,
+        "omitWhenEmpty": true,
+        "hrSlot": 1,
+        "fmLineHiddenWhen": [{ "param": "Script", "empty": true }],
+        "note": "The script parameter, written after the Interval and before the Script. With no Script FileMaker keeps the parameter on paste and copies it back, but its line draws no `Parameter:` (`Install OnTimer Script [ Interval: 10 ]`); with a Script it draws `\u201cSandbox\u201d ; Parameter: \"p\" ; Interval: 10` (fmLineHiddenWhen; FM Pro 26.1.1)."
+      },
+      {
+        "xmlElement": "Script",
+        "type": "script",
+        "hrLabel": null,
+        "required": false,
+        "omitWhenEmpty": true,
+        "hrSlot": 0,
+        "fmLineCurly": true,
+        "note": "FileMaker draws the script name curly-quoted (`\u201cSandbox\u201d`; fmLineCurly). No Script writes no <Script>: FileMaker keeps a pasted <Script id=\"0\" name=\"\"/> as a reference to a missing script and draws `Install OnTimer Script [ <unknown> ; Interval: 10 ]`, where a step with no <Script> draws `[ Interval: 10 ]` (FM Pro 26.1.1)."
       }
     ],
-    "hrSignature": "[ <script> ; Interval: <seconds> ]",
+    "hrSignature": "[ <script> ; Parameter: <calc> ; Interval: <seconds> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": "https://help.claris.com/en/pro-help/content/install-ontimer-script.html",
@@ -6789,7 +6828,7 @@
         "xmlAttr": "state",
         "required": false,
         "defaultValue": "False",
-        "note": "Internal flag; True when Parameters is present",
+        "note": "Whether Parameters is specified; True when Parameters is present. Never drawn (hrHidden); HR\u2192XML derives it from the Parameters token (visibleWhen).",
         "hrHidden": true
       },
       {
@@ -6804,6 +6843,7 @@
       },
       {
         "xmlElement": "AccountName",
+        "hrSlot": 0,
         "type": "namedCalc",
         "hrLabel": "Account Name",
         "parentElement": "LLMCreateFind",
@@ -6811,6 +6851,7 @@
       },
       {
         "xmlElement": "Model",
+        "hrSlot": 1,
         "type": "namedCalc",
         "hrLabel": "Model",
         "parentElement": "LLMCreateFind",
@@ -6818,6 +6859,7 @@
       },
       {
         "xmlElement": "PromptMessage",
+        "hrSlot": 2,
         "type": "namedCalc",
         "hrLabel": "Prompt",
         "parentElement": "LLMCreateFind",
@@ -6825,6 +6867,7 @@
       },
       {
         "xmlElement": "Action",
+        "hrSlot": 3,
         "type": "enum",
         "hrLabel": "Get",
         "parentElement": "LLMCreateFind",
@@ -6843,21 +6886,26 @@
       },
       {
         "xmlElement": "Parameters",
+        "hrSlot": 4,
         "type": "namedCalc",
         "hrLabel": "Parameters",
         "parentElement": "LLMCreateFind",
-        "required": false
+        "required": false,
+        "visibleWhen": { "param": "Option", "values": ["True"] },
+        "note": "FileMaker writes <Option state=\"True\"> whenever <Parameters> is present (it turns a pasted False to True), so HR\u2192XML derives Option from this token (visibleWhen; FM Pro 26.1.1)."
       },
       {
-        "xmlElement": "PromptTemplateName",
+        "xmlElement": "TemplateName",
+        "hrSlot": 6,
         "type": "namedCalc",
         "hrLabel": "Prompt Template Name",
         "parentElement": "LLMCreateFind",
         "required": false,
-        "note": "XML element name unconfirmed — likely <PromptTemplateName><Calculation/></PromptTemplateName> inside LLMCreateFind"
+        "note": "<TemplateName><Calculation/></TemplateName> inside LLMCreateFind: FileMaker drops a pasted <PromptTemplateName> and copies the template back as <TemplateName>, drawn `Prompt Template Name: \"t\"` last (FM Pro 26.1.1)."
       },
       {
         "xmlElement": "Field",
+        "hrSlot": 5,
         "type": "fieldOrVariable",
         "hrLabel": "Response Target",
         "required": false,
@@ -7529,10 +7577,19 @@
         "required": false
       },
       {
+        "xmlElement": "Parameters",
+        "type": "namedCalc",
+        "hrLabel": "Parameters",
+        "required": false,
+        "hrSlot": 11,
+        "parentElement": "LLMSemanticFind",
+        "note": "The embedding model parameters (a JSON object), after Threshold. FileMaker draws `Parameters: \"p\"` between Cosine similarity value and Save result (FM Pro 26.1.1)."
+      },
+      {
         "xmlElement": "Field",
         "type": "fieldOrVariable",
         "hrLabel": "Save result",
-        "hrSlot": 11,
+        "hrSlot": 12,
         "parentElement": "LLMSemanticFind/SaveResult",
         "required": false,
         "hrNoTableBlank": true,
@@ -7540,7 +7597,7 @@
         "fmLineDrawEmpty": true
       }
     ],
-    "hrSignature": "[ Query by: <Natural language | Vector data | Image> ; Account Name: <name> ; Embedding Model: <model> ; Text: <text> ; Record set: <All records | Current found set> ; Target field: <field> ; Return count: <n> ; Cosine similarity condition: <condition> ; Cosine similarity value: <value> ; Save result: <field or variable> ]",
+    "hrSignature": "[ Query by: <Natural language | Vector data | Image> ; Account Name: <name> ; Embedding Model: <model> ; Text: <text> ; Record set: <All records | Current found set> ; Target field: <field> ; Return count: <n> ; Cosine similarity condition: <condition> ; Cosine similarity value: <value> ; Parameters: <params> ; Save result: <field or variable> ]",
     "blockPair": null,
     "status": "complete",
     "helpUrl": null,

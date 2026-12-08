@@ -69,7 +69,7 @@
   },
   "artificial intelligence/Perform Find by Natural Language.xml": {
     "hr": "Perform Find by Natural Language [ Account Name: \"account_name\" ; Model: \"model\" ; Prompt: \"prompt\" ; Get: Find Request as JSON ; Parameters: \"parameters\" ; Response Target: <Table Missing> ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"221\" name=\"Perform Find by Natural Language\">\n    <Option state=\"False\"/>\n    <SelectAll state=\"True\"/>\n    <LLMCreateFind>\n    <AccountName>\n      <Calculation><![CDATA[\"account_name\"]]></Calculation>\n    </AccountName>\n    <Model>\n      <Calculation><![CDATA[\"model\"]]></Calculation>\n    </Model>\n    <PromptMessage>\n      <Calculation><![CDATA[\"prompt\"]]></Calculation>\n    </PromptMessage>\n    <Action>None</Action>\n    <Parameters>\n      <Calculation><![CDATA[\"parameters\"]]></Calculation>\n    </Parameters>\n    </LLMCreateFind>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"221\" name=\"Perform Find by Natural Language\">\n    <Option state=\"True\"/>\n    <SelectAll state=\"True\"/>\n    <LLMCreateFind>\n    <AccountName>\n      <Calculation><![CDATA[\"account_name\"]]></Calculation>\n    </AccountName>\n    <Model>\n      <Calculation><![CDATA[\"model\"]]></Calculation>\n    </Model>\n    <PromptMessage>\n      <Calculation><![CDATA[\"prompt\"]]></Calculation>\n    </PromptMessage>\n    <Action>None</Action>\n    <Parameters>\n      <Calculation><![CDATA[\"parameters\"]]></Calculation>\n    </Parameters>\n    </LLMCreateFind>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Perform RAG Action.xml": {
     "hr": "Perform RAG Action [ RAG Account Name: \"account_name\" ; Space ID: 10 ; Action: Send Prompt ; Prompt: \"prompt\" ; AI Account Name: \"account_name\" ; Model: \"model\" ; Stream: On ; Prompt Template Name: \"template_name\" ; Response Target: <Table Missing> ; Parameters: \"parameters\" ]",
@@ -144,8 +144,8 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"68\" name=\"If\">\n    <Restore state=\"False\"/>\n    <Calculation><![CDATA[]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Install OnTimer Script.xml": {
-    "hr": "Install OnTimer Script [ Interval: 10 // Number of seconds ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\">\n    <Script id=\"0\" name=\"\"/>\n    <Interval>\n      <Calculation><![CDATA[10 // Number of seconds]]></Calculation>\n    </Interval>\n  </Step>\n</fmxmlsnippet>"
+    "hr": "Install OnTimer Script [ \"Refresh Dashboard\" ; Parameter: Get ( RecordID ) ; Interval: 10 // Number of seconds ]",
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\">\n    <Interval>\n      <Calculation><![CDATA[10 // Number of seconds]]></Calculation>\n    </Interval>\n    <Calculation><![CDATA[Get ( RecordID )]]></Calculation>\n    <Script id=\"0\" name=\"Refresh Dashboard\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Loop.xml": {
     "hr": "Loop",

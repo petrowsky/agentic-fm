@@ -1,0 +1,126 @@
+{
+ "provenance": "Steps pasted into FileMaker Pro 26.1.1 on macOS (Invoice Solution) and copied back (2026-12-07). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`, `saxml` the same step as FileMaker's Save a Copy as XML (Scripts catalog) exported it (the step's UUID, OwnerID, DDRREF, hash and index removed; Perform Semantic Find left out, its export is not decoded). FileMaker keeps Install OnTimer Script's and Configure Local Notification's script parameter (a <Calculation> beside the <Script>) and draws `Parameter:` only with a Script (and, for the notification, not under Action Clear); Insert Embedding and Perform Semantic Find keep <Parameters>, drawn `Parameters:`; Insert Embedding and Perform Find by Natural Language write <Option state=\"True\"> whenever <Parameters> is present; Perform Find by Natural Language keeps its template as <TemplateName> (a pasted <PromptTemplateName> is dropped) and draws it last. hrDrops / saxmlDrops name what a case's converter line or export does not carry (Elem = the top-level element, Elem@attr one attribute), each with its reason.",
+ "cases": [
+  {
+   "case": "LCN1-queue-script-param",
+   "xml": "<Step enable=\"True\" id=\"187\" name=\"Configure Local Notification\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"p\"]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script><Action value=\"Queue\"><Name><Calculation><![CDATA[\"n\"]]></Calculation></Name><Delay><Calculation><![CDATA[5]]></Calculation></Delay><Title><Calculation><![CDATA[\"t\"]]></Calculation></Title></Action></Step>",
+   "fmLine": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: “Sandbox” ; Parameter: \"p\" ; Delay: 5 ; Title: \"t\" ]",
+   "hr": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: \"Sandbox\" ; Parameter: \"p\" ; Delay: 5 ; Title: \"t\" ]",
+   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16492</Options><ParameterValues membercount=\"5\"><Parameter type=\"action\"><List name=\"Queue\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[\"p\"]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Delay\"><Calculation datatype=\"2\" position=\"3\"><Calculation><Text><![CDATA[5]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Title\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Calculation"
+   ],
+   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+  },
+  {
+   "case": "LCN2-queue-param-no-script",
+   "xml": "<Step enable=\"True\" id=\"187\" name=\"Configure Local Notification\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"p\"]]></Calculation><Action value=\"Queue\"><Name><Calculation><![CDATA[\"n\"]]></Calculation></Name><Delay><Calculation><![CDATA[5]]></Calculation></Delay><Title><Calculation><![CDATA[\"t\"]]></Calculation></Title></Action></Step>",
+   "fmLine": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Delay: 5 ; Title: \"t\" ]",
+   "hr": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Parameter: \"p\" ; Delay: 5 ; Title: \"t\" ]",
+   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16428</Options><ParameterValues membercount=\"4\"><Parameter type=\"action\"><List name=\"Queue\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Delay\"><Calculation datatype=\"2\" position=\"3\"><Calculation><Text><![CDATA[5]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Title\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Calculation"
+   ],
+   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+  },
+  {
+   "case": "LCN3-clear-script-param",
+   "xml": "<Step enable=\"True\" id=\"187\" name=\"Configure Local Notification\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[$id]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script><Action value=\"Clear\"><Name><Calculation><![CDATA[\"n\"]]></Calculation></Name></Action></Step>",
+   "fmLine": "Configure Local Notification [ Action: Clear ; Name: \"n\" ]",
+   "hr": "Configure Local Notification [ Action: Clear ; Name: \"n\" ; Script: \"Sandbox\" ; Parameter: $id ]",
+   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16452</Options><ParameterValues membercount=\"2\"><Parameter type=\"action\"><List name=\"Clear\" value=\"1\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Calculation",
+    "Script"
+   ],
+   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet. With Action Clear the export carries no ScriptReference although the step keeps its Script."
+  },
+  {
+   "case": "LCN4-queue-script-no-param",
+   "xml": "<Step enable=\"True\" id=\"187\" name=\"Configure Local Notification\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Script id=\"269\" name=\"Sandbox\"></Script><Action value=\"Queue\"><Name><Calculation><![CDATA[\"n\"]]></Calculation></Name><Delay><Calculation><![CDATA[5]]></Calculation></Delay><Title><Calculation><![CDATA[\"t\"]]></Calculation></Title></Action></Step>",
+   "fmLine": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: “Sandbox” ; Delay: 5 ; Title: \"t\" ]",
+   "hr": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: \"Sandbox\" ; Delay: 5 ; Title: \"t\" ]",
+   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16492</Options><ParameterValues membercount=\"5\"><Parameter type=\"action\"><List name=\"Queue\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition></repetition></ScriptReference></Parameter><Parameter type=\"Delay\"><Calculation datatype=\"2\" position=\"3\"><Calculation><Text><![CDATA[5]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Title\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "OLT1-script-param",
+   "xml": "<Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Interval><Calculation><![CDATA[10]]></Calculation></Interval><Calculation><![CDATA[Get ( RecordID )]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script></Step>",
+   "fmLine": "Install OnTimer Script [ “Sandbox” ; Parameter: Get ( RecordID ) ; Interval: 10 ]",
+   "hr": "Install OnTimer Script [ \"Sandbox\" ; Parameter: Get ( RecordID ) ; Interval: 10 ]",
+   "saxml": "<Step id=\"148\" name=\"Install OnTimer Script\" enable=\"True\"><Options>16448</Options><ParameterValues membercount=\"2\"><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[Get ( RecordID )]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Calculation"
+   ],
+   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+  },
+  {
+   "case": "OLT2-param-no-script",
+   "xml": "<Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Interval><Calculation><![CDATA[10]]></Calculation></Interval><Calculation><![CDATA[\"p\"]]></Calculation></Step>",
+   "fmLine": "Install OnTimer Script [ Interval: 10 ]",
+   "hr": "Install OnTimer Script [ Parameter: \"p\" ; Interval: 10 ]",
+   "saxml": "<Step id=\"148\" name=\"Install OnTimer Script\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Calculation\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Calculation"
+   ],
+   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+  },
+  {
+   "case": "OLT3-script-no-param",
+   "xml": "<Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Interval><Calculation><![CDATA[10]]></Calculation></Interval><Script id=\"269\" name=\"Sandbox\"></Script></Step>",
+   "fmLine": "Install OnTimer Script [ “Sandbox” ; Interval: 10 ]",
+   "hr": "Install OnTimer Script [ \"Sandbox\" ; Interval: 10 ]",
+   "saxml": "<Step id=\"148\" name=\"Install OnTimer Script\" enable=\"True\"><Options>16448</Options><ParameterValues membercount=\"2\"><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition></repetition></ScriptReference></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "EMB1-params",
+   "xml": "<Step enable=\"True\" id=\"215\" name=\"Insert Embedding\"><Option state=\"True\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Text></Text><Field>$vec</Field><LLMEmbedding><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"text-embedding-3-small\"]]></Calculation></Model><InputText><Calculation><![CDATA[$text]]></Calculation></InputText><Parameters><Calculation><![CDATA[JSONSetElement ( \"{}\" ; \"dimensions\" ; 512 ; JSONNumber )]]></Calculation></Parameters></LLMEmbedding></Step>",
+   "fmLine": "Insert Embedding [ Account Name: \"acct\" ; Embedding Model: \"text-embedding-3-small\" ; Input: $text ; Parameters: JSONSetElement ( \"{}\" ; \"dimensions\" ; 512 ; JSONNumber ) ; Target: $vec ]",
+   "hr": "Insert Embedding [ Account Name: \"acct\" ; Embedding Model: \"text-embedding-3-small\" ; Input: $text ; Parameters: JSONSetElement ( \"{}\" ; \"dimensions\" ; 512 ; JSONNumber ) ; Target: $vec ]",
+   "saxml": "<Step id=\"215\" name=\"Insert Embedding\" enable=\"True\"><Options>16645</Options><ParameterValues membercount=\"5\"><Parameter type=\"Target\"><Variable value=\"$vec\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Parameter type=\"LLMParameters\"><Calculation datatype=\"1\" position=\"5\"><Calculation><Text><![CDATA[JSONSetElement ( \"{}\" ; \"dimensions\" ; 512 ; JSONNumber )]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEmbeddingInputText\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[$text]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEmbeddingModel\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"text-embedding-3-small\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEmbeddingAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "EMB2-no-params",
+   "xml": "<Step enable=\"True\" id=\"215\" name=\"Insert Embedding\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Text></Text><Field>$vec</Field><LLMEmbedding><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"text-embedding-3-small\"]]></Calculation></Model><InputText><Calculation><![CDATA[$text]]></Calculation></InputText></LLMEmbedding></Step>",
+   "fmLine": "Insert Embedding [ Account Name: \"acct\" ; Embedding Model: \"text-embedding-3-small\" ; Input: $text ; Target: $vec ]",
+   "hr": "Insert Embedding [ Account Name: \"acct\" ; Embedding Model: \"text-embedding-3-small\" ; Input: $text ; Target: $vec ]",
+   "saxml": "<Step id=\"215\" name=\"Insert Embedding\" enable=\"True\"><Options>16389</Options><ParameterValues membercount=\"4\"><Parameter type=\"Target\"><Variable value=\"$vec\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Parameter type=\"LLMEmbeddingInputText\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[$text]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEmbeddingModel\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"text-embedding-3-small\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEmbeddingAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "SEM1-params",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Reference\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"blue shoes\"]]></Calculation></Text><Count><Calculation><![CDATA[10]]></Calculation></Count><Condition type=\"1\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><Parameters><Calculation><![CDATA[\"{\\\"dimensions\\\": 512}\"]]></Calculation></Parameters><SaveResult><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"acct\" ; Embedding Model: \"m\" ; Text: \"blue shoes\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 10 ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ; Parameters: \"{\\\"dimensions\\\": 512}\" ; Save result: Invoices::Name ]",
+   "hr": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"acct\" ; Embedding Model: \"m\" ; Text: \"blue shoes\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 10 ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ; Parameters: \"{\\\"dimensions\\\": 512}\" ; Save result: Invoices::Name ]",
+   "hrDrops": [
+    "UniversalPathList@type"
+   ],
+   "hrDropsWhy": "FileMaker writes UniversalPathList type Reference whenever <Parameters> is present and Embedded otherwise, and draws neither; the converter writes Embedded and FileMaker sets Reference on paste."
+  },
+  {
+   "case": "SEM2-no-params",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"blue shoes\"]]></Calculation></Text><Count><Calculation><![CDATA[10]]></Calculation></Count><Condition type=\"1\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><SaveResult><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"acct\" ; Embedding Model: \"m\" ; Text: \"blue shoes\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 10 ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ; Save result: Invoices::Name ]",
+   "hr": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"acct\" ; Embedding Model: \"m\" ; Text: \"blue shoes\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 10 ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ; Save result: Invoices::Name ]"
+  },
+  {
+   "case": "FNL1-params-template",
+   "xml": "<Step enable=\"True\" id=\"221\" name=\"Perform Find by Natural Language\"><Option state=\"True\"></Option><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Text></Text><Field>$req</Field><LLMCreateFind><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><PromptMessage><Calculation><![CDATA[\"invoices over 100\"]]></Calculation></PromptMessage><Parameters><Calculation><![CDATA[\"{}\"]]></Calculation></Parameters><TemplateName><Calculation><![CDATA[\"Invoices template\"]]></Calculation></TemplateName><Action>None</Action></LLMCreateFind></Step>",
+   "fmLine": "Perform Find by Natural Language [ Account Name: \"acct\" ; Model: \"m\" ; Prompt: \"invoices over 100\" ; Get: Find Request as JSON ; Parameters: \"{}\" ; Response Target: $req ; Prompt Template Name: \"Invoices template\" ]",
+   "hr": "Perform Find by Natural Language [ Account Name: \"acct\" ; Model: \"m\" ; Prompt: \"invoices over 100\" ; Get: Find Request as JSON ; Parameters: \"{}\" ; Response Target: $req ; Prompt Template Name: \"Invoices template\" ]",
+   "saxml": "<Step id=\"221\" name=\"Perform Find by Natural Language\" enable=\"True\"><Options>21253</Options><ParameterValues membercount=\"7\"><Parameter type=\"Target\"><Variable value=\"$req\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Parameter type=\"TemplateName\"><Calculation datatype=\"1\" position=\"7\"><Calculation><Text><![CDATA[\"Invoices template\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMParameters\"><Calculation datatype=\"1\" position=\"5\"><Calculation><Text><![CDATA[\"{}\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAction\"><List name=\"Find Request as JSON\" value=\"30\"></List></Parameter><Parameter type=\"LLMMessage\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"invoices over 100\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMModel\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"m\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "FNL2-template-only",
+   "xml": "<Step enable=\"True\" id=\"221\" name=\"Perform Find by Natural Language\"><Option state=\"False\"></Option><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Text></Text><Field>$req</Field><LLMCreateFind><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><PromptMessage><Calculation><![CDATA[\"invoices over 100\"]]></Calculation></PromptMessage><TemplateName><Calculation><![CDATA[$template]]></Calculation></TemplateName><Action>None</Action></LLMCreateFind></Step>",
+   "fmLine": "Perform Find by Natural Language [ Account Name: \"acct\" ; Model: \"m\" ; Prompt: \"invoices over 100\" ; Get: Find Request as JSON ; Response Target: $req ; Prompt Template Name: $template ]",
+   "hr": "Perform Find by Natural Language [ Account Name: \"acct\" ; Model: \"m\" ; Prompt: \"invoices over 100\" ; Get: Find Request as JSON ; Response Target: $req ; Prompt Template Name: $template ]",
+   "saxml": "<Step id=\"221\" name=\"Perform Find by Natural Language\" enable=\"True\"><Options>20997</Options><ParameterValues membercount=\"6\"><Parameter type=\"Target\"><Variable value=\"$req\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Parameter type=\"TemplateName\"><Calculation datatype=\"1\" position=\"7\"><Calculation><Text><![CDATA[$template]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAction\"><List name=\"Find Request as JSON\" value=\"30\"></List></Parameter><Parameter type=\"LLMMessage\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"invoices over 100\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMModel\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"m\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "FNL3-params-only",
+   "xml": "<Step enable=\"True\" id=\"221\" name=\"Perform Find by Natural Language\"><Option state=\"True\"></Option><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Text></Text><Field>$req</Field><LLMCreateFind><AccountName><Calculation><![CDATA[\"acct\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><PromptMessage><Calculation><![CDATA[\"invoices over 100\"]]></Calculation></PromptMessage><Parameters><Calculation><![CDATA[\"{}\"]]></Calculation></Parameters><Action>None</Action></LLMCreateFind></Step>",
+   "fmLine": "Perform Find by Natural Language [ Account Name: \"acct\" ; Model: \"m\" ; Prompt: \"invoices over 100\" ; Get: Find Request as JSON ; Parameters: \"{}\" ; Response Target: $req ]",
+   "hr": "Perform Find by Natural Language [ Account Name: \"acct\" ; Model: \"m\" ; Prompt: \"invoices over 100\" ; Get: Find Request as JSON ; Parameters: \"{}\" ; Response Target: $req ]",
+   "saxml": "<Step id=\"221\" name=\"Perform Find by Natural Language\" enable=\"True\"><Options>20741</Options><ParameterValues membercount=\"6\"><Parameter type=\"Target\"><Variable value=\"$req\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Parameter type=\"LLMParameters\"><Calculation datatype=\"1\" position=\"5\"><Calculation><Text><![CDATA[\"{}\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAction\"><List name=\"Find Request as JSON\" value=\"30\"></List></Parameter><Parameter type=\"LLMMessage\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"invoices over 100\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMModel\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"m\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  }
+ ]
+}

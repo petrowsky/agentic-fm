@@ -35,7 +35,7 @@
   "control/Exit Script.xml": "Exit Script",
   "control/Halt Script.xml": "Halt Script",
   "control/If.xml": "If",
-  "control/Install OnTimer Script.xml": "Install OnTimer Script [ Interval: 10 // Number of seconds ]",
+  "control/Install OnTimer Script.xml": "Install OnTimer Script [ \"Refresh Dashboard\" ; Parameter: Get ( RecordID ) ; Interval: 10 // Number of seconds ]",
   "control/Loop.xml": "Loop",
   "control/Open Transaction.xml": "Open Transaction [ ]",
   "control/Pause-Resume Script.xml": "Pause/Resume Script [ Duration (seconds): 10 ]",
