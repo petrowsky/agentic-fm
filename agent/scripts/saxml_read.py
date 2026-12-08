@@ -327,14 +327,15 @@ def _bool_type(sp: ET.Element) -> str:
 # calcs as ``<Parameter type="Calculation">``); they then claim that address's calcs
 # in document order, which is catalog order for every case measured.
 #
-# The names are DATA, not a rule — 88 of the 114 below differ from the param's
+# The names are DATA, not a rule — 91 of the 118 below differ from the param's
 # fmxmlsnippet element name, and no prefix rule relates them (``LLMInstruction`` →
 # ``Instructions``, ``LLMSlidingWindowCount`` → ``SlidingWindowMessageCount``,
 # ``Name`` → ``AccountName``). Every entry was measured, not inferred: each calc was
 # pinned to a distinguishable literal in a script built for the purpose, exported
-# from FileMaker Pro 26.0.1 on macOS, and read back to see which <Parameter> carried
-# it. Extend it the same way — a guessed address is worse than no address, because it
-# looks authoritative. A step absent here still reads positionally.
+# from FileMaker Pro 26.0.1 on macOS (Configure AI Account from 26.1.1), and read
+# back to see which <Parameter> carried it. Extend it the same way — a guessed
+# address is worse than no address, because it looks authoritative. A step absent
+# here still reads positionally.
 _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "AVPlayer Play": {
         "Repetition":       "Source",
@@ -355,6 +356,11 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "Change Password": {
         "OldPassword": "Old",
         "NewPassword": "New",
+    },
+    "Configure AI Account": {
+        "AccountName":  "LLMAccountName",
+        "Endpoint":     "LLMEndpoint",
+        "AccessAPIKey": "LLMAPIKey",
     },
     "Configure Local Notification": {
         "Name":                    "Name",
