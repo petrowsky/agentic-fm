@@ -313,7 +313,7 @@ export interface GrammarEntry {
  * and additionally covers Open/Commit Transaction blocks via the same rule.
  */
 export function blockIndent(name: string): { closeBefore: boolean; openAfter: boolean } {
-  const role = grammarRegistry.get(name)?.blockRole ?? null;
+  const role = getGrammarEntry(name)?.blockRole ?? null;
   return {
     closeBefore: role === 'close' || role === 'middle',
     openAfter: role === 'open' || role === 'middle',
@@ -470,16 +470,43 @@ function buildEntry(entry: StepCatalogEntry): GrammarEntry {
 // hr-to-xml.ts). xmlToHr reads step rules from here.
 // ---------------------------------------------------------------------------
 const grammarRegistry = new Map<string, GrammarEntry>();
+/** stepNameKey → the registered entry's real name. */
+const grammarKeys = new Map<string, string>();
 
-/** Build grammar entries from the catalog and register them (idempotent per call). */
+/**
+ * The key two spellings of one step name share: edge whitespace trimmed, ASCII
+ * letters lowered. FileMaker has changed a step name's casing between releases
+ * (step 147 is `Set Field By Name` on 19.6-26.0 and `Set Field by Name` on 26.1),
+ * and a few catalog names carry significant trailing whitespace the HR parser trims.
+ */
+export function stepNameKey(name: string): string {
+  return name.trim().replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
+/**
+ * Build grammar entries from the catalog and register them (idempotent per call).
+ * Throws when two names share a stepNameKey: the step a spelling reaches must not
+ * depend on catalog order.
+ */
 export function initGrammar(catalog: StepCatalogEntry[]): void {
   for (const entry of catalog) {
+    const key = stepNameKey(entry.name);
+    const other = grammarKeys.get(key);
+    if (other !== undefined && other !== entry.name) {
+      throw new Error(
+        `step names "${other}" and "${entry.name}" differ only in letter case or edge whitespace`);
+    }
     grammarRegistry.set(entry.name, buildEntry(entry));
+    grammarKeys.set(key, entry.name);
   }
 }
 
+/** The entry for `name`, else for the catalog name sharing its stepNameKey. */
 export function getGrammarEntry(name: string): GrammarEntry | undefined {
-  return grammarRegistry.get(name);
+  const exact = grammarRegistry.get(name);
+  if (exact) return exact;
+  const real = grammarKeys.get(stepNameKey(name));
+  return real === undefined ? undefined : grammarRegistry.get(real);
 }
 
 /**
@@ -489,7 +516,7 @@ export function getGrammarEntry(name: string): GrammarEntry | undefined {
  * HR→XML emit path and control-flow hand-coders write the same real id FM does.
  */
 export function resolveStepId(name: string): number {
-  return grammarRegistry.get(name)?.id ?? 0;
+  return getGrammarEntry(name)?.id ?? 0;
 }
 
 // ---------------------------------------------------------------------------

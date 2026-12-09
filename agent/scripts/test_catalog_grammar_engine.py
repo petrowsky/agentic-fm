@@ -23,7 +23,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 CATALOG = os.path.join(REPO_ROOT, "agent", "catalogs", "step-catalog-en.json")
 CORPUS = os.path.join(REPO_ROOT, "agent", "snippet_examples", "steps")
 
-ENTRIES = {e.name: e for e in G.load_catalog(CATALOG)}
+ENTRIES = G.StepIndex(G.load_catalog(CATALOG))
 
 
 def _load_step(path):

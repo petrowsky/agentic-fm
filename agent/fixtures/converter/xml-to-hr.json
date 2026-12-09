@@ -75,7 +75,7 @@
   "fields/Relookup Field Contents.xml": "Relookup Field Contents [ With dialog: Off ; <Table Missing> ]",
   "fields/Replace Field Contents by Name.xml": "Replace Field Contents by Name [ With dialog: Off ; \"Table::Field\" ; \"value\" ]",
   "fields/Replace Field Contents.xml": "Replace Field Contents [ With dialog: Off ; <Table Missing> ; \"value\" ]",
-  "fields/Set Field By Name.xml": "Set Field By Name [ ]",
+  "fields/Set Field By Name.xml": "Set Field by Name [ ]",
   "fields/Set Field.xml": "Set Field [ <Table Missing> ]",
   "fields/Set Next Serial Value.xml": "Set Next Serial Value [ <Table Missing> ; 100 ]",
   "files/Close Data File.xml": "Close Data File [ File ID: $fileID ]",

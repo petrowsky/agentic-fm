@@ -304,7 +304,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <With value=\"Calculation\"/>\n    <Calculation><![CDATA[\"value\"]]></Calculation>\n    <SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"False\" UseEntryOptions=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Set Field By Name.xml": {
-    "hr": "Set Field By Name [ ]",
+    "hr": "Set Field by Name [ ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"147\" name=\"Set Field By Name\">\n    <Result>\n      <Calculation><![CDATA[]]></Calculation>\n    </Result>\n    <TargetName>\n      <Calculation><![CDATA[]]></Calculation>\n    </TargetName>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Set Field.xml": {

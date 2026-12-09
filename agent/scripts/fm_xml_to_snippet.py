@@ -48,7 +48,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from catalog_emit import EmptyResolver, StepRefused, check_menu_value, convert_step_with_catalog
-from catalog_grammar import load_catalog
+from catalog_grammar import StepIndex, load_catalog
 from saxml_read import UnsupportedSaXML, read_saxml_step
 
 # ---------------------------------------------------------------------------
@@ -317,7 +317,9 @@ def _find_catalog() -> str | None:
 
 
 _CATALOG_PATH = _find_catalog()
-_BY_NAME = {e.name: e for e in load_catalog(_CATALOG_PATH)} if _CATALOG_PATH else {}
+# Found by name in any letter case: FileMaker 26.1 exports step 147 as `Set Field by
+# Name`, older versions as `Set Field By Name`.
+_BY_NAME = StepIndex(load_catalog(_CATALOG_PATH) if _CATALOG_PATH else [])
 
 
 def _self_close(entry, disabled: bool) -> str:

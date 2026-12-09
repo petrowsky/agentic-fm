@@ -10223,7 +10223,7 @@
     "fmMinSource": "measured"
   },
   {
-    "name": "Set Field By Name",
+    "name": "Set Field by Name",
     "id": 147,
     "category": "fields",
     "snippetFile": "fields/Set Field By Name.xml",

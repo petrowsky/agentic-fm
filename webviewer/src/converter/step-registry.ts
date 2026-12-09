@@ -1,6 +1,6 @@
 import type { ParsedLine } from './parser';
 import type { IdResolver } from './id-resolver';
-import { resolveStepId } from './catalog-grammar';
+import { getGrammarEntry, resolveStepId } from './catalog-grammar';
 
 /**
  * Step converter interface.
@@ -38,12 +38,24 @@ export function registerXmlToHr(converter: XmlStepConverter): void {
   }
 }
 
+/**
+ * `registry[name]`, else `registry[<the catalog name sharing name's stepNameKey>]`:
+ * FileMaker has changed a step name's casing between releases (147 `Set Field By
+ * Name` → `Set Field by Name` in 26.1), so any casing reaches the step.
+ */
+function lookupConverter<T>(registry: Map<string, T>, name: string): T | undefined {
+  const exact = registry.get(name);
+  if (exact) return exact;
+  const real = getGrammarEntry(name)?.name;
+  return real === undefined || real === name ? undefined : registry.get(real);
+}
+
 export function getHrToXmlConverter(stepName: string): StepConverter | undefined {
-  return hrToXmlRegistry.get(stepName);
+  return lookupConverter(hrToXmlRegistry, stepName);
 }
 
 export function getXmlToHrConverter(xmlStepName: string): XmlStepConverter | undefined {
-  return xmlToHrRegistry.get(xmlStepName);
+  return lookupConverter(xmlToHrRegistry, xmlStepName);
 }
 
 /**

@@ -262,6 +262,12 @@ const s005Rule: LintRule = {
 // S008 — Known step names
 // ---------------------------------------------------------------------------
 
+function hasIgnoringCase(catalog: Set<string>, name: string): boolean {
+  const want = name.toLowerCase();
+  for (const known of catalog) if (known.toLowerCase() === want) return true;
+  return false;
+}
+
 const s008Rule: LintRule = {
   ruleId: 'S008',
   name: 'Known step names',
@@ -287,7 +293,9 @@ const s008Rule: LintRule = {
       // Skip Else / Else If — valid structural keywords handled by S005
       if (stepName === 'Else' || stepName === 'Else If') continue;
 
-      if (!catalog.has(stepName)) {
+      // Letter case aside (FileMaker 26.1 spells step 147 `Set Field by Name`,
+      // older versions `Set Field By Name`), as FMLint's S008 matches.
+      if (!catalog.has(stepName) && !hasIgnoringCase(catalog, stepName)) {
         diagnostics.push({
           ruleId: 'S008',
           severity: sev,

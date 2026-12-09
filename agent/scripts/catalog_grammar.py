@@ -635,6 +635,62 @@ class StepInstance:
 # ---------------------------------------------------------------------------
 # Loading + a self-checking load report (the P6.1 acceptance gate)
 # ---------------------------------------------------------------------------
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
+def step_name_key(name: str) -> str:
+    """The key two spellings of one step name share: edge whitespace trimmed, ASCII
+    letters lowered.
+
+    FileMaker has changed a step name's casing between releases (step 147 is
+    ``Set Field By Name`` on 19.6-26.0 and ``Set Field by Name`` on 26.1), and a few
+    catalog names carry significant trailing whitespace the HR parser trims.
+    """
+    return name.strip().translate(_ASCII_LOWER)
+
+
+class StepIndex:
+    """Catalog entries by step name: the exact name, else ``step_name_key``.
+
+    The entry keeps its real name, so emission writes the catalog's ``name=``
+    whatever spelling came in. Two names sharing a key raise ``ValueError``: the
+    step a spelling reaches must not depend on load order.
+    """
+
+    def __init__(self, entries):
+        self._exact = {}
+        self._keyed = {}
+        for e in entries:
+            key = step_name_key(e.name)
+            other = self._keyed.get(key)
+            if other is not None and other.name != e.name:
+                raise ValueError(f"step names {other.name!r} and {e.name!r} differ only "
+                                 "in letter case or edge whitespace")
+            self._exact[e.name] = e
+            self._keyed[key] = e
+
+    def get(self, name, default=None):
+        e = self._exact.get(name)
+        if e is None:
+            e = self._keyed.get(step_name_key(name or ""))
+        return default if e is None else e
+
+    def __contains__(self, name) -> bool:
+        return self.get(name) is not None
+
+    def __getitem__(self, name):
+        e = self.get(name)
+        if e is None:
+            raise KeyError(name)
+        return e
+
+    def __len__(self) -> int:
+        return len(self._exact)
+
+    def values(self):
+        return self._exact.values()
+
+
 def load_catalog(path: str) -> list[CatalogEntry]:
     """Parse the step catalog JSON into typed ``CatalogEntry`` objects."""
     with open(path, encoding="utf-8") as fh:

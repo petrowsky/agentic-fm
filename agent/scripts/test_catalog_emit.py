@@ -37,7 +37,7 @@ from catalog_emit import (
     esc_xml,
     match_param_values,
 )
-from catalog_grammar import load_catalog
+from catalog_grammar import StepIndex, load_catalog
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(os.path.dirname(_HERE))
@@ -179,9 +179,9 @@ def _emit_self_close(entry, disabled: bool) -> str:
 
 def _load():
     catalog = load_catalog(_CATALOG)
-    by_name = {e.name: e for e in catalog}
-    for e in catalog:  # trim-tolerant: the one trailing-space name "Configure RAG Account "
-        by_name.setdefault(e.name.strip(), e)
+    # By name in any letter case and trim-tolerant (the trailing-space name
+    # "Configure RAG Account "), as the converters find a step.
+    by_name = StepIndex(catalog)
     with open(_FIXTURES, encoding="utf-8") as fh:
         fixtures = json.load(fh)
     return by_name, fixtures

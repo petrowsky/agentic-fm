@@ -56,15 +56,16 @@ def _find_catalog():
 
 
 def _load_grammar_entries():
-    """Load the catalog into catalog_grammar CatalogEntry objects, keyed by name.
+    """Load the catalog into catalog_grammar CatalogEntry objects, found by name in
+    any letter case (``catalog_grammar.StepIndex``).
 
     These drive the generic catalog-driven renderer (catalog_grammar.render_step_hr),
     which is the single source of step HR structure for every non-control step.
     """
     path = _find_catalog()
     if path is None:
-        return {}
-    return {e.name: e for e in catalog_grammar.load_catalog(path)}
+        return catalog_grammar.StepIndex([])
+    return catalog_grammar.StepIndex(catalog_grammar.load_catalog(path))
 
 
 GRAMMAR_ENTRIES = _load_grammar_entries()

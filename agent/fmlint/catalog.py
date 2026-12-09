@@ -15,12 +15,14 @@ class StepCatalog:
         self._path = catalog_path
         self._entries = None  # dict: step_name -> entry dict
         self._names = None    # set of known step names (lowercase)
+        self._by_lower = None  # dict: lowercase step name -> entry dict
 
     def _ensure_loaded(self):
         if self._entries is not None:
             return
         self._entries = {}
         self._names = set()
+        self._by_lower = {}
         if self._path and self._path.exists():
             with open(self._path, "r", encoding="utf-8") as f:
                 data = json.load(f)
@@ -29,10 +31,17 @@ class StepCatalog:
                 if name:
                     self._entries[name] = entry
                     self._names.add(name.lower())
+                    self._by_lower[name.lower()] = entry
 
     def get(self, step_name: str) -> Optional[dict]:
+        """The entry for ``step_name``, else for the name it matches ignoring letter
+        case: FileMaker 26.1 spells step 147 ``Set Field by Name``, older versions
+        ``Set Field By Name``."""
         self._ensure_loaded()
-        return self._entries.get(step_name)
+        entry = self._entries.get(step_name)
+        if entry is None and step_name:
+            entry = self._by_lower.get(step_name.lower())
+        return entry
 
     def known_names(self) -> set:
         self._ensure_loaded()

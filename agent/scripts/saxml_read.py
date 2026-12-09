@@ -323,7 +323,7 @@ def _bool_type(sp: ET.Element) -> str:
 # Object`` keeps its object name under ``Object/Name`` and its repetition under
 # ``Object/repetition``, while a param with a parent to itself is just its type.
 #
-# Two catalog params MAY share one address (``Set Field By Name`` exports both of its
+# Two catalog params MAY share one address (``Set Field by Name`` exports both of its
 # calcs as ``<Parameter type="Calculation">``); they then claim that address's calcs
 # in document order, which is catalog order for every case measured.
 #
@@ -518,7 +518,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "Calculation": "id",
         "position":    "position",
     },
-    "Set Field By Name": {
+    "Set Field by Name": {
         "TargetName": "Calculation",
         "Result":     "Calculation",
     },
