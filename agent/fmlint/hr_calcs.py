@@ -17,9 +17,12 @@ inspects calculations must take only the tokens that fill a calculation param:
   full matcher, and none is returned.
 
 The control-flow steps are hand-coded in the converters, and their HR labels are
-not catalog data, so they are hand-coded here too: the whole bracket of If,
-Else If and Exit Loop If, and the ``Value:`` / ``Result:`` value of Set Variable
-and Exit Script. A step the catalog does not know yields nothing.
+not catalog data, so they are hand-coded here too, reading the forms the
+converters read: the whole bracket of If, Else If and Exit Loop If; Exit
+Script's first token, with or without its ``Text Result:`` / ``Result:`` label;
+Set Variable's value (second token, ``Value:`` optional), its repetition
+(third token, ``Repetition:`` optional) and a repetition drawn as a subscript on
+the name (``$x[2]``). A step the catalog does not know yields nothing.
 """
 
 from __future__ import annotations
@@ -29,10 +32,7 @@ import re
 CALC_TYPES = {"calculation", "calc", "namedCalc"}
 
 _WHOLE_BRACKET_STEPS = {"If", "Else If", "Exit Loop If"}
-_LABELED_VALUE_STEPS = {
-    "Set Variable": ("Value",),
-    "Exit Script": ("Text Result", "Result"),
-}
+_EXIT_SCRIPT_LABELS = ["Text Result", "Result"]
 
 # Text before a lone ':' with no quote in it: a label. FileMaker calculations
 # have no ':' operator (only '::' in a field reference), so a calculation never
@@ -52,6 +52,28 @@ def _label_value(token: str, labels: list[str]):
         if head.casefold() == (label + ":").casefold() and token[len(label) + 1 : len(label) + 2] != ":":
             return token[len(label) + 1 :].strip()
     return None
+
+
+def _unlabeled(token: str, labels: list[str]) -> str:
+    """``token`` without a leading ``Label:`` from ``labels``."""
+    value = _label_value(token, labels)
+    return token if value is None else value
+
+
+def _set_variable_calculations(tokens: list[str]) -> list[str]:
+    """Set Variable's calculations: ``$name[rep] ; Value: v ; Repetition: r``,
+    each label optional, the subscript and third token both optional."""
+    found = []
+    name = tokens[0] if tokens else ""
+    if name.endswith("]") and "[" in name:
+        sub = name[name.index("[") + 1 : -1].strip()
+        if sub:
+            found.append(sub)
+    if len(tokens) > 1 and (value := _unlabeled(tokens[1], ["Value"])):
+        found.append(value)
+    if len(tokens) > 2 and (rep := _unlabeled(tokens[2], ["Repetition"])):
+        found.append(rep)
+    return found
 
 
 def _drawn_empty(param: dict, value: str) -> bool:
@@ -102,9 +124,11 @@ def hr_calculations(step_name: str, tokens: list, catalog: dict) -> list[str]:
     tokens = [(t or "").strip() for t in tokens]
     if step_name in _WHOLE_BRACKET_STEPS:
         return [t for t in tokens if t]
-    if step_name in _LABELED_VALUE_STEPS:
-        labels = list(_LABELED_VALUE_STEPS[step_name])
-        return [v for v in (_label_value(t, labels) for t in tokens) if v]
+    if step_name == "Exit Script":
+        result = _unlabeled(tokens[0], _EXIT_SCRIPT_LABELS) if tokens else ""
+        return [result] if result else []
+    if step_name == "Set Variable":
+        return _set_variable_calculations(tokens)
 
     entry = catalog.get(step_name) if step_name else None
     params = [p for p in (entry or {}).get("params", [])

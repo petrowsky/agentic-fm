@@ -3,11 +3,16 @@
 These are tier-1 (offline) rules that check calculation expressions for
 common syntax issues: unclosed strings, unbalanced parentheses, unknown
 function names, and HTML/XML entities where literal operators belong.
+
+In HR, C001–C003 check only the tokens the step catalog places in a
+calculation param (``hr_calcs.hr_calculations``): a label or option such as
+``Amount (bytes): 10`` or ``Unicode (UTF-8)`` is not a calculation.
 """
 
 import re
 
 from ..engine import LintRule, rule
+from ..hr_calcs import hr_calculations
 from ..literals import (
     CALC_CLOSE_PARENS,
     CALC_OPEN_PARENS,
@@ -34,6 +39,15 @@ def _strip_strings(text):
 def _is_calc_step(ln):
     """Return True if the HR line's bracket content should be treated as a calculation."""
     return ln.step_name not in NON_CALC_STEPS
+
+
+def _hr_calcs(lines, catalog):
+    """``(line, calc_text)`` for every calculation of the HR ``lines``."""
+    for ln in lines:
+        if ln.is_comment or not ln.bracket_content:
+            continue
+        for calc in hr_calculations(ln.step_name, ln.params or [], catalog):
+            yield ln, calc
 
 
 # ---------------------------------------------------------------------------
@@ -74,10 +88,8 @@ class UnclosedString(LintRule):
     def check_hr(self, lines, catalog, context, config):
         sev = self.severity(config)
         diags = []
-        for ln in lines:
-            if ln.is_comment or not ln.bracket_content or not _is_calc_step(ln):
-                continue
-            if self._has_unclosed(ln.bracket_content):
+        for ln, calc in _hr_calcs(lines, catalog):
+            if self._has_unclosed(calc):
                 diags.append(Diagnostic(
                     rule_id=self.rule_id,
                     severity=sev,
@@ -139,10 +151,8 @@ class UnbalancedParens(LintRule):
     def check_hr(self, lines, catalog, context, config):
         sev = self.severity(config)
         diags = []
-        for ln in lines:
-            if ln.is_comment or not ln.bracket_content or not _is_calc_step(ln):
-                continue
-            msg = self._check_parens(ln.bracket_content)
+        for ln, calc in _hr_calcs(lines, catalog):
+            msg = self._check_parens(calc)
             if msg:
                 diags.append(Diagnostic(
                     rule_id=self.rule_id,
@@ -277,10 +287,8 @@ class KnownFunction(LintRule):
         sev = self.severity(config)
         known = self._get_known_functions(config)
         diags = []
-        for ln in lines:
-            if ln.is_comment or not ln.bracket_content:
-                continue
-            for func_name in self._extract_functions(ln.bracket_content):
+        for ln, calc in _hr_calcs(lines, catalog):
+            for func_name in self._extract_functions(calc):
                 if func_name.lower() not in known:
                     diags.append(Diagnostic(
                         rule_id=self.rule_id,

@@ -116,7 +116,7 @@ Calculation expression analysis. Tier 1 rules check syntax offline. Tier 3 rules
 
 | ID | What It Checks |
 |----|----------------|
-| C001 | Unclosed string literal (odd number of `"` in calculation) |
+| C001 | Unclosed string literal (odd number of `"` in calculation). In HR, C001–C003 read only the tokens the step catalog places in a calculation param (`hr_calcs.py`), never a label or option such as `Amount (bytes): 10` or `Unicode (UTF-8)` |
 | C002 | Unbalanced parentheses |
 | C003 | Function name not in built-in FM function list. Custom functions can be added via config (`extra_known_functions`) |
 | C004 | **Tier 3 only.** Calculation fails when evaluated by the live FM engine via AGFMEvaluation over OData. In HR only the tokens the step catalog places in a calculation param are evaluated (`hr_calcs.py`), never a labeled option such as `Table: “Clients”`; a bare token whose param cannot be told is not evaluated |

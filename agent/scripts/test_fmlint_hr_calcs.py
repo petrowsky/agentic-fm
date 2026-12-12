@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """test_fmlint_hr_calcs.py — FMLint reads only an HR line's calculations, never its options.
 
-FMLint C004 evaluates each calculation of a script in FileMaker. It used to take
+FMLint C001-C003 check, and C004 evaluates, each calculation of a script.
+C001-C003 used to read an HR line's whole bracket as one calculation, so the
+``Amount (bytes):`` label of Read from Data File read as a call of an unknown
+function ``Amount``. C004 used to take
 the last param of every HR step line as the calculation, so it evaluated
 `Table: “Clients”` (Truncate Table), `Read as: UTF-8` or `Value: 1 + 1` with the
 label, which FileMaker rejects, and failed valid steps. ``agent.fmlint.hr_calcs``
@@ -46,6 +49,9 @@ CASES = [
     ("Set Variable [ $x ; Value: 1 + 1 ]", ["1 + 1"]),
     ("If [ $x = 2 ]", ["$x = 2"]),
     ("Exit Script [ Text Result: $x ]", ["$x"]),
+    ("Exit Script [ $x + 1 ]", ["$x + 1"]),
+    ("Set Variable [ $x ; $y * 2 ]", ["$y * 2"]),
+    ("Set Variable [ $x[$i] ; Value: 1 ; Repetition: 2 ]", ["$i", "1", "2"]),
     ("Read from Data File [ File ID: $id ; Amount (bytes): 10 ; Target: $x ; Read as: UTF-8 ]",
      ["$id", "10"]),
     ("Go to Layout [ “Invoices” ; Animation: None ]", []),
@@ -92,6 +98,31 @@ def test_c004_evaluates_only_calculations():
         live_eval._evaluate_expression, live_eval.LiveEvalError._get_odata_config = saved
     assert not [d for d in result.diagnostics if d.rule_id == "C004"]
     assert sorted(set(sent)) == sorted({c for _, want in CASES for c in want}), sent
+
+
+# (HR line, the C001-C003 findings on it)
+SYNTAX_CASES = [
+    ("Read from Data File [ File ID: $id ; Amount (bytes): 10 ; Target: $x ; Read as: UTF-8 ]", []),
+    ("Export Records [ With dialog: Off ; Create folders: On ; “$path” ; Unicode (UTF-8) ]", []),
+    ("Pause/Resume Script [ Duration (seconds): 10 ]", []),
+    ('Insert Text [ Select ; Target: T::f ; "abc (" ]', []),
+    # A slip inside a calculation still flags, labeled or bare.
+    ("Read from Data File [ File ID: $id ; Amount (bytes): Left ( 10 ; Target: $x ; Read as: UTF-8 ]",
+     ["C002"]),
+    ('Read from Data File [ File ID: "abc ; Amount (bytes): 10 ; Target: $x ; Read as: UTF-8 ]', ["C001"]),
+    ("Pause/Resume Script [ Duration (seconds): Ceiling ( 2 ]", ["C002"]),
+    ('Set Variable [ $x ; "abc ]', ["C001"]),
+    ("Exit Script [ Left ( 1 ]", ["C002"]),
+    ("Set Field [ T::f ; Bar ( $x ) ]", ["C003"]),
+    ('Show Custom Dialog [ "Title" ; "Message ]', ["C001"]),
+]
+
+
+def test_c001_c003_read_only_calculations():
+    for hr, want in SYNTAX_CASES:
+        result = lint(hr, fmt="hr", catalog_path=CATALOG, config={"max_tier": 1})
+        got = [d.rule_id for d in result.diagnostics if d.rule_id in ("C001", "C002", "C003")]
+        assert got == want, (hr, [d.message for d in result.diagnostics])
 
 
 def _fixture_lines() -> list[str]:
