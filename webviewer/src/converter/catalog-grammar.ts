@@ -1087,7 +1087,10 @@ function bitmaskMaskForFlags(param: GrammarParam, labels: string[]): number {
 export function computeParamHr(entry: GrammarEntry, step: Element, param: GrammarParam): string {
   let val = '';
   let base = !param.parentElement ? step : descendPath(step, param.parentElement, entry.elementAliases);
-  if (base === null) base = step; // a missing wrapper reads nothing; keep base usable
+  // A missing wrapper reads nothing. Never fall back to the step: a step-level
+  // element of the same name belongs to another param (Perform Semantic Find's
+  // target <Field> beside a nested LLMSemanticFind/SaveResult <Field>).
+  if (base === null) base = step.ownerDocument.createElement(param.parentElement!.split('/').pop()!);
   const [isElemAttr, g11Elem, g11Attr] = splitElementAttr(param.xmlElement);
   const label = param.hrLabel || '';
   const ptype = param.type;

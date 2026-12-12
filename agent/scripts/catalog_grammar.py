@@ -1467,7 +1467,11 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
         else _descend_path(step, param.parent_element, entry.element_aliases)
     )
     if base is None:
-        base = step  # a missing wrapper reads nothing; keep base usable
+        # A missing wrapper reads nothing. Never fall back to the step: a
+        # step-level element of the same name belongs to another param
+        # (Perform Semantic Find's target <Field> beside a nested
+        # LLMSemanticFind/SaveResult <Field>).
+        base = ET.Element(param.parent_element.rsplit("/", 1)[-1])
     is_elem_attr, g11_elem, g11_attr = _split_element_attr(param.xml_element)
     label = param.hr_label or ""
     ptype = param.type
