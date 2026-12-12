@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from catalog_emit import EmptyResolver, StepRefused, check_menu_value, convert_step_with_catalog
 from catalog_grammar import StepIndex, load_catalog
-from saxml_read import UnsupportedSaXML, read_saxml_step
+from saxml_read import UnsupportedSaXML, read_saxml_step, saxml_emit_entry
 
 # ---------------------------------------------------------------------------
 # Indentation (control-flow hand-coders only; the engine emits its own)
@@ -345,6 +345,7 @@ def tx_engine(step, stats: dict) -> str:
                 f'{S}<Step enable="{enable}" id="{sid}" name="{escape_xml(name)}"/>')
     try:
         disabled, values, resolver = read_saxml_step(entry, step)
+        emit_entry = saxml_emit_entry(entry)
     except UnsupportedSaXML as ex:
         stats['unsupported'] += 1
         print(f'WARNING: step "{name}" (id={sid}) — {ex}; TODO placeholder emitted',
@@ -354,7 +355,7 @@ def tx_engine(step, stats: dict) -> str:
     if entry.self_closing and not entry.params:
         return _self_close(entry, disabled)
     try:
-        return convert_step_with_catalog(entry, disabled, values, resolver)
+        return convert_step_with_catalog(emit_entry, disabled, values, resolver)
     except StepRefused as ex:
         stats['refused'] = stats.get('refused', 0) + 1
         return refused_step(step, name, str(ex))

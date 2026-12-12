@@ -28,7 +28,7 @@ for p in (HERE, REPO_ROOT):
 
 from catalog_emit import EmptyResolver, convert_step_with_catalog, match_param_values  # noqa: E402
 from catalog_grammar import load_catalog  # noqa: E402
-from saxml_read import read_saxml_step  # noqa: E402
+from saxml_read import read_saxml_step, saxml_emit_entry  # noqa: E402
 from snippet_to_hr import snippet_to_hr  # noqa: E402
 
 from agent.fmlint.formats.hr_parser import parse_hr  # noqa: E402
@@ -93,8 +93,13 @@ def test_the_export_reads_as_filemakers_copy():
         entry = _CATALOG[step.get("name")]
         disabled, values, resolver = read_saxml_step(entry, step)
         drops = c.get("saxmlDrops", [])
-        got = _shape(convert_step_with_catalog(entry, disabled, values, resolver), drops)
+        emitted = convert_step_with_catalog(saxml_emit_entry(entry), disabled, values, resolver)
+        got = _shape(emitted, drops)
         assert got == _shape(c["xml"], drops), c["case"]
+        # An export with `Skip auto-enter options` False does not carry
+        # PerformAutoEnter: the read writes none rather than the catalog default.
+        if '"Skip auto-enter options" value="False"' in c["saxml"]:
+            assert "PerformAutoEnter=" not in emitted, c["case"]
 
 
 if __name__ == "__main__":

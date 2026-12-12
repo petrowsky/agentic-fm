@@ -6,28 +6,44 @@
       "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"True\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"None\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
       "fmLine": "Replace Field Contents by Name [ With dialog: Off ; \"Invoices::Notes\" ]",
       "hr": "Replace Field Contents by Name [ With dialog: Off ; \"Invoices::Notes\" ]",
-      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234240</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"0\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>"
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234240</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"0\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
     },
     {
       "case": "R2",
       "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"CurrentContents\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
       "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ]",
       "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ]",
-      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"1\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>"
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"1\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
     },
     {
       "case": "R3",
       "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"SerialNumbers\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
       "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ]",
       "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ]",
-      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"False\"><Initial value=\"\" /><increment value=\"0\" /></List><Boolean type=\"Update Entry Options\" value=\"False\" /><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>"
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"False\"><Initial value=\"\" /><increment value=\"0\" /></List><Boolean type=\"Update Entry Options\" value=\"False\" /><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
     },
     {
       "case": "R4",
       "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"Calculation\" /><Calculation>Get ( CurrentDate )</Calculation><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
       "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Get ( CurrentDate ) ]",
       "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Get ( CurrentDate ) ]",
-      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with calculation: \" value=\"3\"><Calculation datatype=\"1\" position=\"0\"><Calculation><Text>Get ( CurrentDate )</Text></Calculation></Calculation><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>"
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with calculation: \" value=\"3\"><Calculation datatype=\"1\" position=\"0\"><Calculation><Text>Get ( CurrentDate )</Text></Calculation></Calculation><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
     },
     {
       "case": "R5",
@@ -90,9 +106,10 @@
       "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234116</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"True\" /><Boolean type=\"Update Entry Options\" value=\"False\" /><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
       "saxmlDrops": [
         "SerialNumbers@increment",
-        "SerialNumbers@InitialValue"
+        "SerialNumbers@InitialValue",
+        "SerialNumbers@PerformAutoEnter"
       ],
-      "saxmlDropsWhy": "FileMaker drops increment and InitialValue while UseEntryOptions is True; the reader writes their defaults"
+      "saxmlDropsWhy": "FileMaker drops increment and InitialValue while UseEntryOptions is True; the reader writes their defaults. The export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
     },
     {
       "case": "R9",

@@ -9,7 +9,7 @@ grammar (``catalog_emit.convert_step_with_catalog``) serves both HR→XML and Sa
 
     SaXML <Step>  ──[read_saxml_step]──▶  (disabled, values[], resolver)
                                               │
-                                    [convert_step_with_catalog]  →  fmxmlsnippet <Step>
+                [convert_step_with_catalog(saxml_emit_entry(entry), …)]  →  fmxmlsnippet <Step>
 
 Unlike the fmxmlsnippet↔HR directions, the SaXML direction has **no reference
 converter** (the reference covers only fmxmlsnippet↔HR), so this reader is verified by
@@ -27,6 +27,7 @@ sanctioned exception), not here.
 
 from __future__ import annotations
 
+import copy
 import xml.etree.ElementTree as ET
 
 from calc_literal import decode_whole_calc_literal, hr_sep, quote_calc_literal
@@ -861,6 +862,58 @@ _SAXML_ATTR_GROUP_FIELDS: dict[str, dict[str, dict[str, str]]] = {
         },
     },
 }
+
+
+# ---------------------------------------------------------------------------
+# attrGroup fields the export does not carry
+# ---------------------------------------------------------------------------
+# A field FileMaker keeps in a hidden ``attrGroup`` but writes nowhere in its Save a
+# Copy as XML export. ``saxml_emit_entry`` makes it optional for the emit, so the
+# converted step holds no attribute for it unless a flag the export does carry sets
+# it (``Skip auto-enter options`` below): the step's text never shows the catalog
+# default as a value the export did not hold.
+#
+# ``Replace Field Contents`` (and by Name)'s ``<SerialNumbers PerformAutoEnter>``
+# (FileMaker Pro 26.1.1, every With mode and Restore state): the export carries it
+# only through ``Skip auto-enter options`` (``_SAXML_FLAG_BOOLEANS``), True exactly
+# for Restore True with PerformAutoEnter False. Restore is bit 0x02000000 of
+# ``<Options>``, and with Restore False the exports of PerformAutoEnter True and
+# False are identical.
+_SAXML_UNREAD_GROUP_FIELDS: dict[str, dict[str, frozenset[str]]] = {
+    "Replace Field Contents": {"SerialNumbers": frozenset({"PerformAutoEnter"})},
+    "Replace Field Contents by Name": {"SerialNumbers": frozenset({"PerformAutoEnter"})},
+}
+
+
+def saxml_emit_entry(entry: CatalogEntry) -> CatalogEntry:
+    """The catalog entry a step read by ``read_saxml_step`` is emitted through.
+
+    ``entry`` itself, or, for a step with fields in ``_SAXML_UNREAD_GROUP_FIELDS``,
+    a copy with those fields optional, so the emit writes an attribute only when a
+    read value sets it.
+    A listed key the group does not declare as an attr is a table defect: the step
+    is refused."""
+    unread = _SAXML_UNREAD_GROUP_FIELDS.get(entry.name)
+    if not unread:
+        return entry
+    out = copy.deepcopy(entry)
+    for group, keys in unread.items():
+        owner = next((p for p in out.params
+                      if p.type == "attrGroup" and p.xml_element == group), None)
+        if owner is None:
+            raise UnsupportedSaXML(
+                f"{entry.name}: unread fields listed for attrGroup {group!r}, "
+                "which the step does not have")
+        attrs = {f.get("key"): f for f in (owner.raw.get("fields") or [])
+                 if isinstance(f, dict) and f.get("kind") == "attr"}
+        missing = sorted(keys - set(attrs))
+        if missing:
+            raise UnsupportedSaXML(
+                f"{entry.name}: unread fields {missing} that attrGroup {group!r} "
+                "does not declare as attributes")
+        for key in keys:
+            attrs[key]["optional"] = True
+    return out
 
 
 def _parse_attr_address(address: str) -> tuple[list[tuple[str, str]], str]:
