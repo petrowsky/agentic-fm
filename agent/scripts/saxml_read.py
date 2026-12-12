@@ -669,15 +669,11 @@ _SAXML_ENUM_LABELS: dict[str, dict[str, dict[str, str]]] = {
         # calc — which is what its SaXML list is named, at value="1".
         "Query": {"Text": "1"},
     },
-    "Replace Field Contents": {
-        "With": {
-            "Current contents":              "CurrentContents",
-            "Replace with serial numbers: ": "SerialNumbers",
-            "Replace with calculation: ":    "Calculation",
-        },
-    },
-    # Read through its replace <List value> (_SAXML_ENUM_ATTRS): the list's name
+    # Both read through the replace <List value> (_SAXML_ENUM_ATTRS): the list's name
     # cannot tell None from Current contents, both exported as "Current contents".
+    "Replace Field Contents": {
+        "With": {"0": "None", "1": "CurrentContents", "2": "SerialNumbers", "3": "Calculation"},
+    },
     "Replace Field Contents by Name": {
         "With": {"0": "None", "1": "CurrentContents", "2": "SerialNumbers", "3": "Calculation"},
     },
@@ -733,11 +729,13 @@ _SAXML_FLAG_BOOLEANS: dict[str, dict[str, str]] = {
 # ``<Encoding type="1|2|3" name="UTF-16|UTF-8|Bytes"/>``, ``type`` being
 # ``DataSourceType``'s value (FileMaker Pro 26.0.3, every value).
 #
-# ``Replace Field Contents by Name``: With is the replace ``<List value>``, 0-3 for
-# None, Current contents, Serial numbers, Calculation (FileMaker Pro 26.1.1, every
-# value), reversed through ``_SAXML_ENUM_LABELS``.
+# ``Replace Field Contents`` and ``Replace Field Contents by Name``: With is the
+# replace ``<List value>``, 0-3 for None, Current contents, Serial numbers,
+# Calculation (FileMaker Pro 26.1.1, every value), reversed through
+# ``_SAXML_ENUM_LABELS``. The list's name is "Current contents" for None too.
 _SAXML_ENUM_ATTRS: dict[str, dict[str, str]] = {
     "Read from Data File": {"DataSourceType": "Encoding@type"},
+    "Replace Field Contents": {"With": "replace/List@value"},
     "Replace Field Contents by Name": {"With": "replace/List@value"},
     "Write to Data File": {"DataSourceType": "Encoding@type"},
 }

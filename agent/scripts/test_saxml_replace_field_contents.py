@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """test_saxml_replace_field_contents.py — the Save as XML reading of Replace Field
-Contents' serial number options.
+Contents' serial number options and replacement type.
 
 Each case in ``agent/fixtures/converter/saxml-replace-field-contents-fm26.json`` is one
 Replace Field Contents step pasted into FileMaker Pro 26.1.1, copied back (``fm``) and
@@ -9,7 +9,8 @@ exported with Save a Copy as XML (``saxml``). The export carries
 for Restore True with PerformAutoEnter False; with Restore False the exports of
 PerformAutoEnter True and False are identical. The converted step must hold no
 PerformAutoEnter the export did not carry, so its ``Serial number options`` never
-print a guessed value. Runs under pytest, or standalone.
+print a guessed value. With None exports with the name of Current contents, so the
+read takes the replace ``<List value>``. Runs under pytest, or standalone.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ for p in (HERE, REPO_ROOT):
 
 from catalog_emit import convert_step_with_catalog  # noqa: E402
 from catalog_grammar import load_catalog  # noqa: E402
-from saxml_read import read_saxml_step, saxml_emit_entry  # noqa: E402
+from saxml_read import UnsupportedSaXML, read_saxml_step, saxml_emit_entry  # noqa: E402
 from snippet_to_hr import snippet_to_hr  # noqa: E402
 
 with open(
@@ -86,7 +87,34 @@ def test_serial_number_options_print_no_guessed_value():
                     "InitialValue=5, UseEntryOptions=False") in hr, case["id"]
 
 
+def test_with_none_reads_as_none():
+    """With None exports as <List name="Current contents" value="0">, the name
+    Current contents (value 1) has too; only the value tells them apart."""
+    for case in _CASES:
+        got = _step(_decode(case["saxml"])).find("With").get("value")
+        assert got == _step(case["fm"]).find("With").get("value"), case["id"]
+        if case["id"].startswith("N"):
+            (hr,) = snippet_to_hr(
+                '<fmxmlsnippet type="FMObjectList">' + _decode(case["saxml"]) + "</fmxmlsnippet>")
+            assert "Current contents" not in hr, case["id"]
+
+
+def test_export_without_list_value_is_refused():
+    case = next(c for c in _CASES if c["id"] == "N1")
+    saxml = case["saxml"].replace('<List name="Current contents" value="0">',
+                                  '<List name="Current contents">')
+    assert saxml != case["saxml"]
+    try:
+        _decode(saxml)
+    except UnsupportedSaXML as exc:
+        assert "replace/List@value" in str(exc)
+    else:
+        raise AssertionError("an export without the <List value> was read")
+
+
 if __name__ == "__main__":
     test_perform_auto_enter_only_where_the_export_carries_it()
     test_serial_number_options_print_no_guessed_value()
+    test_with_none_reads_as_none()
+    test_export_without_list_value_is_refused()
     print("ok")
