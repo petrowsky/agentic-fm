@@ -2311,8 +2311,10 @@ def convert_step_with_catalog(
 
     skip_param = [False] * len(params)
 
-    # G10 attribute-bearing wrapper: a wrapper element may carry an enum value as an
-    # attribute (FM serializes <Action value="Queue"> holding children).
+    # G10 attribute-bearing wrapper: a wrapper element may carry an enum or boolean
+    # value as an attribute (FM serializes <Action value="Queue"> holding children,
+    # and Show Custom Dialog's <AutoCloseTimer HasTimer="True"> its
+    # <AutoCloseSecond>). Resolved below, after the P7.1 derived booleans.
     wrapper_attr: dict[str, str] = {}
     # G10 non-default standalone survival: a wrapper whose enum resolves to a
     # NON-default value but whose lazy-open group never fires (no child emits)
@@ -2328,17 +2330,6 @@ def convert_step_with_catalog(
         segs = _split_path(p.parent_element or "")
         if segs:
             is_wrapper.add(segs[0])
-    for pi, p in enumerate(params):
-        if p.type == "enum" and not p.parent_element and p.xml_element in is_wrapper:
-            v = (p.default_value or "") if values[pi] == "" else values[pi]
-            if v == "":
-                continue
-            attr = p.xml_attr or "value"
-            attr_str = " " + attr + '="' + esc_xml(v) + '"'
-            wrapper_attr[p.xml_element] = attr_str
-            if v != (p.default_value or ""):
-                g10_standalone.append((p.xml_element, attr_str))
-            skip_param[pi] = True
 
     # G11 attribute-on-element: an enum/boolean param whose xmlElement uses "Elem/@attr"
     # contributes the attribute to the body element emitted by a sibling text/name param.
@@ -2438,6 +2429,25 @@ def convert_step_with_catalog(
             implied_bool[gi] = on_value if explicit == "On" else off_value
             continue
         implied_bool[gi] = on_value if any_content else off_value
+
+    # G10 step-level: pre-resolve the attribute of every step-level enum or boolean
+    # whose xmlElement names a wrapper; the wrapper open emits it inline and the
+    # standalone param is skipped. A hidden boolean takes its derived state.
+    for pi, p in enumerate(params):
+        if p.type not in ("enum", "boolean") or p.parent_element or p.xml_element not in is_wrapper:
+            continue
+        if p.type == "boolean":
+            v = implied_bool.get(pi) or _resolve_bool_state(p, values[pi])
+        else:
+            v = (p.default_value or "") if values[pi] == "" else values[pi]
+        if v == "":
+            continue
+        attr = p.xml_attr or ("state" if p.type == "boolean" else "value")
+        attr_str = " " + attr + '="' + esc_xml(v) + '"'
+        wrapper_attr[p.xml_element] = attr_str
+        if v != (p.default_value or ""):
+            g10_standalone.append((p.xml_element, attr_str))
+        skip_param[pi] = True
 
     # G10 nested attribute-bearing wrapper: the step-level rule one level down. An
     # enum or boolean INSIDE a group whose xmlElement names a wrapper other params

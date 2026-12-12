@@ -1799,6 +1799,16 @@ def _dec_show_dialog(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         if p is not None:
             v.set(_calc_text(p), wrap=wrap)
             has_named = True
+    # Auto-close timer: <Parameter type="AutoCloseTimer"><Boolean type="AutoCloseTimer"
+    # value="True"/><Parameter type="AutoCloseSeconds"><Calculation>. Only the seconds
+    # are set: the emitter derives HasTimer from them, as from the HR token. With the
+    # timer off FileMaker's own copy carries no seconds, so none are read then.
+    timer = _ptype(step_el, "AutoCloseTimer")
+    if timer is not None and _bool_type_value(timer, "AutoCloseTimer") == "True":
+        for sp in timer.findall("Parameter"):
+            if sp.get("type") == "AutoCloseSeconds":
+                v.set(_calc_text(sp), wrap="AutoCloseSecond")
+                break
     # Buttons: FM serializes Button1..Button3 whenever the dialog is configured, but
     # omits the whole <Buttons> block for an entirely blank dialog (no title/message/
     # inputs, all buttons bare) — that step serializes to nothing.

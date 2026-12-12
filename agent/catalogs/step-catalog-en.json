@@ -10766,12 +10766,39 @@
         "note": "FM26+ only; optional."
       },
       {
+        "xmlElement": "AutoCloseTimer",
+        "type": "boolean",
+        "xmlAttr": "HasTimer",
+        "hrLabel": null,
+        "hrHidden": true,
+        "required": false,
+        "defaultValue": "False",
+        "note": "Whether the dialog closes itself after Close after (seconds). FileMaker writes <AutoCloseTimer HasTimer> after DistanceFromLeft in every state (False when unset) and draws no token of its own, so HR->XML derives it from the seconds token (visibleWhen). With HasTimer False FileMaker drops the seconds from its copy (FM Pro 26.1.1)."
+      },
+      {
+        "xmlElement": "Calculation",
+        "type": "namedCalc",
+        "hrLabel": "Close after (seconds)",
+        "wrapperElement": "AutoCloseSecond",
+        "parentElement": "AutoCloseTimer",
+        "visibleWhen": {
+          "param": "AutoCloseTimer",
+          "values": [
+            "True"
+          ]
+        },
+        "fmLineLabelTight": true,
+        "hrSlot": 7,
+        "required": false,
+        "note": "Auto-close timer, held in <AutoCloseTimer HasTimer=\"True\"><AutoCloseSecond>. FileMaker draws it after Left as `Close after (seconds):5`, with no space after the colon (fmLineLabelTight; FM Pro 26.1.1)."
+      },
+      {
         "xmlElement": "Buttons",
         "type": "repeatGroup",
         "hrLabel": "Buttons",
         "entryElement": "Button",
         "required": false,
-        "hrSlot": 7,
+        "hrSlot": 8,
         "repeatCount": 3,
         "hrDefault": "commit=True, label=\"OK\" | commit=False, label=\"Cancel\" | commit=False",
         "fields": [

@@ -2049,27 +2049,12 @@ export function convertStepWithCatalog(
     if (body.trim()) values[pi] = body.trim();
   }
 
-  // G10 attribute-bearing wrapper: a wrapper element may carry an enum value as an
-  // attribute (FM serializes <Action value="Queue"> holding children).
+  // G10 attribute-bearing wrapper: a wrapper element may carry an enum or boolean
+  // value as an attribute (FM serializes <Action value="Queue"> holding children,
+  // and Show Custom Dialog's <AutoCloseTimer HasTimer="True"> its
+  // <AutoCloseSecond>). Resolved below, after the P7.1 derived booleans.
   const wrapperAttr = new Map<string, string>();
   const skipParam: boolean[] = new Array(params.length).fill(false);
-  {
-    const isWrapper = new Set<string>();
-    for (const p of params) {
-      const segs = splitPath(p.parentElement ?? '');
-      if (segs.length > 0) isWrapper.add(segs[0]);
-    }
-    for (let pi = 0; pi < params.length; pi++) {
-      const p = params[pi];
-      if (p.type === 'enum' && !p.parentElement && isWrapper.has(p.xmlElement)) {
-        const v = values[pi] === '' ? (p.defaultValue ?? '') : values[pi];
-        if (v === '') continue;
-        const attr = p.xmlAttr || 'value';
-        wrapperAttr.set(p.xmlElement, ` ${attr}="${escXml(v)}"`);
-        skipParam[pi] = true;
-      }
-    }
-  }
 
   // G11 attribute-on-element: an enum/boolean param whose xmlElement uses "Elem/@attr"
   // contributes the attribute to the body element emitted by a sibling text/name param.
@@ -2165,6 +2150,28 @@ export function convertStepWithCatalog(
     if (!gates) continue; // hrHidden but nothing gates on it: default emit
     const offValue = onValue === 'True' ? 'False' : 'True';
     impliedBool.set(gi, explicit ? (explicit === 'On' ? onValue : offValue) : (anyContent ? onValue : offValue));
+  }
+
+  // G10 step-level: pre-resolve the attribute of every step-level enum or boolean
+  // whose xmlElement names a wrapper; the wrapper open emits it inline and the
+  // standalone param is skipped. A hidden boolean takes its derived state.
+  {
+    const isWrapper = new Set<string>();
+    for (const p of params) {
+      const segs = splitPath(p.parentElement ?? '');
+      if (segs.length > 0) isWrapper.add(segs[0]);
+    }
+    for (let pi = 0; pi < params.length; pi++) {
+      const p = params[pi];
+      if ((p.type !== 'enum' && p.type !== 'boolean') || p.parentElement || !isWrapper.has(p.xmlElement)) continue;
+      const v = p.type === 'boolean'
+        ? (impliedBool.get(pi) ?? resolveBoolState(p, values[pi]))
+        : (values[pi] === '' ? (p.defaultValue ?? '') : values[pi]);
+      if (v === '') continue;
+      const attr = p.xmlAttr || (p.type === 'boolean' ? 'state' : 'value');
+      wrapperAttr.set(p.xmlElement, ` ${attr}="${escXml(v)}"`);
+      skipParam[pi] = true;
+    }
   }
 
   // G10 nested attribute-bearing wrapper: the step-level rule one level down. An
