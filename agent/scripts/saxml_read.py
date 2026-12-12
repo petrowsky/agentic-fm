@@ -337,6 +337,13 @@ def _bool_type(sp: ET.Element) -> str:
 # Tokens per Text Chunk from 26.1.1), and read back to see which <Parameter>
 # carried it. Extend it the same way — a guessed address is worse than no address,
 # because it looks authoritative. A step absent here still reads positionally.
+#
+# A script parameter is exported inside the step's script reference
+# (``<Parameter type="ScriptReference"><ScriptReference><repetition><Calculation>``;
+# Install OnTimer Script, Configure Local Notification, Configure Region Monitor
+# Script; FileMaker Pro 26.1.1). Reading it does not consume that <Parameter>: the
+# reference itself is the Script param's value. With no script FileMaker exports no
+# reference and so no parameter.
 _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "AVPlayer Play": {
         "Repetition":       "Source",
@@ -364,6 +371,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccessAPIKey": "LLMAPIKey",
     },
     "Configure Local Notification": {
+        "Calculation":             "ScriptReference/ScriptReference/repetition",
         "Name":                    "Name",
         "Delay":                   "Delay",
         "Title":                   "Title",
@@ -396,6 +404,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccessAPIKey":   "RAGAPIKey",
     },
     "Configure Region Monitor Script": {
+        "Calculation":   "ScriptReference/ScriptReference/repetition",
         "RangeName":     "Name",
         "ProximityUUID": "UUID",
         "MajorID":       "Major",
@@ -446,6 +455,10 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "Insert from URL": {
         "Calculation": "URL",
         "CURLOptions": "Calculation",
+    },
+    "Install OnTimer Script": {
+        "Interval":    "Calculation",
+        "Calculation": "ScriptReference/ScriptReference/repetition",
     },
     "Perform Find by Natural Language": {
         "AccountName":   "LLMAccountName",
@@ -1073,6 +1086,22 @@ def _value_calcs(el: ET.Element, depth: int = 0) -> list[ET.Element]:
     return out
 
 
+def _under_object_ref(sp: ET.Element, node: ET.Element) -> bool:
+    """Whether ``node`` sits inside an object reference below ``sp`` (a script
+    parameter inside ``<ScriptReference>``): reading it must not consume ``sp``."""
+
+    def walk(el: ET.Element, inside: bool) -> bool | None:
+        for ch in el:
+            if ch is node:
+                return inside
+            hit = walk(ch, inside or ch.tag in _CALC_REF_SKIP)
+            if hit is not None:
+                return hit
+        return None
+
+    return bool(walk(sp, False))
+
+
 # ---------------------------------------------------------------------------
 # Per-param value extraction (simple param types)
 # ---------------------------------------------------------------------------
@@ -1105,7 +1134,9 @@ def _extract_simple(
                 if id(node) in claimed:
                     continue
                 claimed.add(id(node))
-                if all(id(c) in claimed for c in _value_calcs(sparams[i])):
+                if not _under_object_ref(sparams[i], node) and all(
+                    id(c) in claimed for c in _value_calcs(sparams[i])
+                ):
                     consumed[i] = True
                 return _calc_of(node)
             return ""

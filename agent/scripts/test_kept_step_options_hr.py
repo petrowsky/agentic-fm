@@ -17,8 +17,11 @@ derive Option from the Parameters token.
 
 The cases in agent/fixtures/converter/kept-step-options-fm.json were pasted into
 FileMaker Pro 26.1.1 and read back; ``saxml`` is the same step as FileMaker's Save a
-Copy as XML exported it. ``hrDrops`` / ``saxmlDrops`` name what a case's line or
-export does not carry. Mirrors the webviewer ``kept-step-options-hr.test.ts``.
+Copy as XML exported it, which nests the script parameter in ``<ScriptReference>
+<repetition>`` (with Configure Region Monitor Script:
+agent/fixtures/converter/saxml-script-parameter-fm.json). ``hrDrops`` /
+``saxmlDrops`` name what a case's line or export does not carry. Mirrors the
+webviewer ``kept-step-options-hr.test.ts``.
 Runs under pytest, or standalone.
 """
 
@@ -51,6 +54,10 @@ _CATALOG = {
 with open(os.path.join(REPO_ROOT, "agent", "fixtures", "converter",
                        "kept-step-options-fm.json"), encoding="utf-8") as _fh:
     CASES = json.load(_fh)["cases"]
+
+with open(os.path.join(REPO_ROOT, "agent", "fixtures", "converter",
+                       "saxml-script-parameter-fm.json"), encoding="utf-8") as _fh:
+    SCRIPT_PARAMETER_CASES = json.load(_fh)["cases"]
 
 
 def _shape(xml: str, drops: list[str] = ()) -> list:
@@ -105,6 +112,22 @@ def test_the_export_reads_as_filemakers_copy():
         drops = c.get("saxmlDrops", [])
         got = _shape(convert_step_with_catalog(entry, disabled, values, resolver), drops)
         assert got == _shape(c["xml"], drops), c["case"]
+
+
+def test_the_script_parameter_in_the_script_reference_is_read():
+    """The export nests the script parameter in ``<ScriptReference><repetition>``;
+    the read takes it and keeps the Script. With no Script FileMaker exports
+    neither, though the step keeps the parameter (the case's saxmlDrops)."""
+    assert len(SCRIPT_PARAMETER_CASES) == 4
+    for c in SCRIPT_PARAMETER_CASES:
+        step = ET.fromstring(c["saxml"])
+        entry = _CATALOG[step.get("name")]
+        disabled, values, resolver = read_saxml_step(entry, step)
+        drops = c.get("saxmlDrops", [])
+        xml = convert_step_with_catalog(entry, disabled, values, resolver)
+        assert _shape(xml, drops) == _shape(c["xml"], drops), c["case"]
+        if "Calculation" not in drops:
+            assert _line(xml) == _line(c["xml"]), c["case"]
 
 
 if __name__ == "__main__":

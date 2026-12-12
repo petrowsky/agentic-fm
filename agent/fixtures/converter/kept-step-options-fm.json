@@ -1,16 +1,12 @@
 {
- "provenance": "Steps pasted into FileMaker Pro 26.1.1 on macOS (Invoice Solution) and copied back (2026-12-07). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`, `saxml` the same step as FileMaker's Save a Copy as XML (Scripts catalog) exported it (the step's UUID, OwnerID, DDRREF, hash and index removed; Perform Semantic Find left out, its export is not decoded). FileMaker keeps Install OnTimer Script's and Configure Local Notification's script parameter (a <Calculation> beside the <Script>) and draws `Parameter:` only with a Script (and, for the notification, not under Action Clear); Insert Embedding and Perform Semantic Find keep <Parameters>, drawn `Parameters:`; Insert Embedding and Perform Find by Natural Language write <Option state=\"True\"> whenever <Parameters> is present; Perform Find by Natural Language keeps its template as <TemplateName> (a pasted <PromptTemplateName> is dropped) and draws it last. hrDrops / saxmlDrops name what a case's converter line or export does not carry (Elem = the top-level element, Elem@attr one attribute), each with its reason.",
+ "provenance": "Steps pasted into FileMaker Pro 26.1.1 on macOS (Invoice Solution) and copied back (2026-12-07). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`, `saxml` the same step as FileMaker's Save a Copy as XML (Scripts catalog) exported it (the step's UUID, OwnerID, DDRREF, hash and index removed; Perform Semantic Find left out, its export is not decoded). FileMaker keeps Install OnTimer Script's and Configure Local Notification's script parameter (a <Calculation> beside the <Script>; the export nests it in <ScriptReference><repetition>, and with no script, or under Action Clear, exports neither) and draws `Parameter:` only with a Script (and, for the notification, not under Action Clear); Insert Embedding and Perform Semantic Find keep <Parameters>, drawn `Parameters:`; Insert Embedding and Perform Find by Natural Language write <Option state=\"True\"> whenever <Parameters> is present; Perform Find by Natural Language keeps its template as <TemplateName> (a pasted <PromptTemplateName> is dropped) and draws it last. hrDrops / saxmlDrops name what a case's converter line or export does not carry (Elem = the top-level element, Elem@attr one attribute), each with its reason.",
  "cases": [
   {
    "case": "LCN1-queue-script-param",
    "xml": "<Step enable=\"True\" id=\"187\" name=\"Configure Local Notification\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"p\"]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script><Action value=\"Queue\"><Name><Calculation><![CDATA[\"n\"]]></Calculation></Name><Delay><Calculation><![CDATA[5]]></Calculation></Delay><Title><Calculation><![CDATA[\"t\"]]></Calculation></Title></Action></Step>",
    "fmLine": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: “Sandbox” ; Parameter: \"p\" ; Delay: 5 ; Title: \"t\" ]",
    "hr": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: \"Sandbox\" ; Parameter: \"p\" ; Delay: 5 ; Title: \"t\" ]",
-   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16492</Options><ParameterValues membercount=\"5\"><Parameter type=\"action\"><List name=\"Queue\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[\"p\"]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Delay\"><Calculation datatype=\"2\" position=\"3\"><Calculation><Text><![CDATA[5]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Title\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
-   "saxmlDrops": [
-    "Calculation"
-   ],
-   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16492</Options><ParameterValues membercount=\"5\"><Parameter type=\"action\"><List name=\"Queue\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[\"p\"]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Delay\"><Calculation datatype=\"2\" position=\"3\"><Calculation><Text><![CDATA[5]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Title\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
   },
   {
    "case": "LCN2-queue-param-no-script",
@@ -21,7 +17,7 @@
    "saxmlDrops": [
     "Calculation"
    ],
-   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+   "saxmlDropsWhy": "With no script FileMaker exports no ScriptReference, so no script parameter, although the step keeps the parameter."
   },
   {
    "case": "LCN3-clear-script-param",
@@ -33,7 +29,7 @@
     "Calculation",
     "Script"
    ],
-   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet. With Action Clear the export carries no ScriptReference although the step keeps its Script."
+   "saxmlDropsWhy": "With Action Clear the export carries no ScriptReference, so neither the Script nor its parameter, although the step keeps both."
   },
   {
    "case": "LCN4-queue-script-no-param",
@@ -47,11 +43,7 @@
    "xml": "<Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Interval><Calculation><![CDATA[10]]></Calculation></Interval><Calculation><![CDATA[Get ( RecordID )]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script></Step>",
    "fmLine": "Install OnTimer Script [ “Sandbox” ; Parameter: Get ( RecordID ) ; Interval: 10 ]",
    "hr": "Install OnTimer Script [ \"Sandbox\" ; Parameter: Get ( RecordID ) ; Interval: 10 ]",
-   "saxml": "<Step id=\"148\" name=\"Install OnTimer Script\" enable=\"True\"><Options>16448</Options><ParameterValues membercount=\"2\"><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[Get ( RecordID )]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
-   "saxmlDrops": [
-    "Calculation"
-   ],
-   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+   "saxml": "<Step id=\"148\" name=\"Install OnTimer Script\" enable=\"True\"><Options>16448</Options><ParameterValues membercount=\"2\"><Parameter type=\"ScriptReference\"><ScriptReference id=\"269\" name=\"Sandbox\" UUID=\"712910AD-650C-44E0-888F-F850795C1718\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[Get ( RecordID )]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
   },
   {
    "case": "OLT2-param-no-script",
@@ -62,7 +54,7 @@
    "saxmlDrops": [
     "Calculation"
    ],
-   "saxmlDropsWhy": "The export nests the script parameter in <ScriptReference><repetition><Calculation>, which the SaXML readers do not read yet."
+   "saxmlDropsWhy": "With no script FileMaker exports no ScriptReference, so no script parameter, although the step keeps the parameter."
   },
   {
    "case": "OLT3-script-no-param",

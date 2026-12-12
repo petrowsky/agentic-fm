@@ -1,0 +1,38 @@
+{
+ "provenance": "FileMaker Pro 26.1.1 (macOS), 2026-12-12: each step pasted into a script of Invoice Solution with the script parameter \"<case in lower case>\" and, but for M2, the script Testing; copied back (xml), the line FileMaker drew (fmLine), and FileMaker's Save a Copy as XML of the step (saxml; the step's UUID, OwnerID, DDRREF, hash and index removed). FileMaker exports the script parameter inside <Parameter type=\"ScriptReference\"><ScriptReference><repetition><Calculation>. saxmlDrops names what the export does not carry (Elem = the top-level element), with its reason.",
+ "cases": [
+  {
+   "case": "O1",
+   "xml": "<Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Interval><Calculation><![CDATA[10]]></Calculation></Interval><Calculation><![CDATA[\"o1\"]]></Calculation><Script id=\"263\" name=\"Testing\"></Script></Step>",
+   "fmLine": "Install OnTimer Script [ “Testing” ; Parameter: \"o1\" ; Interval: 10 ]",
+   "saxml": "<Step id=\"148\" name=\"Install OnTimer Script\" enable=\"True\"><Options>16448</Options><ParameterValues membercount=\"2\"><Parameter type=\"ScriptReference\"><ScriptReference id=\"263\" name=\"Testing\" UUID=\"06C48A7C-A69B-45A7-BE19-306452A91E75\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[\"o1\"]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "L1",
+   "xml": "<Step enable=\"True\" id=\"187\" name=\"Configure Local Notification\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"l1\"]]></Calculation><Script id=\"263\" name=\"Testing\"></Script><Action value=\"Queue\"><Name><Calculation><![CDATA[\"n\"]]></Calculation></Name><Delay><Calculation><![CDATA[5]]></Calculation></Delay><Title><Calculation><![CDATA[\"t\"]]></Calculation></Title></Action></Step>",
+   "fmLine": "Configure Local Notification [ Action: Queue ; Name: \"n\" ; Script: “Testing” ; Parameter: \"l1\" ; Delay: 5 ; Title: \"t\" ]",
+   "saxml": "<Step id=\"187\" name=\"Configure Local Notification\" enable=\"True\"><Options>16492</Options><ParameterValues membercount=\"5\"><Parameter type=\"action\"><List name=\"Queue\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"n\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"ScriptReference\"><ScriptReference id=\"263\" name=\"Testing\" UUID=\"06C48A7C-A69B-45A7-BE19-306452A91E75\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[\"l1\"]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"Delay\"><Calculation datatype=\"2\" position=\"3\"><Calculation><Text><![CDATA[5]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Title\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"t\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+  },
+  {
+   "case": "M1",
+   "xml": "<Step enable=\"True\" id=\"185\" name=\"Configure Region Monitor Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"m1\"]]></Calculation><Text></Text><Script id=\"263\" name=\"Testing\"></Script><MonitorType value=\"iBeacon\"><RangeName><Calculation><![CDATA[\"r\"]]></Calculation></RangeName><ProximityUUID><Calculation><![CDATA[\"u\"]]></Calculation></ProximityUUID></MonitorType></Step>",
+   "fmLine": "Configure Region Monitor Script [ Monitor: iBeacon ; Name: \"r\" ; Script: “Testing” ; Parameter: \"m1\" ; UUID: \"u\" ]",
+   "saxml": "<Step id=\"185\" name=\"Configure Region Monitor Script\" enable=\"True\"><Options>16708</Options><ParameterValues membercount=\"4\"><Parameter type=\"Monitor\"><List name=\"iBeacon\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"r\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"ScriptReference\"><ScriptReference id=\"263\" name=\"Testing\" UUID=\"06C48A7C-A69B-45A7-BE19-306452A91E75\"><repetition><Calculation datatype=\"1\" position=\"0\"><Calculation><Text><![CDATA[\"m1\"]]></Text></Calculation></Calculation></repetition></ScriptReference></Parameter><Parameter type=\"UUID\"><Calculation datatype=\"2\" position=\"5\"><Calculation><Text><![CDATA[\"u\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Text"
+   ],
+   "saxmlDropsWhy": "FileMaker's copy holds an empty <Text>, which the export does not carry."
+  },
+  {
+   "case": "M2",
+   "xml": "<Step enable=\"True\" id=\"185\" name=\"Configure Region Monitor Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"m2\"]]></Calculation><Text></Text><MonitorType value=\"iBeacon\"><RangeName><Calculation><![CDATA[\"r\"]]></Calculation></RangeName><ProximityUUID><Calculation><![CDATA[\"u\"]]></Calculation></ProximityUUID></MonitorType></Step>",
+   "fmLine": "Configure Region Monitor Script [ Monitor: iBeacon ; Name: \"r\" ; UUID: \"u\" ]",
+   "saxml": "<Step id=\"185\" name=\"Configure Region Monitor Script\" enable=\"True\"><Options>16644</Options><ParameterValues membercount=\"3\"><Parameter type=\"Monitor\"><List name=\"iBeacon\" value=\"0\"></List></Parameter><Parameter type=\"Name\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"r\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"UUID\"><Calculation datatype=\"2\" position=\"5\"><Calculation><Text><![CDATA[\"u\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+   "saxmlDrops": [
+    "Calculation",
+    "Text"
+   ],
+   "saxmlDropsWhy": "With no script FileMaker exports no ScriptReference and no parameter, although the step keeps the parameter; the copy's empty <Text> is not exported."
+  }
+ ]
+}
