@@ -40,6 +40,9 @@ Notes:
       step with a stderr warning, never as the step.
 """
 
+from __future__ import annotations
+
+
 import os
 import sys
 import xml.etree.ElementTree as ET
