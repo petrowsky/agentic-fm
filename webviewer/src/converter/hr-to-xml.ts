@@ -6,11 +6,12 @@
 
 import { parseScript, parseLine } from './parser';
 import { getHrToXmlConverter, stepOpen, stepSelfClose, cdata, escXml } from './step-registry';
-import type { IdResolver } from './id-resolver';
+import type { IdResolver, ConversionRosters } from './id-resolver';
 import { createIdResolver } from './id-resolver';
 import type { FMContext } from '@/context/types';
 import type { StepCatalogEntry } from './catalog-types';
 import { registerCatalogConverters } from './catalog-converter';
+import { StepRefusedError } from './catalog-emit';
 import { initGrammar } from './catalog-grammar';
 
 // Control-flow hand-coders (the sanctioned catalog exception) — side-effect
@@ -42,12 +43,20 @@ export interface ConversionError {
 
 /**
  * Convert human-readable FileMaker script text to fmxmlsnippet XML.
+ *
+ * `rosters` are the target file's objects per catalog `rosterKind`
+ * (`baseTableRoster`); a `refuseUnknownName` reference a complete roster lacks is
+ * an error, and the step is not emitted.
  */
-export function hrToXml(hrText: string, context?: FMContext | null): ConversionResult {
+export function hrToXml(
+  hrText: string,
+  context?: FMContext | null,
+  rosters?: ConversionRosters | null,
+): ConversionResult {
   // Trim trailing blank lines so they don't produce extra empty comments
   const trimmedText = hrText.replace(/\n+$/, '');
   const lines = parseScript(trimmedText);
-  const resolver = createIdResolver(context ?? null);
+  const resolver = createIdResolver(context ?? null, rosters ?? null);
   const errors: ConversionError[] = [];
   const parseWarnings: ConversionError[] = [];
   const stepXmls: string[] = [];
@@ -99,12 +108,17 @@ export function hrToXml(hrText: string, context?: FMContext | null): ConversionR
       try {
         stepXmls.push(converter.toXml(line, resolver));
       } catch (err) {
+        // A refused step would paste wrong (a reference FileMaker would swap for
+        // a live default, a menu value it would draw blank): the step is left
+        // out, never emitted.
+        const refused = err instanceof StepRefusedError;
         errors.push({
           line: line.lineNumber,
-          message: `Error converting "${line.stepName}": ${err}`,
+          message: refused ? err.message : `Error converting "${line.stepName}": ${err}`,
         });
         // Emit a comment with the error
-        stepXmls.push(unknownStepXml(line.stepName, line.raw.trim(), !line.disabled));
+        stepXmls.push(unknownStepXml(line.stepName, line.raw.trim(), !line.disabled,
+          refused ? 'NOT CONVERTED' : 'UNKNOWN STEP'));
       }
     } else {
       // Unknown step — emit as comment placeholder
@@ -137,12 +151,15 @@ export function hrToXml(hrText: string, context?: FMContext | null): ConversionR
 }
 
 /** Generate a comment step for unrecognized steps */
-function unknownStepXml(stepName: string, rawText: string, enabled: boolean): string {
+function unknownStepXml(stepName: string, rawText: string, enabled: boolean,
+  tag = 'UNKNOWN STEP'): string {
   return [
     stepOpen('# (comment)', enabled),
-    `    <Text>[UNKNOWN STEP: ${escXml(stepName)}] ${escXml(rawText)}</Text>`,
+    `    <Text>[${tag}: ${escXml(stepName)}] ${escXml(rawText)}</Text>`,
     '  </Step>',
   ].join('\n');
 }
 
 export { createIdResolver };
+export { baseTableRoster } from './id-resolver';
+export type { ConversionRosters } from './id-resolver';

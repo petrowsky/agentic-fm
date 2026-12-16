@@ -3,12 +3,11 @@
   <Step enable="True" id="6" name="Go to Layout">
     <LayoutDestination value="SelectedLayout"/>
     <Layout id="0" name=""/>
-    <Animation value=""/>
   </Step>
 </fmxmlsnippet>
 <!-- LayoutDestination enumeration: "SelectedLayout" specifies layout by name from list; "OriginalLayout" uses active layout when script initiated (HR: original layout); "LayoutNameByCalc" specifies formula whose result is valid layout name; "LayoutNumberByCalc" specifies formula whose result is valid layout number (layout numbers correspond to order of layouts in file). -->
 <!-- The two by-calculation values were written here as "LayoutNameByCalculation"/"LayoutNumberByCalculation", which came from the help text rather than from FileMaker. Pro 26.0.1 discards both spellings and re-serializes SelectedLayout; the short forms above survive. It also discards "CurrentLayout", which is legal on Go to Related Record and Go to List of Records but not on this step. -->
-<!-- Animation value: specifies animation for switching to new layout (FileMaker Go only). -->
+<!-- Animation value: "SlideFromLeft" | "SlideFromRight" | "SlideFromBottom" | "SlideToLeft" | "SlideToRight" | "SlideToBottom" | "FlipFromLeft" | "FlipFromRight" | "ZoomIn" | "ZoomOut" | "CrossDissolve" (HR label, e.g. Animation: Slide in from Left). Specifies animation for switching to new layout (FileMaker Go only). With no animation FileMaker writes no Animation element and draws Animation: None; a pasted "None" or empty value is dropped (FileMaker Pro 26.1.1). -->
 <!-- Required: LayoutDestination. -->
 <!-- Optional: Layout (for SelectedLayout; layout id and name), Animation (FileMaker Go only). -->
 <!-- Switches to the specified layout. Useful to ensure user starts with correct layout displayed when script begins. -->

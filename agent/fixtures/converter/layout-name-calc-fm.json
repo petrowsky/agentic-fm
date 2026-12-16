@@ -1,0 +1,148 @@
+{
+  "_doc": [
+    "Go to Layout, Go to List of Records, Go to Related Record and New Window, one step per layout target, pasted into a script of the Invoice Solution sample file on FileMaker Pro 26.1.1 and copied back (fm), with the line the Script Workspace draws (fmLine), 2026-11-28.",
+    "Targets: sel = the named layout Invoices Details (id 34); lit = the calculation \"Invoices Details\"; fn = Get ( LayoutName ); fld = the field Invoices::Status; cat = \"Invoices\" & \" Details\"; num = layout number 2; qvar = the calculation \"$t\". FileMaker draws every calculation bare, and a named layout curly-quoted with its table occurrence."
+  ],
+  "cases": [
+    {
+      "id": "GTL-sel",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+      "fmLine": "Go to Layout [ “Invoices Details” (Invoices) ; Animation: None ]"
+    },
+    {
+      "id": "GTL-lit",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Layout [ \"Invoices Details\" ; Animation: None ]"
+    },
+    {
+      "id": "GTL-fn",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Get ( LayoutName )]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Layout [ Get ( LayoutName ) ; Animation: None ]"
+    },
+    {
+      "id": "GTL-fld",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Invoices::Status]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Layout [ Invoices::Status ; Animation: None ]"
+    },
+    {
+      "id": "GTL-cat",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices\" & \" Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Layout [ \"Invoices\" & \" Details\" ; Animation: None ]"
+    },
+    {
+      "id": "GTL-num",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNumberByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[2]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Layout [ 2 ; Animation: None ]"
+    },
+    {
+      "id": "GTL-qvar",
+      "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"$t\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Layout [ \"$t\" ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-sel",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: “Invoices Details” (Invoices) ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-lit",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: \"Invoices Details\" ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-fn",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Get ( LayoutName )]]></Calculation></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: Get ( LayoutName ) ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-fld",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Invoices::Status]]></Calculation></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: Invoices::Status ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-cat",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices\" & \" Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: \"Invoices\" & \" Details\" ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-num",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNumberByCalc\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[2]]></Calculation></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: 2 ; Animation: None ]"
+    },
+    {
+      "id": "GTLR-qvar",
+      "fm": "<Step enable=\"True\" id=\"228\" name=\"Go to List of Records\"><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><RowList><Calculation><![CDATA[\"1\"]]></Calculation></RowList><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"$t\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to List of Records [ List of record IDs: \"1\" ; Using layout: \"$t\" ; Animation: None ]"
+    },
+    {
+      "id": "GTRR-sel",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ]"
+    },
+    {
+      "id": "GTRR-lit",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: \"Invoices Details\" ]"
+    },
+    {
+      "id": "GTRR-fn",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Get ( LayoutName )]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: Get ( LayoutName ) ]"
+    },
+    {
+      "id": "GTRR-fld",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Invoices::Status]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: Invoices::Status ]"
+    },
+    {
+      "id": "GTRR-cat",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices\" & \" Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: \"Invoices\" & \" Details\" ]"
+    },
+    {
+      "id": "GTRR-num",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"LayoutNumberByCalc\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"0\" name=\"\"><Calculation><![CDATA[2]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: 2 ]"
+    },
+    {
+      "id": "GTRR-qvar",
+      "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"$t\"]]></Calculation></Layout></Step>",
+      "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: \"$t\" ]"
+    },
+    {
+      "id": "NW-sel",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: “Invoices Details” (Invoices) ]"
+    },
+    {
+      "id": "NW-lit",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: \"Invoices Details\" ]"
+    },
+    {
+      "id": "NW-fn",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Get ( LayoutName )]]></Calculation></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: Get ( LayoutName ) ]"
+    },
+    {
+      "id": "NW-fld",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[Invoices::Status]]></Calculation></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: Invoices::Status ]"
+    },
+    {
+      "id": "NW-cat",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices\" & \" Details\"]]></Calculation></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: \"Invoices\" & \" Details\" ]"
+    },
+    {
+      "id": "NW-num",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNumberByCalc\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[2]]></Calculation></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: 2 ]"
+    },
+    {
+      "id": "NW-qvar",
+      "fm": "<Step enable=\"True\" id=\"122\" name=\"New Window\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Name><Calculation><![CDATA[\"w\"]]></Calculation></Name><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"$t\"]]></Calculation></Layout></Step>",
+      "fmLine": "New Window [ Style: Document ; Name: \"w\" ; Using layout: \"$t\" ]"
+    }
+  ]
+}

@@ -4,10 +4,12 @@
     <Interval>
       <Calculation><![CDATA[10 // Number of seconds]]></Calculation>
     </Interval>
-    <Script id="0" name=""/>
+    <Calculation><![CDATA[Get ( RecordID )]]></Calculation>
+    <Script id="0" name="Refresh Dashboard"/>
   </Step>
 </fmxmlsnippet>
-<!-- Optional: Interval (wrapper around Calculation), Script. -->
-<!-- Omitting both Script and Interval clears any active timer. -->
-<!-- XML element order: Interval before Script (opposite of HR display order). -->
+<!-- Optional: Interval (wrapper around Calculation), the script parameter (a bare Calculation, HR "Parameter"), Script. -->
+<!-- Omitting both Script and Interval clears any active timer. With no script, write no Script element: FileMaker keeps <Script id="0" name=""/> as a missing script and draws <unknown>. -->
+<!-- FileMaker draws the parameter only with a Script: Install OnTimer Script [ “Refresh Dashboard” ; Parameter: Get ( RecordID ) ; Interval: 10 ]. -->
+<!-- XML element order: Interval, parameter, Script (opposite of HR display order). -->
 <!-- See https://help.claris.com/en/pro-help/content/install-ontimer-script.html -->

@@ -23,7 +23,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 CATALOG = os.path.join(REPO_ROOT, "agent", "catalogs", "step-catalog-en.json")
 CORPUS = os.path.join(REPO_ROOT, "agent", "snippet_examples", "steps")
 
-ENTRIES = {e.name: e for e in G.load_catalog(CATALOG)}
+ENTRIES = G.StepIndex(G.load_catalog(CATALOG))
 
 
 def _load_step(path):
@@ -53,9 +53,9 @@ def test_engine_renders_whole_corpus_without_error():
         name = step.get("name", "")
         entry = ENTRIES.get(name)
         assert entry is not None, f"no catalog entry for {name!r}"
-        G.render_step_hr(entry, step)  # must not raise for any of the 216
+        G.render_step_hr(entry, step)  # must not raise for any of the 218
         n += 1
-    assert n == 216, f"expected 216 corpus steps, rendered {n}"
+    assert n == 218, f"expected 218 corpus steps, rendered {n}"
 
 
 def test_inverted_hr_boolean():
@@ -94,9 +94,11 @@ def test_parent_element_descent_reveals_nested_named_calcs():
 
 def test_empty_reference_token_omitted():
     # An empty script reference contributes no token (current renderer emits '""').
-    out = _render("Install OnTimer Script")
+    # The corpus Configure Local Notification holds <Script id="0" name=""/>.
+    out = _render("Configure Local Notification")
     assert '""' not in out
-    assert out.startswith("Install OnTimer Script [ Interval:")
+    assert out.startswith("Configure Local Notification [ Action: Queue ; Name:")
+    assert "Script:" not in out
 
 
 def test_flag_boolean_normalized_to_boolean():

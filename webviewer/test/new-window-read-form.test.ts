@@ -50,10 +50,9 @@ describe('New Window read form', () => {
       const hr = xmlToHr('<fmxmlsnippet type="FMObjectList">' + c.fm + '</fmxmlsnippet>');
       expect(hr, c.id).toContain('Using layout: ');
       expect(hr, c.id).not.toContain('; Layout: ');
-      let want = layoutOf(c.fm);
-      // A quoted literal name calculation prints as a named layout (the same layout opens).
-      if (c.id === 'NAMECALC-LIT') want = ['SelectedLayout', 'Dashboard'];
-      expect(layoutOf(hrToXml(hr.trim()).xml), c.id).toEqual(want);
+      // A quoted literal name calculation keeps its destination through the
+      // `by name:` keyword.
+      expect(layoutOf(hrToXml(hr.trim()).xml), c.id).toEqual(layoutOf(c.fm));
     }
   });
 });

@@ -1,0 +1,53 @@
+{
+  "provenance": "Print PDF steps pasted into FileMaker Pro 26.0.3 on macOS (one paste, one copy-back, 2026-11-19). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`. FileMaker has no source discriminator for Print PDF: it keeps a source container (<Text/><Field>$c</Field>, or a field reference) beside or without a path, draws `From: File` while a path is stored and `From: Source ; Source: …` otherwise. The converter's line carries both so the step converts back to what FileMaker stored.",
+  "cases": [
+    {
+      "case": "src-off",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><Text></Text><Field>$c</Field></Step>",
+      "fmLine": "Print PDF [ From: Source ; Source: $c ; With dialog: Off ]",
+      "hr": "Print PDF [ Source: $c ; With dialog: Off ]"
+    },
+    {
+      "case": "src-on",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"False\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><Text></Text><Field>$c</Field></Step>",
+      "fmLine": "Print PDF [ From: Source ; Source: $c ; With dialog: On ]",
+      "hr": "Print PDF [ Source: $c ; With dialog: On ]"
+    },
+    {
+      "case": "path-src-off",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><UniversalPathList>file:dir/a.txt</UniversalPathList><Text></Text><Field>$c</Field></Step>",
+      "fmLine": "Print PDF [ From: File ; “a.txt” ; With dialog: Off ]",
+      "hr": "Print PDF [ “file:dir/a.txt” ; Source: $c ; With dialog: Off ]"
+    },
+    {
+      "case": "path-off",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><UniversalPathList>file:dir/a.txt</UniversalPathList></Step>",
+      "fmLine": "Print PDF [ From: File ; “a.txt” ; With dialog: Off ]",
+      "hr": "Print PDF [ “file:dir/a.txt” ; With dialog: Off ]"
+    },
+    {
+      "case": "path-on",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"False\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><UniversalPathList>file:dir/a.txt</UniversalPathList></Step>",
+      "fmLine": "Print PDF [ From: File ; “a.txt” ; With dialog: On ]",
+      "hr": "Print PDF [ “file:dir/a.txt” ; With dialog: On ]"
+    },
+    {
+      "case": "fld-off",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field></Step>",
+      "fmLine": "Print PDF [ From: Source ; Source: Invoices::Description ; With dialog: Off ]",
+      "hr": "Print PDF [ Source: Invoices::Description ; With dialog: Off ]"
+    },
+    {
+      "case": "path-fld-off",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><UniversalPathList>file:dir/a.txt</UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field></Step>",
+      "fmLine": "Print PDF [ From: File ; “a.txt” ; With dialog: Off ]",
+      "hr": "Print PDF [ “file:dir/a.txt” ; Source: Invoices::Description ; With dialog: Off ]"
+    },
+    {
+      "case": "none-off",
+      "xml": "<Step enable=\"True\" id=\"242\" name=\"Print PDF\"><NoInteract state=\"True\"></NoInteract><Option state=\"False\"></Option><UsePrintOptionsFromEnabled state=\"False\"></UsePrintOptionsFromEnabled><SavePrintOptionsToEnabled state=\"False\"></SavePrintOptionsToEnabled><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore></Step>",
+      "fmLine": "Print PDF [ From: Source ; With dialog: Off ]",
+      "hr": "Print PDF [ With dialog: Off ]"
+    }
+  ]
+}

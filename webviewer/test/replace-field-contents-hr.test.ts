@@ -7,7 +7,10 @@
  * in every With mode. The catalog models it as a flagStyle projection of the
  * SerialNumbers group's PerformAutoEnter, gated on Restore, so XML -> HR prints
  * the token when FileMaker does and HR -> XML of FileMaker's line writes
- * PerformAutoEnter False and derives Restore True from it.
+ * PerformAutoEnter False and derives Restore True from it. The serial number
+ * options FileMaker keeps but never draws print only in the converter's HR, as
+ * `Serial number options: …` under Serial numbers, so the HR is FileMaker's line
+ * plus that token.
  *
  * The cases in agent/fixtures/converter/replace-field-contents-fm-lines.json were
  * pasted into FileMaker Pro 26.0.3 and read back. Mirrors
@@ -63,9 +66,30 @@ function lineState(s: Element): Record<string, string> {
   };
 }
 
+// The serial number options FileMaker keeps but never draws: the converter's HR
+// prints them (fmLineHidden), FileMaker's line does not.
+const OPTIONS = / ; Serial number options: [^;\]]*?(?= ;| \])/g;
+const SERIAL_DEFAULTS: Record<string, string> = {
+  PerformAutoEnter: 'False', UpdateEntryOptions: 'False', increment: '0', InitialValue: '', UseEntryOptions: 'False',
+};
+
+// Whether the converter's HR prints the serial number options: under Serial
+// numbers, when the group is not at its catalog defaults.
+function printsOptions(s: Element): boolean {
+  const sn = child(s, 'SerialNumbers');
+  return child(s, 'With')?.getAttribute('value') === 'SerialNumbers' && sn !== null
+    && Object.entries(SERIAL_DEFAULTS).some(([k, v]) => sn.getAttribute(k) !== v);
+}
+
 describe('Replace Field Contents: Skip auto-enter options', () => {
-  it('XML -> HR prints FileMaker\'s line', () => {
-    for (const c of CASES) expect(xmlToHr(snippet(c.xml)).trim(), c.id).toBe(c.fmLine);
+  it('XML -> HR is FileMaker\'s line plus the options it never draws', () => {
+    for (const c of CASES) {
+      const line = xmlToHr(snippet(c.xml)).trim();
+      const found = line.match(OPTIONS) ?? [];
+      expect(found.length, `${c.id}: ${line}`).toBe(printsOptions(stepOf(c.xml)) ? 1 : 0);
+      if (found.length > 0 && line.includes(TOKEN)) expect(line, c.id).toContain(`${found[0]} ; ${TOKEN}`);
+      expect(line.replace(OPTIONS, ''), c.id).toBe(c.fmLine);
+    }
   });
 
   it('FileMaker\'s line converts back to the state it shows', () => {

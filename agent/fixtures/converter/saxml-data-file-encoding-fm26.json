@@ -1,0 +1,54 @@
+{
+  "_doc": [
+    "FileMaker Pro 26.0.3, 2026-11-19: each case is one Read from Data File / Write to Data File step pasted, copied back (fm) and exported with Save a Copy as XML (saxml, whitespace between elements and the DDRREF chunk references removed).",
+    "R1/R2/R3: Read as UTF-16 / UTF-8 / Bytes. W1T/W1F/W2T/W2F: Write as UTF-16 / UTF-8 with Append line feed True / False. R0/W0 repeat R3/W2F: written without a DataSourceType, which was filled with the catalog default before the paste.",
+    "The export keeps the encoding as a bare <Encoding type name> under <ParameterValues>, outside every <Parameter>; type is DataSourceType's value."
+  ],
+  "cases": [
+    {
+      "id": "R1",
+      "saxml": "<Step index=\"1\" id=\"193\" name=\"Read from Data File\" enable=\"True\"><UUID>D70090EC-5DD9-40F9-BF0E-A6DBDB04862D</UUID><OwnerID></OwnerID><Options>49159</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></Parameter><Parameter type=\"size\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$r1\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"1\" name=\"UTF-16\"></Encoding></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"193\" name=\"Read from Data File\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"1\"></DataSourceType><Calculation><![CDATA[1]]></Calculation><Text></Text><Field>$r1</Field><Count><Calculation><![CDATA[10]]></Calculation></Count></Step>"
+    },
+    {
+      "id": "R2",
+      "saxml": "<Step index=\"3\" id=\"193\" name=\"Read from Data File\" enable=\"True\"><UUID>3FD47864-4A60-4529-88B8-B8F235B4EB0D</UUID><OwnerID></OwnerID><Options>49159</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[2]]></Text></Calculation></Calculation></Parameter><Parameter type=\"size\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$r2\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"2\" name=\"UTF-8\"></Encoding></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"193\" name=\"Read from Data File\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"2\"></DataSourceType><Calculation><![CDATA[2]]></Calculation><Text></Text><Field>$r2</Field><Count><Calculation><![CDATA[10]]></Calculation></Count></Step>"
+    },
+    {
+      "id": "R3",
+      "saxml": "<Step index=\"5\" id=\"193\" name=\"Read from Data File\" enable=\"True\"><UUID>6B9673D1-2CC0-44EB-9DA2-B47BE59D2913</UUID><OwnerID></OwnerID><Options>49159</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[3]]></Text></Calculation></Calculation></Parameter><Parameter type=\"size\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$r3\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"3\" name=\"Bytes\"></Encoding></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"193\" name=\"Read from Data File\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"3\"></DataSourceType><Calculation><![CDATA[3]]></Calculation><Text></Text><Field>$r3</Field><Count><Calculation><![CDATA[10]]></Calculation></Count></Step>"
+    },
+    {
+      "id": "R0",
+      "saxml": "<Step index=\"7\" id=\"193\" name=\"Read from Data File\" enable=\"True\"><UUID>D7765D13-8DAB-4B2F-BD8D-133B3CAEAF0F</UUID><OwnerID></OwnerID><Options>49159</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[4]]></Text></Calculation></Calculation></Parameter><Parameter type=\"size\"><Calculation datatype=\"2\" position=\"1\"><Calculation><Text><![CDATA[10]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$r4\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"3\" name=\"Bytes\"></Encoding></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"193\" name=\"Read from Data File\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"3\"></DataSourceType><Calculation><![CDATA[4]]></Calculation><Text></Text><Field>$r4</Field><Count><Calculation><![CDATA[10]]></Calculation></Count></Step>"
+    },
+    {
+      "id": "W1T",
+      "saxml": "<Step index=\"9\" id=\"192\" name=\"Write to Data File\" enable=\"True\"><UUID>3CC19EB6-A1A9-452F-A728-540683F6E502</UUID><OwnerID></OwnerID><Options>16903</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[11]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$w11\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"1\" name=\"UTF-16\"></Encoding><Parameter type=\"Boolean\"><Boolean type=\"Append line feed\" id=\"512\" value=\"True\"></Boolean></Parameter></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"192\" name=\"Write to Data File\"><AppendLineFeed state=\"True\"></AppendLineFeed><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"1\"></DataSourceType><Calculation><![CDATA[11]]></Calculation><Text></Text><Field>$w11</Field></Step>"
+    },
+    {
+      "id": "W1F",
+      "saxml": "<Step index=\"11\" id=\"192\" name=\"Write to Data File\" enable=\"True\"><UUID>48CA8B7E-3DC0-4EE7-B827-F862864D1A41</UUID><OwnerID></OwnerID><Options>16391</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[12]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$w12\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"1\" name=\"UTF-16\"></Encoding><Parameter type=\"Boolean\"><Boolean type=\"Append line feed\" id=\"512\" value=\"False\"></Boolean></Parameter></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"192\" name=\"Write to Data File\"><AppendLineFeed state=\"False\"></AppendLineFeed><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"1\"></DataSourceType><Calculation><![CDATA[12]]></Calculation><Text></Text><Field>$w12</Field></Step>"
+    },
+    {
+      "id": "W2T",
+      "saxml": "<Step index=\"13\" id=\"192\" name=\"Write to Data File\" enable=\"True\"><UUID>44C3FBF9-F775-4BC9-9E6F-21AD89305277</UUID><OwnerID></OwnerID><Options>16903</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[13]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$w13\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"2\" name=\"UTF-8\"></Encoding><Parameter type=\"Boolean\"><Boolean type=\"Append line feed\" id=\"512\" value=\"True\"></Boolean></Parameter></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"192\" name=\"Write to Data File\"><AppendLineFeed state=\"True\"></AppendLineFeed><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"2\"></DataSourceType><Calculation><![CDATA[13]]></Calculation><Text></Text><Field>$w13</Field></Step>"
+    },
+    {
+      "id": "W2F",
+      "saxml": "<Step index=\"15\" id=\"192\" name=\"Write to Data File\" enable=\"True\"><UUID>0A0C7737-1EF0-462A-9EA7-90ABAE8F187D</UUID><OwnerID></OwnerID><Options>16391</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[14]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$w14\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"2\" name=\"UTF-8\"></Encoding><Parameter type=\"Boolean\"><Boolean type=\"Append line feed\" id=\"512\" value=\"False\"></Boolean></Parameter></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"192\" name=\"Write to Data File\"><AppendLineFeed state=\"False\"></AppendLineFeed><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"2\"></DataSourceType><Calculation><![CDATA[14]]></Calculation><Text></Text><Field>$w14</Field></Step>"
+    },
+    {
+      "id": "W0",
+      "saxml": "<Step index=\"17\" id=\"192\" name=\"Write to Data File\" enable=\"True\"><UUID>51AB7584-3712-4310-A576-C5D4EAB8B10B</UUID><OwnerID></OwnerID><Options>16391</Options><ParameterValues membercount=\"3\"><Parameter type=\"id\"><Calculation datatype=\"2\" position=\"0\"><Calculation><Text><![CDATA[15]]></Text></Calculation></Calculation></Parameter><Parameter type=\"Target\"><Variable value=\"$w15\"><repetition><Calculation datatype=\"1\" position=\"32\"><Calculation><Text><![CDATA[1]]></Text></Calculation></Calculation></repetition></Variable></Parameter><Encoding type=\"2\" name=\"UTF-8\"></Encoding><Parameter type=\"Boolean\"><Boolean type=\"Append line feed\" id=\"512\" value=\"False\"></Boolean></Parameter></ParameterValues></Step>",
+      "fm": "<Step enable=\"True\" id=\"192\" name=\"Write to Data File\"><AppendLineFeed state=\"False\"></AppendLineFeed><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><DataSourceType value=\"2\"></DataSourceType><Calculation><![CDATA[15]]></Calculation><Text></Text><Field>$w15</Field></Step>"
+    }
+  ]
+}

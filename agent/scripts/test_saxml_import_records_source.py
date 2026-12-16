@@ -2,16 +2,19 @@
 """test_saxml_import_records_source.py — the Save as XML reading of Import Records.
 
 Each case in ``agent/fixtures/converter/saxml-import-records-source-fm26.json`` is
-one Import Records step pasted into FileMaker Pro 26.0.3, copied back (``fm``) and
-exported with Save a Copy as XML (``saxml``). The reader must turn the export into
+one Import Records step pasted into FileMaker Pro 26.0.3 (or, for the ``DLG-``
+cases, made in its Specify File and Specify XML and XSL Options dialogs), copied
+back (``fm``) and exported with Save a Copy as XML (``saxml``). The reader must turn the export into
 FileMaker's copy of the same step: the data source kind, the source Profile (file
 format, delimiter, field-name row, XML and XSL sources), the path, the target
 table, the character set, the import action, KeepOriginalData and
 AddRemainingRecords. The field mapping is left out of both sides.
 
 Two things the export does not carry are refused rather than guessed: an XML file
-source (FileMaker exports the step's path list in its place) and a source given
-without a format (the export has no data source for it). One value is not
+source given without a path list (FileMaker exports the step's path list, never
+its ``<XMLFile>``) and a source given without a format (the export has no data
+source for it). An XML file source with a path list reads as the dialog writes
+it: the path list, and the first path's file name as ``<XMLFile>``. One value is not
 exported and takes the catalog default: the delimiter of a source whose
 IsPredefined is unset (-1), which FileMaker neither draws nor uses. Runs under
 pytest, or standalone.
@@ -47,12 +50,19 @@ _ENTRY = next(e for e in load_catalog(
     os.path.join(REPO_ROOT, "agent", "catalogs", "step-catalog-en.json"))
     if e.name == "Import Records")
 
-# Not decodable from the export (fail loud): an XML file source, and a source
-# FileMaker exports no data source for (a path or folder given without a format).
-_XML_FILE = {"XF-XSF", "XF-XSH", "XFP-XSFP", "XF-RESTOREOFF", "XF-OPTS", "XF-WITHUPL",
-             "XF-NOTABLE", "XF-FIELDS4", "X-EMPTYXSL", "XF-RESTOREOFF-BARE",
-             "R2-XUPL", "R2-XUPL-XSL", "R2-XML-PRE"}
+# Not decodable from the export (fail loud): an XML file source given without a path
+# list, and a source FileMaker exports no data source for (a path or folder given
+# without a format).
+_XML_FILE = {"XF-XSF", "XF-XSH", "XFP-XSFP", "XF-RESTOREOFF", "XF-OPTS",
+             "XF-NOTABLE", "XF-FIELDS4", "X-EMPTYXSL", "XF-RESTOREOFF-BARE"}
 _SOURCE_NOT_EXPORTED = {"F-PATH", "F-CORPUS", "FOLDER-BARE", "F-MERG"}
+# Pasted with a path list beside an <XMLFile> FileMaker does not export: the export
+# is that of a dialog-made step with the same path list, and reads as one.
+_XML_FILE_PASTED_WITH_PATHS = {"XF-WITHUPL", "R2-XUPL", "R2-XUPL-XSL", "R2-XML-PRE"}
+# Made in FileMaker's dialogs (DLG-): read back exactly, outside the <ImportOptions>
+# and <Table> the converter writes at their defaults for a step that has none.
+_DIALOG = {"DLG-XMLFILE", "DLG-FILE2", "DLG-XML2", "DLG-XMLVAR"}
+_NOT_COMPARED = _XML_FILE | _SOURCE_NOT_EXPORTED | _XML_FILE_PASTED_WITH_PATHS | _DIALOG
 
 
 def _decode(case_id: str) -> str:
@@ -80,12 +90,12 @@ def _norm(xml: str, *, unset_delimiter: bool = False) -> tuple:
 
 
 def test_fixture_holds_every_case():
-    assert len(_CASES) == 53
-    assert (_XML_FILE | _SOURCE_NOT_EXPORTED) <= set(_CASES)
+    assert len(_CASES) == 57
+    assert _NOT_COMPARED <= set(_CASES)
 
 
 def test_export_reads_as_filemakers_copy():
-    decoded = [c for c in _CASES if c not in _XML_FILE | _SOURCE_NOT_EXPORTED]
+    decoded = [c for c in _CASES if c not in _NOT_COMPARED]
     assert len(decoded) == 36
     for case_id in decoded:
         got, fm = _decode(case_id), _CASES[case_id]["fm"]
@@ -95,21 +105,43 @@ def test_export_reads_as_filemakers_copy():
 def test_only_an_unset_delimiter_differs():
     """Outside the unexported delimiter the copy is matched exactly; with a
     predefined (1) or set (0) IsPredefined the delimiter is read too."""
-    exact = {c for c in _CASES if c not in _XML_FILE | _SOURCE_NOT_EXPORTED
+    exact = {c for c in _CASES if c not in _NOT_COMPARED
              and _norm(_decode(c)) == _norm(_CASES[c]["fm"])}
     assert {"R2-PRE0", "R2-PRE1", "R2-PRETAB", "XH-NO", "XC-XSC", "XH-XSC", "FOLDER",
             "F-NOPATH", "X-BLANKTYPE", "R2-FOLDER-PATH", "F-XLSX", "F-DBF"} <= exact
     assert ';' in _decode("R2-PRE0") and 'IsPredefined="0"' in _decode("R2-PRE0")
 
 
-def test_xml_file_source_is_refused():
+def test_xml_file_source_without_paths_is_refused():
     for case_id in sorted(_XML_FILE):
         try:
             _decode(case_id)
         except UnsupportedSaXML as ex:
             assert "does not export an XML file source" in str(ex), case_id
         else:
-            raise AssertionError(f"{case_id}: an XML file source was read")
+            raise AssertionError(f"{case_id}: an XML file source with no path list was read")
+
+
+def test_dialog_made_steps_read_as_filemakers_copy():
+    """A step made in FileMaker's dialogs reads as its copy: an XML file source's
+    path list and first file name, an XSL path list and a two-path file source, each
+    list ``;``-separated as the dialog stores it."""
+    for case_id in sorted(_DIALOG):
+        got = re.sub(r"<ImportOptions\b[^>]*/>|<Table\b[^>]*/>", "", _decode(case_id))
+        assert _norm(got) == _norm(_CASES[case_id]["fm"]), case_id
+
+
+def test_xml_file_source_pasted_with_paths_reads_as_the_dialog_writes_it():
+    """The export of a pasted <XMLFile> beside a path list is the export of a
+    dialog-made step with that list, so it reads as that step (FileMaker's copy of
+    the pasted step keeps an <XMLFile> the export never carries)."""
+    want = {"XF-WITHUPL": ("$stray", "$stray"), "R2-XUPL": ("$u1", "$u1"),
+            "R2-XML-PRE": ("$u3", "$u3"), "R2-XUPL-XSL": ("u2.xml", "$u2\nfile:u2.xml")}
+    for case_id, (xml_file, paths) in want.items():
+        out = _decode(case_id)
+        assert f"<XMLFile>{xml_file}</XMLFile>" in out, (case_id, out)
+        upl = re.search(r"<UniversalPathList>(.*?)</UniversalPathList>", out, re.S)
+        assert upl and upl.group(1).replace("&#10;", "\n") == paths, (case_id, out)
 
 
 def test_source_the_export_lacks_is_refused():
@@ -133,16 +165,16 @@ def test_every_character_set_and_action():
     assert '<Table id="0" name="Invoices"/>' in _decode("F-KEEP")
 
 
-def test_every_path_list_line_is_kept():
-    """A path list exported one line per <Location> keeps every line."""
+def test_every_path_list_entry_is_kept():
+    """A path list exported one <Location> per entry keeps every entry, ``;``-separated
+    as FileMaker stores it (a line break inside one entry stays in that entry)."""
     step = ET.fromstring(_CASES["F-CSVPROF"]["saxml"])
     obj = step.find(".//DataSourceReference/UniversalPathList/ObjectList")
     ET.SubElement(obj, "Location").text = "file:b.csv"
     obj.find("Location").text = "$path"
     disabled, values, resolver = read_saxml_step(_ENTRY, step)
     out = convert_step_with_catalog(_ENTRY, disabled, values, resolver)
-    assert "<UniversalPathList>$path&#10;file:b.csv</UniversalPathList>" in out \
-        or "<UniversalPathList>$path\nfile:b.csv</UniversalPathList>" in out, out
+    assert "<UniversalPathList>$path;file:b.csv</UniversalPathList>" in out, out
 
 
 if __name__ == "__main__":

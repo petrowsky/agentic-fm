@@ -18,7 +18,7 @@
  */
 
 import type { ParsedLine } from './parser';
-import type { IdResolver } from './id-resolver';
+import type { IdResolver, Roster } from './id-resolver';
 import { cdata, escXml } from './step-registry';
 import {
   decodeWholeCalcLiteral,
@@ -45,6 +45,8 @@ import {
   candidateHrLabels,
   hrParamOrder,
   closedVocabEnum,
+  readsAsFieldToken,
+  shapeDiscriminatedField,
   rendersBareInHr,
   shapeRoutedValues,
   groupQuoteValue,
@@ -52,6 +54,8 @@ import {
   resolveMirrorSource,
   resolveMirrorSibling,
   splitFieldEntrySuffix,
+  resolveBoolOption,
+  fieldFixedDefault,
 } from './catalog-grammar';
 
 // ---------------------------------------------------------------------------
@@ -483,7 +487,93 @@ function resolveEnumXmlValue(param: GrammarParam, hrValue: string): string {
       if (label && ciEquals(label, hrValue)) return k;
     }
   }
+  // A token matches a declared value case-insensitively, so write FileMaker's own
+  // spelling: FileMaker reads the type case-sensitively and stores a differently
+  // cased one as its default, silently (Send Mail `smtpencryptiontls` was stored as
+  // SMTPEncryptionNone; FM 26.1.1).
+  for (const v of enumValues) if (ciEquals(v, hrValue)) return v;
   return hrValue === '' ? (param.defaultValue ?? '') : hrValue;
+}
+
+// A value read off FileMaker's own line for `param`, with what FileMaker draws for
+// an empty one read back as empty: the param's `fmLineEmptyAs` placeholder (Perform
+// JavaScript in Web Viewer's `Object Name: <Active Object>`, Save a Copy as XML's
+// `Destination file: <unknown>`, Perform Script's `<unknown>`), and the label alone
+// of an `fmLineDrawEmpty` field as the empty reference FileMaker stores (Fine-Tune
+// Model's `Completion Field:`). Any other value is returned as is. Mirrors the
+// reference converter.
+function fmLineDrawnEmptyRead(param: GrammarParam, value: string): string {
+  const v = trim(value);
+  const raw = param.raw.fmLineEmptyAs;
+  const as = typeof raw === 'string' ? trim(raw) : '';
+  // A plain text value can hold the placeholder itself (Trigger Claris Connect Flow
+  // stores `<unknown>` as its Flow on insert), so only a calculation, a script or a
+  // path FileMaker draws by file name reads it as empty.
+  const placeholderIsEmpty = param.type === 'calculation' || param.type === 'namedCalc'
+    || param.type === 'script'
+    || ((param.type === 'text' || param.type === 'name') && rawBool(param.raw, 'fmLineFileName'));
+  if (as && placeholderIsEmpty && v === as) return '';
+  // An enum's placeholder (Go to List of Records `Animation: None`, where FileMaker
+  // writes no element) reads as no value unless it spells one of the enum's own
+  // values.
+  if (as && param.type === 'enum' && ciEquals(v, as)) {
+    const names = [...rawStrArr(param.raw, 'enumValues'), ...Object.values(param.hrEnumValues)];
+    if (!names.some((n) => !!n && ciEquals(v, n))) return '';
+  }
+  if (!v && rawBool(param.raw, 'fmLineDrawEmpty') && (param.type === 'field' || param.type === 'fieldOrVariable'))
+    return TABLE_MISSING_SENTINEL;
+  return value;
+}
+
+// An attrGroup body as FileMaker's own line draws it, read back into the
+// converter's `key=value` body. FileMaker draws only the group's fmLineDraw
+// fields, bare (Send Mail `To: $to`), so a body none of whose items names one of
+// the group's keys is that drawing. Only a group with exactly one drawn field,
+// drawn whole (`fmLineDraw: value`), reads back: several drawn fields are joined
+// by "; " and a fileName drawing is cut, so neither says what is stored. Any
+// other body is returned as is (the converter's HR). Mirrors the reference
+// converter.
+function fmLineGroupBodyRead(param: GrammarParam, value: string): string {
+  if (param.type !== 'attrGroup' || groupFieldsOf(param).length > 0) return value;
+  const fields = rawArr(param.raw, 'fields');
+  let drawn: Rec | null = null;
+  for (const f of fields) {
+    const how = rawStr(f, 'fmLineDraw');
+    if (!how) continue;
+    if (drawn || how !== 'value') return value;
+    drawn = f;
+  }
+  const v = trim(value);
+  if (!drawn || !v) return value;
+  const keys = new Set(fields.map((f) => lowerKey(rawStr(f, 'key'))));
+  for (const item of splitTopLevelCommas(v)) {
+    const eq = item.indexOf('=');
+    if (keys.has(lowerKey(trim(eq < 0 ? item : item.slice(0, eq))))) return value;
+  }
+  return rawStr(drawn, 'key') + '=' + v;
+}
+
+// The fmLineTokenWhen entry of a flag whose token is its label (`prefix`,
+// `Label:`) followed by a stored string: an entry with `textFrom` naming the
+// param itself. Null when it has none.
+function flagTextTokenRule(param: GrammarParam, prefix: string): Rec | null {
+  for (const rule of rawArr(param.raw, 'fmLineTokenWhen')) {
+    if (rawStr(rule, 'textFrom') && !rawStr(rule, 'field') && rawStrArr(rule, 'values').length > 0
+      && rawStr(rule, 'param') === paramKey(param) && ciEquals(trim(rawStr(rule, 'token')), prefix))
+      return rule;
+  }
+  return null;
+}
+
+// A labeled hrQuoted param FileMaker's own line draws bare and quoted
+// (fmLineLabel "", no fmLineLead: Send Mail's attachment `“a.txt”`). The
+// converter's HR finds it by its label; FileMaker's line has no label, so the
+// param also reads positionally, in its hrSlot, and only from a token that reads
+// as quoted literal text: the quotes are what say the token is this param's, so a
+// bare word or a `Label: value` option is never taken as it.
+function fmLineBareQuoted(p: GrammarParam): boolean {
+  return p.raw.fmLineLabel === '' && !rawStr(p.raw, 'fmLineLead') && rawBool(p.raw, 'hrQuoted')
+    && (p.type === 'text' || p.type === 'name') && !rendersBareInHr(p);
 }
 
 // HR->XML counterpart of catalog-grammar's paramVisible: whether `param` passes its
@@ -596,63 +686,75 @@ function looksLikeLayoutCalculation(tok: string): boolean {
   return tok.includes('(') || tok.includes('&');
 }
 
-function resolveLayoutToken(
-  hrValue: string,
-  resolver: IdResolver,
-): { dest: string; piece: string } {
-  const tok = trim(hrValue);
+// The <Layout> reference for a resolved or unresolved layout name. Always carries
+// an id attribute: FileMaker binds a pasted <Layout> by its exact (case-sensitive)
+// name whenever an id attribute is present, whatever the id, but drops a name-only
+// <Layout name="X"/> to <unknown> (id="0" name=""). So a name the index lacks is
+// written id="0" and FileMaker binds it on paste when the target file has that layout.
+function layoutRefElement(resolved: { id: number; name: string }): string {
+  return `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
+}
+
+// A `layout` HR token → its LayoutDestination and payload, resolving nothing:
+// the calculation for the two by-calc destinations, the bare layout name for
+// SelectedLayout, empty for <unknown> and the built-ins. The XML→HR printer asks
+// the same question (layoutTokenReadsAs) so it drops the `by name:` keyword only
+// when the bare calculation reads back as itself.
+function classifyLayoutToken(hrValue: string): { dest: string; payload: string } {
+  let tok = trim(hrValue);
   if (ciEquals(tok, 'original layout') || ciEquals(tok, '<original layout>')) {
-    return { dest: 'OriginalLayout', piece: '' };
+    return { dest: 'OriginalLayout', payload: '' };
   }
   if (ciEquals(tok, 'current layout') || ciEquals(tok, '<current layout>')) {
-    return { dest: 'CurrentLayout', piece: '' };
+    return { dest: 'CurrentLayout', payload: '' };
   }
   // FM's rendering of a SelectedLayout whose <Layout> is the empty default.
-  if (ciEquals(tok, '<unknown>')) {
-    return { dest: 'SelectedLayout', piece: '    <Layout id="0" name=""/>' };
+  if (ciEquals(tok, '<unknown>')) return { dest: 'SelectedLayout', payload: '' };
+  for (const [kw, dest] of [
+    ['by name:', 'LayoutNameByCalc'],
+    ['by number:', 'LayoutNumberByCalc'],
+  ] as const) {
+    if (startsWithCi(tok, kw)) return { dest, payload: trim(tok.slice(kw.length)) };
   }
-  const byCalc = (kw: string, dest: string): { dest: string; piece: string } | null => {
-    if (startsWithCi(tok, kw)) {
-      const calc = trim(tok.slice(kw.length));
-      return {
-        dest,
-        piece: `    <Layout>\n      <Calculation>${cdata(calc)}</Calculation>\n    </Layout>`,
-      };
-    }
-    return null;
-  };
-  let r = byCalc('by name:', 'LayoutNameByCalc');
-  if (r) return r;
-  r = byCalc('by number:', 'LayoutNumberByCalc');
-  if (r) return r;
-  {
-    const [quoted, loneVar] = isQuotedLoneVariable(tok);
-    let calc = '';
-    if (quoted) calc = loneVar;
-    else if (isVariable(tok)) calc = tok;
-    if (calc) {
-      return {
-        dest: 'LayoutNameByCalc',
-        piece: `    <Layout>\n      <Calculation>${cdata(calc)}</Calculation>\n    </Layout>`,
-      };
-    }
-  }
+  const [quoted, loneVar] = isQuotedLoneVariable(tok);
+  const calc = quoted ? loneVar : isVariable(tok) ? tok : '';
+  if (calc) return { dest: 'LayoutNameByCalc', payload: calc };
   // Curly quotes mark a layout REFERENCE; strip them (and the trailing table
   // occurrence) before resolving. Checked before the bare-calculation test so a
   // name carrying calculation-looking punctuation is never mistaken for a calc.
   const stripped = stripResolvedLayoutDecoration(tok);
-  if (!stripped.wasResolvedForm && looksLikeLayoutCalculation(stripped.tok)) {
+  tok = stripped.tok;
+  if (!stripped.wasResolvedForm && looksLikeLayoutCalculation(tok)) {
+    return { dest: 'LayoutNameByCalc', payload: tok };
+  }
+  return { dest: 'SelectedLayout', payload: unquote(tok) };
+}
+
+/** Whether a `layout` HR token reads back as exactly this destination and
+ * payload (calculation text, or layout name for SelectedLayout). */
+export function layoutTokenReadsAs(token: string, dest: string, payload: string): boolean {
+  const c = classifyLayoutToken(token);
+  return c.dest === dest && c.payload === payload;
+}
+
+function resolveLayoutToken(
+  hrValue: string,
+  resolver: IdResolver,
+): { dest: string; piece: string } {
+  const { dest, payload } = classifyLayoutToken(hrValue);
+  if (dest === 'LayoutNameByCalc' || dest === 'LayoutNumberByCalc') {
     return {
-      dest: 'LayoutNameByCalc',
-      piece: `    <Layout>\n      <Calculation>${cdata(stripped.tok)}</Calculation>\n    </Layout>`,
+      dest,
+      piece: `    <Layout>\n      <Calculation>${cdata(payload)}</Calculation>\n    </Layout>`,
     };
   }
-  const resolved = resolver.resolveLayout(unquote(stripped.tok));
-  const piece =
-    resolved.id === 0 && resolved.name
-      ? `    <Layout name="${escXml(resolved.name)}"/>`
-      : `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
-  return { dest: 'SelectedLayout', piece };
+  if (dest === 'SelectedLayout') {
+    if (ciEquals(trim(hrValue), '<unknown>')) {
+      return { dest, piece: '    <Layout id="0" name=""/>' };
+    }
+    return { dest, piece: layoutRefElement(resolver.resolveLayout(payload)) };
+  }
+  return { dest, piece: '' };
 }
 
 // ---------------------------------------------------------------------------
@@ -842,10 +944,72 @@ function matchParamValues(
           consumed[i] = true;
           claimed = true;
         } else {
-          reserved[i] = true;
+          const rule = flagTextTokenRule(param, prefix);
+          if (rule) {
+            // FileMaker's own line draws a stored string after the label (Print's
+            // `Restore: HP LaserJet`): the state that draws it. The string itself
+            // is stored content no line can write.
+            consumed[i] = true;
+            values[pi] = rawStrArr(rule, 'values')[0];
+            gotToken[pi] = true;
+            claimed = true;
+          } else {
+            reserved[i] = true;
+          }
         }
       }
       continue;
+    }
+
+    // fmLineTokenWhen naming the param itself: the token FileMaker's own line draws
+    // for those values reads back as the first of them (Perform Semantic Find's
+    // `Cosine similarity condition:` is type 0).
+    for (const rule of rawArr(param.raw, 'fmLineTokenWhen')) {
+      const token = rawStr(rule, 'token');
+      const whenValues = rawStrArr(rule, 'values');
+      if (resolved[pi] || !token || whenValues.length === 0 || rawStr(rule, 'field')
+        || rawStr(rule, 'param') !== paramKey(param)) continue;
+      for (let i = 0; i < hrParams.length; i++) {
+        if (consumed[i] || !ciEquals(trim(hrParams[i]), token)) continue;
+        consumed[i] = true;
+        values[pi] = whenValues[0];
+        gotToken[pi] = resolved[pi] = true;
+        break;
+      }
+    }
+    if (resolved[pi]) continue;
+    // fmLineTokenWhen naming another param: in that state FileMaker's own line
+    // draws the token in place of this param's value (Send Mail's `No dialog` for
+    // SMTP and OAuth), so the token says nothing about the value. Claimed, so no
+    // positional param takes it as its own value, and the param is left unread. A
+    // token behind the param's own label (`Password: ••••••••`) is left to the
+    // labeled reading below.
+    for (const rule of rawArr(param.raw, 'fmLineTokenWhen')) {
+      const tok = trim(rawStr(rule, 'token'));
+      if (!tok || rawStr(rule, 'textFrom') || rawStr(rule, 'param') === paramKey(param)) continue;
+      if (candidateHrLabels(param).some((label) => startsWithCi(tok, label + ':'))) continue;
+      for (let i = 0; i < hrParams.length; i++) {
+        if (consumed[i] || !ciEquals(trim(hrParams[i]), tok)) continue;
+        consumed[i] = true;
+        resolved[pi] = true;
+        break;
+      }
+      if (resolved[pi]) break;
+    }
+    if (resolved[pi]) continue;
+    // fmLineLead + fmLineLabel "": FileMaker's own line draws this param's value
+    // bare behind the lead token (Perform Script on Server's `Specified: By name ;
+    // "a" & "b"`). The lead claims the token after it.
+    const lead = rawStr(param.raw, 'fmLineLead');
+    if (lead && param.raw.fmLineLabel === '') {
+      for (let i = 0; i + 1 < hrParams.length; i++) {
+        if (consumed[i] || consumed[i + 1] || !ciEquals(trim(hrParams[i]), lead)) continue;
+        consumed[i] = consumed[i + 1] = true;
+        values[pi] = trim(hrParams[i + 1]);
+        gotToken[pi] = resolved[pi] = true;
+        break;
+      }
+      if (resolved[pi]) continue;
     }
 
     if (param.hrLabel) {
@@ -856,7 +1020,7 @@ function matchParamValues(
           const t = trim(hrParams[i]);
           if (startsWithCi(t, prefix)) {
             consumed[i] = true;
-            values[pi] = trim(t.slice(prefix.length));
+            values[pi] = fmLineGroupBodyRead(param, fmLineDrawnEmptyRead(param, trim(t.slice(prefix.length))));
             gotToken[pi] = true;
             resolved[pi] = true;
             break;
@@ -925,12 +1089,23 @@ function matchParamValues(
   // Pass 2 — positional for the remaining bare-rendering params, in HR order.
   const positionalTarget = (pi: number): boolean => {
     if (resolved[pi]) return false;
-    if (!rendersBareInHr(entry.params[pi])) return false;
+    if (!rendersBareInHr(entry.params[pi]) && !fmLineBareQuoted(entry.params[pi])) return false;
     const gov = governingDiscriminatorFor(entry, entry.params[pi]);
     if (gov) {
       const gi = entry.params.indexOf(gov);
       const gval = values[gi] === '' ? (gov.defaultValue ?? '') : values[gi];
       if (!valueRevealsCompanion(gov, gval, paramKey(entry.params[pi]))) return false;
+    }
+    // A param its `visibleWhen` gate hides is drawn by FileMaker as nothing, so it
+    // takes no bare token: Fine-Tune Model draws its training table and its
+    // training file path in the same slot after `Training Data:`, and the
+    // DataSource value picks which. Only a gate read from this HR line decides
+    // here; one with no token of its own (a hidden boolean derived from its
+    // companions after this pass) does not.
+    const vw = entry.params[pi].visibleWhen;
+    if (vw !== null && vw.param) {
+      const gi = entry.params.findIndex((q) => paramKey(q) === vw.param);
+      if (gi >= 0 && gotToken[gi] && !paramVisibleHr(entry, values, entry.params[pi])) return false;
     }
     return true;
   };
@@ -986,12 +1161,29 @@ function matchParamValues(
       // A closed-vocabulary enum only claims a token that names one of its own
       // values; anything else belongs to a later bare param.
       if (!positionalTokenFitsParam(entry.params[pi], token)) continue;
+      // What FileMaker draws for a path its cut leaves nothing of (`“”` for
+      // `file:dir/`) does not say the path, so it is reported.
+      if (fmLineBareQuoted(entry.params[pi])
+        && (!readsAsQuotedLiteralText(token)
+          || token === trim(rawStr(entry.params[pi].raw, 'fmLineCutEmptyAs')))) continue;
       if (missingSlots > 0 && !closedVocabEnum(entry.params[pi]) && namesLaterClosedEnum(oi, token)) {
         missingSlots--;
         continue;
       }
+      // An optional field left out (FileMaker draws no slot for it): a token
+      // without a field's shape belongs to the next param. Only a deficit enables
+      // the skip; an empty token is the converter's own empty slot.
+      if (
+        missingSlots > 0 &&
+        shapeDiscriminatedField(entry.params[pi]) &&
+        token &&
+        !readsAsFieldToken(token)
+      ) {
+        missingSlots--;
+        continue;
+      }
       consumed[pos] = true;
-      values[pi] = token;
+      values[pi] = fmLineDrawnEmptyRead(entry.params[pi], token);
       gotToken[pi] = true;
       resolved[pi] = true;
       pos++;
@@ -1132,21 +1324,22 @@ function matchParamValues(
   // fmLineToken: FileMaker draws a derived hidden boolean as a bare token when it
   // is on (Sort Records `[ Restore ; With dialog: Off ]`). Its state is derived
   // on emit from whether a sibling it gates has a value (P7.1), so the token adds
-  // nothing: consume it when that derived state is on; otherwise it stays
-  // unconsumed. Mirrors the reference converter.
-  for (const param of entry.params) {
+  // nothing: consume it when that derived state is on (an explicit
+  // hrOffKeepsGated `<hrLabel>: On` included); otherwise it stays unconsumed.
+  // Mirrors the reference converter.
+  entry.params.forEach((param, pi) => {
     const lineToken = rawStr(param.raw, 'fmLineToken');
-    if (!lineToken || !param.hrHidden || param.type !== 'boolean') continue;
+    if (!lineToken || !param.hrHidden || param.type !== 'boolean') return;
     const key = paramKey(param);
-    const derivedOn = entry.params.some(
+    const derivedOn = values[pi] === 'On' || entry.params.some(
       (q, qi) =>
         !!q.visibleWhen && q.visibleWhen.param === key && q.visibleWhen.values.length > 0 &&
         q.visibleWhen.values[0] === 'True' && trim(values[qi]) !== '',
     );
-    if (!derivedOn) continue;
+    if (!derivedOn) return;
     for (let i = 0; i < hrParams.length; i++)
       if (!consumed[i] && reserved[i] && ciEquals(trim(hrParams[i]), lineToken)) consumed[i] = true;
-  }
+  });
 
   return values;
 }
@@ -1227,7 +1420,25 @@ function emitFindRequests(hrValue: string, resolver: IdResolver): string {
   return out;
 }
 
+// A wrapped target (wrapperElement) is written inside its own element,
+// `<Wrapper><Field>$v</Field></Wrapper>` (Print PDF's <UsePrintOptionsFrom> and
+// <SavePrintOptionsTo> in its <PrintSettings>). It takes no <Text/> marker:
+// FileMaker reads a wrapped variable without one and writes its own marker at
+// step level (FM 26.0.3, pasted and copied back).
 function emitFieldOrVariable(
+  param: GrammarParam,
+  hrValue: string,
+  resolver: IdResolver,
+  precededByTextElement: boolean,
+): string {
+  if (!param.wrapperElement) return emitFieldOrVariableTarget(param, hrValue, resolver, precededByTextElement);
+  const target = emitFieldOrVariableTarget(param, hrValue, resolver, true);
+  if (!target) return '';
+  const w = param.wrapperElement;
+  return `    <${w}>\n${target}\n    </${w}>`;
+}
+
+function emitFieldOrVariableTarget(
   param: GrammarParam,
   hrValue: string,
   resolver: IdResolver,
@@ -1258,6 +1469,111 @@ function emitFieldOrVariable(
 }
 
 // ── attrGroup / repeatGroup ──────────────────────────────────────────────────
+/**
+ * The [value, sibling key] a field's `defaultWhenGiven` names for the first
+ * sibling `kv` holds non-empty; ['', ''] when it has none or none is given.
+ * `defaultWhenGiven` is written in the group's own `key=value, …` grammar and
+ * read in catalog order: Import Records' DataType is "XML " once an XML source
+ * key is given, since FileMaker drops an XML source whose DataType or XMLType it
+ * is left to supply.
+ */
+function defaultWhenGiven(f: Rec, kv: Map<string, string>): [string, string] {
+  const spec = rawStr(f, 'defaultWhenGiven');
+  if (!spec) return ['', ''];
+  for (const item of splitTopLevelCommas(spec)) {
+    const eq = item.indexOf('=');
+    if (eq === -1) continue;
+    const key = trim(item.slice(0, eq));
+    if (trim(kv.get(lowerKey(key)) ?? '') !== '') {
+      return [groupUnquoteValue(trim(item.slice(eq + 1))), key];
+    }
+  }
+  return ['', ''];
+}
+
+/**
+ * One warning per top-level attrGroup attribute the HR sets to a value other
+ * than its plain default and other than the one its `defaultWhenGiven` requires
+ * for a given sibling: the emit keeps the HR's value, and FileMaker drops the
+ * sibling.
+ */
+export function defaultWhenGivenConflicts(entry: GrammarEntry, values: string[]): string[] {
+  const out: string[] = [];
+  entry.params.forEach((p, pi) => {
+    if (pi >= values.length || p.type !== 'attrGroup' || groupFieldsOf(p).length > 0) return;
+    if (trim(values[pi]) === '') return;
+    const kv = parseGroupKV(values[pi]);
+    for (const f of rawArr(p.raw, 'fields')) {
+      if (rawStr(f, 'kind') !== 'attr' || !rawStr(f, 'defaultWhenGiven')) continue;
+      const raw = kv.get(lowerKey(rawStr(f, 'key'))) ?? '';
+      if (raw === '') continue;
+      const [required, sibling] = defaultWhenGiven(f, kv);
+      const given = groupUnquoteValue(raw);
+      if (required === '' || given === required || given === rawStr(f, 'defaultValue')) continue;
+      const group = p.hrLabel || p.xmlElement;
+      const key = rawStr(f, 'key');
+      out.push(
+        `In ${entry.name}, ${group} gives ${sibling}, which needs ${key}="${required}", ` +
+          `not "${given}": FileMaker drops ${sibling} otherwise. ${key} was written as given.`,
+      );
+    }
+  });
+  return out;
+}
+
+/**
+ * One warning per enum `valueNeeds` rule whose value the step holds while the
+ * HR gives no value for the named sibling. For a sibling group FileMaker keeps
+ * the step and holds nothing for the value (Import Records' or Convert File's
+ * XMLSource with no Profile keeps no XML source); any other sibling is written
+ * at its default, which the warning names (Go to Portal Row By calculation with
+ * no `With dialog` asks the user for the row).
+ */
+export function valueNeedsWarnings(entry: GrammarEntry, values: string[]): string[] {
+  const out: string[] = [];
+  const given = (i: number): string => (i < values.length ? trim(values[i]) : '');
+  entry.params.forEach((p, pi) => {
+    const needs = rawArr(p.raw, 'valueNeeds');
+    if (needs.length === 0) return;
+    const xmlValue = given(pi) ? resolveEnumXmlValue(p, given(pi)) : p.defaultValue || '';
+    for (const need of needs) {
+      if (!rawStrArr(need, 'values').some((v) => ciEquals(v, xmlValue))) continue;
+      const gi = entry.params.findIndex((q) => paramKey(q) === rawStr(need, 'param'));
+      // A rule naming no sibling never warns; a test checks the shipped catalog.
+      if (gi < 0 || given(gi)) continue;
+      const g = entry.params[gi];
+      const label = g.hrLabel || g.xmlElement;
+      if (g.type === 'attrGroup') {
+        out.push(
+          `In ${entry.name}, ${xmlValue} needs a ${label}: without one FileMaker keeps ` +
+            `the step but holds no ${xmlValue}. Write the ${label} that ${xmlValue} needs.`,
+        );
+        continue;
+      }
+      // Any other sibling still emits its catalog default, FileMaker's own for a
+      // new step, which can do what the author did not mean (Go to Portal Row's
+      // By calculation dialog holds an automated run).
+      out.push(
+        `In ${entry.name}, ${xmlValue} reads ${label}, which the HR leaves out: it is ` +
+          `written as FileMaker's default for a new step, ${label}: ${hrDefaultToken(g)}. ` +
+          `Write ${label}: to choose it.`,
+      );
+    }
+  });
+  return out;
+}
+
+/**
+ * The HR token of a param's catalog default: On/Off for a labeled boolean
+ * (`invertedHr` flips it), an enum value's display label, else the raw default.
+ */
+function hrDefaultToken(p: GrammarParam): string {
+  const d = p.defaultValue || '';
+  if (p.type === 'boolean') return ciEquals(d, 'True') !== Boolean(p.invertedHr) ? 'On' : 'Off';
+  if (p.type === 'enum' && p.hrEnumValues[d]) return p.hrEnumValues[d];
+  return d;
+}
+
 function emitGroupElement(
   element: string,
   fields: Rec[],
@@ -1302,8 +1618,13 @@ function emitGroupElement(
       continue;
     }
     if (kind === 'attr') {
-      if (rawBool(f, 'optional') && !present) continue;
-      const v = present ? groupUnquoteValue(it!) : rawStr(f, 'defaultValue');
+      // A defaultWhenGiven value stands in for an absent or plain-default
+      // attribute once its sibling is given.
+      const given = present ? groupUnquoteValue(it!) : '';
+      const [required] = defaultWhenGiven(f, kv);
+      const takesRequired = required !== '' && (!present || given === def);
+      if (rawBool(f, 'optional') && !present && !takesRequired) continue;
+      const v = takesRequired ? required : present ? given : def;
       attrs += ` ${rawStr(f, 'xmlAttr')}="${escXmlAttr(v)}"`;
     } else if (kind === 'text') {
       if (present) {
@@ -1472,7 +1793,30 @@ function emitBitmaskGroup(param: GrammarParam, packed: string): string {
 }
 
 // ── fieldList ────────────────────────────────────────────────────────────────
-function emitFieldList(param: GrammarParam, hrValue: string, resolver: IdResolver): string {
+/** fieldFixedDefault with the option read from its group's HR body. */
+function fieldFixedDefaultHr(
+  ff: Record<string, unknown>,
+  entry: GrammarEntry | null,
+  values: string[] | null,
+): string {
+  let v: string | null = null;
+  const src = entry ? resolveBoolOption(entry, rawStr(ff, 'defaultWhenTrue')) : null;
+  if (entry && src && values) {
+    const oi = entry.params.indexOf(src.owner);
+    if (oi >= 0 && oi < values.length) {
+      v = parseGroupKV(values[oi]).get(lowerKey(String(src.field.key ?? ''))) ?? null;
+    }
+  }
+  return fieldFixedDefault(ff, entry, v);
+}
+
+function emitFieldList(
+  param: GrammarParam,
+  hrValue: string,
+  resolver: IdResolver,
+  entry: GrammarEntry,
+  values: string[],
+): string {
   let cattrs = '';
   for (const f of rawArr(param.raw, 'fields')) {
     cattrs += ` ${rawStr(f, 'xmlAttr')}="${escXmlAttr(rawStr(f, 'defaultValue'))}"`;
@@ -1500,7 +1844,7 @@ function emitFieldList(param: GrammarParam, hrValue: string, resolver: IdResolve
     let fattrs = '';
     for (const ff of fieldFixedAttrs) {
       const xattr = rawStr(ff, 'xmlAttr');
-      const fval = suffixed[xattr] || rawStr(ff, 'defaultValue');
+      const fval = suffixed[xattr] || fieldFixedDefaultHr(ff, entry, values);
       fattrs += ` ${xattr}="${escXmlAttr(fval)}"`;
     }
     if (entryAttr && !entryElement) fattrs += ` ${entryAttr}="${escXmlAttr(attrval)}"`;
@@ -1518,6 +1862,151 @@ function emitFieldList(param: GrammarParam, hrValue: string, resolver: IdResolve
 }
 
 // ---------------------------------------------------------------------------
+// Rosters: the target file's objects of one `rosterKind`.
+// ---------------------------------------------------------------------------
+// A catalog `reference` param with `rosterKind` names an object FileMaker swaps
+// on paste when the file lacks it; with `refuseUnknownName` the swap is a live
+// default the step then acts on (Truncate Table's <Current Table>: run, it empties
+// the current layout's table). Mirrors agent/scripts/catalog_emit.py.
+const ROSTER_KIND_WORDS: Record<string, string> = {
+  Table: 'base table',
+  CustomMenuSet: 'custom menu set',
+  PrivilegeSet: 'privilege set',
+};
+
+// Names listed in a message before it says how many more there are.
+const ROSTER_LIST_CAP = 40;
+
+/** A step that would paste wrong is not emitted; the message says why and what to write. */
+export class StepRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'StepRefusedError';
+  }
+}
+
+/** A `refuseUnknownName` reference names an object the target file lacks. */
+export class ReferenceRefusedError extends StepRefusedError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ReferenceRefusedError';
+  }
+}
+
+/** An `unknownValueBlanks` enum's value is not one of its `enumValues`. */
+export class MenuValueRefusedError extends StepRefusedError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MenuValueRefusedError';
+  }
+}
+
+/** An `unknownValueBlanks` enum's choices: each display label with its XML value. */
+export function menuValueChoices(enumValues: string[], hrEnumValues: Record<string, string>): string {
+  return enumValues
+    .map(v => {
+      const label = hrEnumValues[v] || v;
+      return label !== v ? `${label} (XML ${v})` : v;
+    })
+    .join(', ');
+}
+
+/** The refusal of an XML value FileMaker would draw as a blank menu. */
+export function menuValueRefusal(
+  step: string,
+  paramName: string,
+  element: string,
+  attr: string,
+  value: string,
+  choices: string,
+): MenuValueRefusedError {
+  return new MenuValueRefusedError(
+    `${step}: ${paramName} "${value}" (XML <${element} ${attr}="${value}"/>) is not a choice ` +
+      'FileMaker has. FileMaker would paste it as an empty menu, and copying that step crashes ' +
+      `FileMaker, so the step was not converted. Use one of: ${choices}.`,
+  );
+}
+
+/**
+ * Refuse an XML value FileMaker would draw as a blank menu. For a param the catalog
+ * marks `unknownValueBlanks` (Loop's `FlushType`, the `DataSourceType` of Read from
+ * Data File and Write to Data File) FileMaker does not coerce a value outside
+ * `enumValues` to one of its choices: it draws the menu blank, and copying that step
+ * out of the Script Workspace crashes FileMaker (FileMaker Pro 26.0.3). The match is
+ * exact; an HR token has already been mapped to its XML value (`Minimum` and `min`
+ * to `Min`), so what is left is a token that names no choice. Mirrors
+ * agent/scripts/catalog_emit.py `check_menu_value`.
+ */
+function checkMenuValue(step: string, param: GrammarParam, value: string): void {
+  if (!rawBool(param.raw, 'unknownValueBlanks') || param.type !== 'enum' || param.enumStyle === 'text') {
+    return;
+  }
+  const allowed = rawStrArr(param.raw, 'enumValues');
+  if (!allowed.length || allowed.includes(value)) return;
+  throw menuValueRefusal(step, param.hrLabel || param.xmlElement, param.xmlElement,
+    param.xmlAttr || 'value', value, menuValueChoices(allowed, param.hrEnumValues));
+}
+
+function rosterMessage(
+  step: string,
+  kind: string,
+  name: string,
+  roster: Roster | null,
+  builtins: string[],
+  refused: boolean,
+): string {
+  const words = ROSTER_KIND_WORDS[kind] ?? kind;
+  const swap = builtins.length ? builtins.join(' or ') : `another ${words}`;
+  const alias = roster ? roster.aliases[name.toLowerCase()] : undefined;
+  const hint = alias && roster && roster.aliasWords
+    ? ` "${name}" is a ${roster.aliasWords} of ${words} "${alias}".`
+    : '';
+  if (refused && roster) {
+    const shown = roster.names.slice(0, ROSTER_LIST_CAP);
+    const more = roster.names.length - shown.length;
+    const listed = shown.map(n => `"${n}"`).join(', ') + (more > 0 ? `, and ${more} more` : '');
+    return `${step}: "${name}" is not a ${words} in this file. FileMaker would paste it ` +
+      `as ${swap}, which the step then acts on.${hint} The ${words}s in this file: ` +
+      `${listed || '(none)'}.`;
+  }
+  const why = roster ? 'only some of them are known' : 'they are not known';
+  return `${step}: "${name}" could not be checked against the ${words}s in this file ` +
+    `(${why}). If the file has no such ${words}, FileMaker pastes it as ${swap}, ` +
+    `which the step then acts on.${hint}`;
+}
+
+/**
+ * Check a `rosterKind` reference's name against the resolver's roster. Returns
+ * the name to emit (the file's spelling when the roster holds it, as FileMaker
+ * matches case-insensitively). A name the roster cannot vouch for warns; with
+ * `refuseUnknownName` and a complete roster that lacks it, throws
+ * ReferenceRefusedError instead, so the name is never emitted. A resolver with no
+ * `roster` method checks nothing.
+ */
+function checkRosterName(
+  resolver: IdResolver,
+  lineNumber: number,
+  step: string,
+  param: GrammarParam,
+  name: string,
+): string {
+  const kind = rawStr(param.raw, 'rosterKind');
+  if (!kind || !resolver.roster) return name;
+  const roster = resolver.roster(kind);
+  const known = roster?.names.find(n => ciEquals(n, name));
+  if (known !== undefined) return known;
+  const builtins = Object.values(param.hrEnumValues).filter(v => v);
+  const refuse = rawBool(param.raw, 'refuseUnknownName');
+  if (refuse && roster?.complete) {
+    throw new ReferenceRefusedError(rosterMessage(step, kind, name, roster, builtins, true));
+  }
+  if (refuse || roster) {
+    resolver.addWarning(lineNumber, rosterMessage(step, kind, name, roster, builtins, false));
+  }
+  return name;
+}
+
+// ---------------------------------------------------------------------------
 // The orchestrator: parse-HR → emit-XML in catalog param order.
 // ---------------------------------------------------------------------------
 export function convertStepWithCatalog(
@@ -1531,6 +2020,9 @@ export function convertStepWithCatalog(
   const values = matchParamValues(entry, line.params, (message) =>
     resolver.addWarning(line.lineNumber, message),
   );
+  for (const message of [...defaultWhenGivenConflicts(entry, values), ...valueNeedsWarnings(entry, values)]) {
+    resolver.addWarning(line.lineNumber, message);
+  }
 
   // mirrorOf: FileMaker writes this param as a copy of a field inside a sibling
   // attrGroup, so it takes that field's value (Create PDF [ Document: Title="t",
@@ -1557,27 +2049,12 @@ export function convertStepWithCatalog(
     if (body.trim()) values[pi] = body.trim();
   }
 
-  // G10 attribute-bearing wrapper: a wrapper element may carry an enum value as an
-  // attribute (FM serializes <Action value="Queue"> holding children).
+  // G10 attribute-bearing wrapper: a wrapper element may carry an enum or boolean
+  // value as an attribute (FM serializes <Action value="Queue"> holding children,
+  // and Show Custom Dialog's <AutoCloseTimer HasTimer="True"> its
+  // <AutoCloseSecond>). Resolved below, after the P7.1 derived booleans.
   const wrapperAttr = new Map<string, string>();
   const skipParam: boolean[] = new Array(params.length).fill(false);
-  {
-    const isWrapper = new Set<string>();
-    for (const p of params) {
-      const segs = splitPath(p.parentElement ?? '');
-      if (segs.length > 0) isWrapper.add(segs[0]);
-    }
-    for (let pi = 0; pi < params.length; pi++) {
-      const p = params[pi];
-      if (p.type === 'enum' && !p.parentElement && isWrapper.has(p.xmlElement)) {
-        const v = values[pi] === '' ? (p.defaultValue ?? '') : values[pi];
-        if (v === '') continue;
-        const attr = p.xmlAttr || 'value';
-        wrapperAttr.set(p.xmlElement, ` ${attr}="${escXml(v)}"`);
-        skipParam[pi] = true;
-      }
-    }
-  }
 
   // G11 attribute-on-element: an enum/boolean param whose xmlElement uses "Elem/@attr"
   // contributes the attribute to the body element emitted by a sibling text/name param.
@@ -1673,6 +2150,28 @@ export function convertStepWithCatalog(
     if (!gates) continue; // hrHidden but nothing gates on it: default emit
     const offValue = onValue === 'True' ? 'False' : 'True';
     impliedBool.set(gi, explicit ? (explicit === 'On' ? onValue : offValue) : (anyContent ? onValue : offValue));
+  }
+
+  // G10 step-level: pre-resolve the attribute of every step-level enum or boolean
+  // whose xmlElement names a wrapper; the wrapper open emits it inline and the
+  // standalone param is skipped. A hidden boolean takes its derived state.
+  {
+    const isWrapper = new Set<string>();
+    for (const p of params) {
+      const segs = splitPath(p.parentElement ?? '');
+      if (segs.length > 0) isWrapper.add(segs[0]);
+    }
+    for (let pi = 0; pi < params.length; pi++) {
+      const p = params[pi];
+      if ((p.type !== 'enum' && p.type !== 'boolean') || p.parentElement || !isWrapper.has(p.xmlElement)) continue;
+      const v = p.type === 'boolean'
+        ? (impliedBool.get(pi) ?? resolveBoolState(p, values[pi]))
+        : (values[pi] === '' ? (p.defaultValue ?? '') : values[pi]);
+      if (v === '') continue;
+      const attr = p.xmlAttr || (p.type === 'boolean' ? 'state' : 'value');
+      wrapperAttr.set(p.xmlElement, ` ${attr}="${escXml(v)}"`);
+      skipParam[pi] = true;
+    }
   }
 
   // G10 nested attribute-bearing wrapper: the step-level rule one level down. An
@@ -1826,6 +2325,7 @@ export function convertStepWithCatalog(
       } else if (param.omitWhenEmpty && !trim(hrValue)) {
         // present-driven enum omitted when unset.
       } else {
+        checkMenuValue(entry.name, param, resolveEnumXmlValue(param, hrValue));
         piece = emitEnum(param, hrValue);
       }
     } else if (param.type === 'calculation' || param.type === 'calc') {
@@ -1839,7 +2339,7 @@ export function convertStepWithCatalog(
     } else if (param.type === 'repeatGroup') {
       piece = emitRepeatGroup(param, hrValue, resolver);
     } else if (param.type === 'fieldList') {
-      if (trim(hrValue)) piece = emitFieldList(param, hrValue, resolver);
+      if (trim(hrValue)) piece = emitFieldList(param, hrValue, resolver, entry, values);
     } else if (param.type === 'namedCalc') {
       if (hrValue !== '' || param.required) piece = emitNamedCalc(param, hrValue);
       // hrOmitAtDefault: no token is the catalog default, written back.
@@ -1896,6 +2396,9 @@ export function convertStepWithCatalog(
           break;
         }
       }
+      if (name !== '' && !fixedId) {
+        name = checkRosterName(resolver, line.lineNumber, entry.name, param, name);
+      }
       if (name !== '' || param.required) {
         const wa = rawStr(param.raw, 'wrapperAttr');
         const extra = wa ? ' ' + wa : '';
@@ -1912,12 +2415,7 @@ export function convertStepWithCatalog(
         if (layoutName === '' || ciEquals(layoutName, '<unknown>')) {
           piece = '    <Layout id="0" name=""/>';
         } else {
-          const resolved = resolver.resolveLayout(layoutName);
-          if (resolved.id === 0 && resolved.name) {
-            piece = `    <Layout name="${escXml(resolved.name)}"/>`;
-          } else {
-            piece = `    <Layout id="${resolved.id}" name="${escXml(resolved.name)}"/>`;
-          }
+          piece = layoutRefElement(resolver.resolveLayout(layoutName));
         }
       }
     } else if (param.type === 'script') {

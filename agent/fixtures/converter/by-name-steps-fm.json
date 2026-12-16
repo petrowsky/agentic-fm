@@ -1,0 +1,186 @@
+{
+  "provenance": "Replace Field Contents by Name (249) and Set Variable by Name (250), new in FileMaker Pro 26.1, pasted into FileMaker Pro 26.1.1.54 on macOS (Invoice Solution) and copied back (2026-12-08). `xml` is FileMaker's copy of the step, `fmLine` the line FileMaker draws for it, `hr` the converter's line for `xml`, `saxml` the same step as FileMaker's Save a Copy as XML (Scripts catalog) exported it (the step's UUID, OwnerID, DDRREF, hash and index removed). hrDrops / fmLineDrops / saxmlDrops name what the converter's line / FileMaker's line / the export does not carry (Elem = the top-level element, Elem@attr one attribute), each with its reason.",
+  "cases": [
+    {
+      "case": "R1",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"True\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"None\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: Off ; \"Invoices::Notes\" ]",
+      "hr": "Replace Field Contents by Name [ With dialog: Off ; \"Invoices::Notes\" ]",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234240</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"0\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
+    },
+    {
+      "case": "R2",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"CurrentContents\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ]",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"1\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
+    },
+    {
+      "case": "R3",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"SerialNumbers\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ]",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"False\"><Initial value=\"\" /><increment value=\"0\" /></List><Boolean type=\"Update Entry Options\" value=\"False\" /><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
+    },
+    {
+      "case": "R4",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"Calculation\" /><Calculation>Get ( CurrentDate )</Calculation><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Get ( CurrentDate ) ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Get ( CurrentDate ) ]",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234112</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with calculation: \" value=\"3\"><Calculation datatype=\"1\" position=\"0\"><Calculation><Text>Get ( CurrentDate )</Text></Calculation></Calculation><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
+    },
+    {
+      "case": "R5",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"True\" /><With value=\"CurrentContents\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ; Skip auto-enter options ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ; Skip auto-enter options ]",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>167788544</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"1\"><Boolean type=\"Skip auto-enter options\" value=\"True\" /></List></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "R6",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"True\" /><With value=\"CurrentContents\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Current contents ]",
+      "hrDrops": [
+        "Restore",
+        "SerialNumbers"
+      ],
+      "hrDropsWhy": "as Replace Field Contents: FileMaker draws Restore True with PerformAutoEnter True as it draws Restore False, and the serial number options print only under Serial numbers",
+      "fmLineDrops": [
+        "Restore",
+        "SerialNumbers"
+      ],
+      "fmLineDropsWhy": "FileMaker draws Restore True with PerformAutoEnter True as it draws Restore False, and never draws PerformAutoEnter otherwise",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>167788544</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Current contents\" value=\"1\"><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "Restore",
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries Restore and PerformAutoEnter only as Skip auto-enter options, False here as for Restore False (as Replace Field Contents)"
+    },
+    {
+      "case": "R7",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"SerialNumbers\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"True\" increment=\"2\" InitialValue=\"5\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ; Serial number options: PerformAutoEnter=True, UpdateEntryOptions=True, increment=2, InitialValue=5, UseEntryOptions=False ]",
+      "fmLineDrops": [
+        "SerialNumbers"
+      ],
+      "fmLineDropsWhy": "FileMaker never draws the serial number options",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234116</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"False\"><Initial value=\"5\" /><increment value=\"2\" /></List><Boolean type=\"Update Entry Options\" value=\"True\" /><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "the export carries PerformAutoEnter only as Skip auto-enter options, which needs Restore True"
+    },
+    {
+      "case": "R8",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"False\" /><With value=\"SerialNumbers\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" UseEntryOptions=\"True\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ; Serial number options: PerformAutoEnter=False, UpdateEntryOptions=False, UseEntryOptions=True ]",
+      "hrDrops": [
+        "SerialNumbers@increment",
+        "SerialNumbers@InitialValue"
+      ],
+      "hrDropsWhy": "FileMaker drops increment and InitialValue on paste while UseEntryOptions is True; HR->XML writes their defaults",
+      "fmLineDrops": [
+        "SerialNumbers"
+      ],
+      "fmLineDropsWhy": "FileMaker never draws the serial number options",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>134234116</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"True\" /><Boolean type=\"Update Entry Options\" value=\"False\" /><Boolean type=\"Skip auto-enter options\" value=\"False\" /></List></Parameter></ParameterValues></Step>",
+      "saxmlDrops": [
+        "SerialNumbers@increment",
+        "SerialNumbers@InitialValue",
+        "SerialNumbers@PerformAutoEnter"
+      ],
+      "saxmlDropsWhy": "FileMaker drops increment and InitialValue while UseEntryOptions is True; the reader writes their defaults. The export carries PerformAutoEnter only as Skip auto-enter options, False here, so the reader writes no PerformAutoEnter"
+    },
+    {
+      "case": "R9",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"True\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"True\" /><With value=\"Calculation\" /><Calculation>$v &amp; \"x\"</Calculation><TargetName><Calculation>$f</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: Off ; $f ; $v & \"x\" ; Skip auto-enter options ]",
+      "hr": "Replace Field Contents by Name [ With dialog: Off ; $f ; $v & \"x\" ; Skip auto-enter options ]",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>167788672</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"False\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>$f</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with calculation: \" value=\"3\"><Calculation datatype=\"1\" position=\"0\"><Calculation><Text>$v &amp; \"x\"</Text></Calculation></Calculation><Boolean type=\"Skip auto-enter options\" value=\"True\" /></List></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "R10",
+      "xml": "<Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\"><NoInteract state=\"False\" /><DisableStepCollapsed state=\"False\" /><Restore state=\"True\" /><With value=\"SerialNumbers\" /><TargetName><Calculation>\"Invoices::Notes\"</Calculation></TargetName><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"True\" increment=\"1\" InitialValue=\"10\" UseEntryOptions=\"False\" /></Step>",
+      "fmLine": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ; Skip auto-enter options ]",
+      "hr": "Replace Field Contents by Name [ With dialog: On ; \"Invoices::Notes\" ; Serial numbers ; Serial number options: UpdateEntryOptions=True, increment=1, InitialValue=10, UseEntryOptions=False ; Skip auto-enter options ]",
+      "fmLineDrops": [
+        "SerialNumbers"
+      ],
+      "fmLineDropsWhy": "FileMaker never draws the serial number options",
+      "saxml": "<Step id=\"249\" name=\"Replace Field Contents by Name\" enable=\"True\"><Options>167788548</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"With dialog\" id=\"128\" value=\"True\" /></Parameter><Parameter type=\"Boolean\"><Boolean type=\"Specify target field\" id=\"134217728\" value=\"True\" /></Parameter><Parameter type=\"Calculation\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"Invoices::Notes\"</Text></Calculation></Calculation></Parameter><Parameter type=\"replace\"><List name=\"Replace with serial numbers: \" value=\"2\"><List name=\"Entry option values\" value=\"False\"><Initial value=\"10\" /><increment value=\"1\" /></List><Boolean type=\"Update Entry Options\" value=\"True\" /><Boolean type=\"Skip auto-enter options\" value=\"True\" /></List></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V1",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>\"$x\"</Calculation></Name><Value><Calculation>1</Calculation></Value></Step>",
+      "fmLine": "Set Variable by Name [ \"$x\" ; Value: 1 ]",
+      "hr": "Set Variable by Name [ \"$x\" ; Value: 1 ]",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>1</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>\"$x\"</Text></Calculation></Calculation></Name><repetition /></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V2",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>\"$x\"</Calculation></Name><Value><Calculation>\"v\"</Calculation></Value><Repetition><Calculation>2</Calculation></Repetition></Step>",
+      "fmLine": "Set Variable by Name [ \"$x\"[2] ; Value: \"v\" ]",
+      "hr": "Set Variable by Name [ \"$x\" ; Value: \"v\" ; Repetition: 2 ]",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"v\"</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>\"$x\"</Text></Calculation></Calculation></Name><repetition><Calculation datatype=\"1\" position=\"2\"><Calculation><Text>2</Text></Calculation></Calculation></repetition></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V3",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>\"$x\"</Calculation></Name><Value><Calculation>\"v\"</Calculation></Value><Repetition><Calculation>$i</Calculation></Repetition></Step>",
+      "fmLine": "Set Variable by Name [ \"$x\"[$i] ; Value: \"v\" ]",
+      "hr": "Set Variable by Name [ \"$x\" ; Value: \"v\" ; Repetition: $i ]",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"v\"</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>\"$x\"</Text></Calculation></Calculation></Name><repetition><Calculation datatype=\"1\" position=\"2\"><Calculation><Text>$i</Text></Calculation></Calculation></repetition></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V4",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>\"$x\"</Calculation></Name><Value><Calculation>\"v\"</Calculation></Value><Repetition><Calculation>1</Calculation></Repetition></Step>",
+      "fmLine": "Set Variable by Name [ \"$x\" ; Value: \"v\" ]",
+      "hr": "Set Variable by Name [ \"$x\" ; Value: \"v\" ; Repetition: 1 ]",
+      "fmLineDrops": [
+        "Repetition"
+      ],
+      "fmLineDropsWhy": "FileMaker draws no subscript for repetition 1 and keeps the element",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"v\"</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>\"$x\"</Text></Calculation></Calculation></Name><repetition><Calculation datatype=\"1\" position=\"2\"><Calculation><Text>1</Text></Calculation></Calculation></repetition></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V5",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>\"$$g\" &amp; $n</Calculation></Name><Value><Calculation>Get ( CurrentDate )</Calculation></Value></Step>",
+      "fmLine": "Set Variable by Name [ \"$$g\" & $n ; Value: Get ( CurrentDate ) ]",
+      "hr": "Set Variable by Name [ \"$$g\" & $n ; Value: Get ( CurrentDate ) ]",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>Get ( CurrentDate )</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>\"$$g\" &amp; $n</Text></Calculation></Calculation></Name><repetition /></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V6",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>\"$x\"</Calculation></Name><Value><Calculation>\"v\"</Calculation></Value></Step>",
+      "fmLine": "Set Variable by Name [ \"$x\" ; Value: \"v\" ]",
+      "hr": "Set Variable by Name [ \"$x\" ; Value: \"v\" ]",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"v\"</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>\"$x\"</Text></Calculation></Calculation></Name><repetition /></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "V7",
+      "xml": "<Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\"><DisableStepCollapsed state=\"False\" /><Name><Calculation>$name</Calculation></Name><Value><Calculation>\"a;b\"</Calculation></Value><Repetition><Calculation>$i + 1</Calculation></Repetition></Step>",
+      "fmLine": "Set Variable by Name [ $name[$i + 1] ; Value: \"a;b\" ]",
+      "hr": "Set Variable by Name [ $name ; Value: \"a;b\" ; Repetition: $i + 1 ]",
+      "saxml": "<Step id=\"250\" name=\"Set Variable by Name\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"1\"><Parameter type=\"Variable\"><value><Calculation datatype=\"1\" position=\"1\"><Calculation><Text>\"a;b\"</Text></Calculation></Calculation></value><Name><Calculation datatype=\"1\" position=\"3\"><Calculation><Text>$name</Text></Calculation></Calculation></Name><repetition><Calculation datatype=\"1\" position=\"2\"><Calculation><Text>$i + 1</Text></Calculation></Calculation></repetition></Parameter></ParameterValues></Step>"
+    }
+  ]
+}

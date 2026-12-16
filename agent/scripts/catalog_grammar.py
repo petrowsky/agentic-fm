@@ -32,6 +32,10 @@ from typing import Any, Union
 
 from calc_literal import (
     CALC_BACKSLASHES,
+    CALC_CLOSE_BRACKETS,
+    CALC_CLOSE_PARENS,
+    CALC_OPEN_BRACKETS,
+    CALC_OPEN_PARENS,
     CALC_QUOTES,
     hr_sep,
     is_calc_escape,
@@ -509,13 +513,15 @@ def param_key(param: StepParam) -> str:
     """Param-key rule (matches the reference converter).
 
     A ``namedCalc`` param keys off its ``wrapperElement`` (every namedCalc shares
-    ``xmlElement == "Calculation"``, so the wrapper disambiguates); any other param
-    keys off its ``xmlElement``.
+    ``xmlElement == "Calculation"``, so the wrapper disambiguates), as does a
+    wrapped ``fieldOrVariable`` target (Print PDF's ``UsePrintOptionsFrom`` /
+    ``SavePrintOptionsTo``, both ``<Field>``); any other param keys off its
+    ``xmlElement``.
     """
     if param.group_fields:
         # An attrGroup display projection shares its group's xmlElement.
         return param.xml_element + "#" + param.group_fields[0]
-    if param.type == "namedCalc" and param.wrapper_element:
+    if param.type in ("namedCalc", "fieldOrVariable") and param.wrapper_element:
         return param.wrapper_element
     return param.xml_element
 
@@ -629,6 +635,62 @@ class StepInstance:
 # ---------------------------------------------------------------------------
 # Loading + a self-checking load report (the P6.1 acceptance gate)
 # ---------------------------------------------------------------------------
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
+def step_name_key(name: str) -> str:
+    """The key two spellings of one step name share: edge whitespace trimmed, ASCII
+    letters lowered.
+
+    FileMaker has changed a step name's casing between releases (step 147 is
+    ``Set Field By Name`` on 19.6-26.0 and ``Set Field by Name`` on 26.1), and a few
+    catalog names carry significant trailing whitespace the HR parser trims.
+    """
+    return name.strip().translate(_ASCII_LOWER)
+
+
+class StepIndex:
+    """Catalog entries by step name: the exact name, else ``step_name_key``.
+
+    The entry keeps its real name, so emission writes the catalog's ``name=``
+    whatever spelling came in. Two names sharing a key raise ``ValueError``: the
+    step a spelling reaches must not depend on load order.
+    """
+
+    def __init__(self, entries):
+        self._exact = {}
+        self._keyed = {}
+        for e in entries:
+            key = step_name_key(e.name)
+            other = self._keyed.get(key)
+            if other is not None and other.name != e.name:
+                raise ValueError(f"step names {other.name!r} and {e.name!r} differ only "
+                                 "in letter case or edge whitespace")
+            self._exact[e.name] = e
+            self._keyed[key] = e
+
+    def get(self, name, default=None):
+        e = self._exact.get(name)
+        if e is None:
+            e = self._keyed.get(step_name_key(name or ""))
+        return default if e is None else e
+
+    def __contains__(self, name) -> bool:
+        return self.get(name) is not None
+
+    def __getitem__(self, name):
+        e = self.get(name)
+        if e is None:
+            raise KeyError(name)
+        return e
+
+    def __len__(self) -> int:
+        return len(self._exact)
+
+    def values(self):
+        return self._exact.values()
+
+
 def load_catalog(path: str) -> list[CatalogEntry]:
     """Parse the step catalog JSON into typed ``CatalogEntry`` objects."""
     with open(path, encoding="utf-8") as fh:
@@ -864,16 +926,23 @@ def _join_with_comma(items: list[str]) -> str:
 # written as one: an embedded ``"`` is doubled, any other delimiter (``“ ” „ ‟ ＂``)
 # and any backslash form (``\ ＼ ﹨``) that would otherwise escape the next character,
 # or the closing quote, are backslash-escaped. A value needs quoting when it carries
-# a top-level comma, any of the six delimiters, or leading/trailing whitespace
-# (Execute SQL's tab ``FieldDelimiter``). ``calc`` children are never quoted: a
-# well-formed calculation is already literal/paren-nested.
+# a character some splitter reading it back treats as structure: a comma; a ``;``,
+# the step's own parameter separator, which a path list from FileMaker's Specify XML
+# and XSL Options dialog holds (``file:a.xml;$b``); any parenthesis, bracket or brace
+# form, whose depth the splitters count, so an unbalanced one (``file:a(1.xml``)
+# would glue the rest of the step onto the value; any of the six delimiters; or
+# leading/trailing whitespace (Execute SQL's tab ``FieldDelimiter``). ``calc``
+# children are never quoted: a well-formed calculation is already literal/paren-nested.
+_GROUP_STRUCTURE = frozenset(",;{}") | CALC_OPEN_PARENS | CALC_CLOSE_PARENS | CALC_OPEN_BRACKETS | CALC_CLOSE_BRACKETS
+
+
 def _needs_group_quote(v: str) -> bool:
     if not v:
         return False
     ws = " \t\n\r"
     if v[0] in ws or v[-1] in ws:
         return True
-    return "," in v or any(c in CALC_QUOTES for c in v)
+    return any(c in _GROUP_STRUCTURE or c in CALC_QUOTES for c in v)
 
 
 def _group_quote_value(v: str) -> str:
@@ -1041,10 +1110,14 @@ def kept_while_off(entry: CatalogEntry, step: ET.Element, param: StepParam) -> b
     return True
 
 
-def off_kept_token(entry: CatalogEntry, step: ET.Element, gate: StepParam) -> str:
-    """``<hrLabel>: Off`` for an ``hrOffKeepsGated`` gate that is off while a
-    companion it gates holds a non-default value (Import Records' ``Specify
-    import order: Off``); otherwise nothing, and the state is derived."""
+def gate_state_token(entry: CatalogEntry, step: ET.Element, gate: StepParam) -> str:
+    """The explicit state an ``hrOffKeepsGated`` gate prints, or "" when HR -> XML
+    derives the stored one from its companions (on exactly when one has a token):
+    ``<hrLabel>: Off`` when off while a companion holds a non-default value
+    (Import Records' ``Specify import order: Off``), ``<hrLabel>: On`` when on
+    while no companion prints a token (Sort Records with Restore on and no sort
+    order, which FileMaker runs as no sort; Restore off re-sorts by the last
+    sort order)."""
     key = param_key(gate)
     gated = [q for q in entry.params
              if q.visible_when is not None and q.visible_when.param == key and q.visible_when.values]
@@ -1052,7 +1125,9 @@ def off_kept_token(entry: CatalogEntry, step: ET.Element, gate: StepParam) -> st
         return ""
     v = read_gate_raw_value(entry, step, gate) or (gate.default_value or "")
     if v in gated[0].visible_when.values:
-        return ""
+        if any(compute_param_hr(entry, step, q) for q in gated):
+            return ""
+        return gate.hr_label + ": On"
     if not any(kept_while_off(entry, step, q) for q in gated):
         return ""
     return gate.hr_label + ": Off"
@@ -1245,17 +1320,67 @@ def _render_repeat_group_positional(container: ET.Element, param: StepParam) -> 
     return _hr_join(tokens, " ; ")
 
 
-def field_entry_suffix(param: StepParam, field_node: ET.Element) -> str:
+def resolve_bool_option(entry: CatalogEntry, path: str) -> tuple[StepParam, dict] | None:
+    """The boolean option a ``fieldFixedAttrs`` ``defaultWhenTrue`` names:
+    ``"<group param key>/<field key>"``, an ``attr`` field of a sibling attrGroup.
+    ``None`` when the path does not resolve (the attribute then keeps its plain
+    ``defaultValue``)."""
+    segs = [s for s in str(path or "").split("/") if s]
+    if len(segs) != 2:
+        return None
+    owner = next((q for q in entry.params if q.type == "attrGroup" and not q.group_fields
+                  and param_key(q) == segs[0]), None)
+    if owner is None:
+        return None
+    hit = next((f for f in owner.raw.get("fields", []) or []
+                if f.get("kind") == "attr" and _ci_equals(str(f.get("key", "")), segs[1])), None)
+    return (owner, hit) if hit is not None else None
+
+
+def field_fixed_default(ff: dict, entry: CatalogEntry | None, option_value: str | None) -> str:
+    """The default of a ``fieldFixedAttrs`` attribute in one step: its
+    ``defaultWhenTrueValue`` while the option ``defaultWhenTrue`` names is True,
+    else its ``defaultValue``. ``option_value`` is the option as the step states
+    it, ``None`` or ``""`` when it states none (the option's own default)."""
+    plain = ff.get("defaultValue", "")
+    if entry is None or not ff.get("defaultWhenTrue"):
+        return plain
+    src = resolve_bool_option(entry, ff["defaultWhenTrue"])
+    if src is None:
+        return plain
+    v = (option_value or "").strip() or str(src[1].get("defaultValue", ""))
+    return ff.get("defaultWhenTrueValue", "") if v.lower() == "true" else plain
+
+
+def _field_fixed_default_xml(ff: dict, entry: CatalogEntry | None,
+                             step: ET.Element | None) -> str:
+    """:func:`field_fixed_default` with the option read from the step's XML."""
+    src = resolve_bool_option(entry, ff.get("defaultWhenTrue", "")) if entry is not None else None
+    v = None
+    if src is not None and step is not None:
+        owner, fld = src
+        scope = step if not owner.parent_element else step.find(owner.parent_element)
+        g = scope.find(owner.xml_element) if scope is not None else None
+        if g is not None:
+            v = g.get(str(fld.get("xmlAttr", "")))
+    return field_fixed_default(ff, entry, v)
+
+
+def field_entry_suffix(param: StepParam, field_node: ET.Element,
+                       entry: CatalogEntry, step: ET.Element) -> str:
     """The HR suffix of a fieldList entry: each ``fieldFixedAttrs`` attribute that
-    declares ``hrEntrySuffix`` and differs from its default, as ``<suffix><value>``
-    after the entry's value (Import Records ``Invoices::Date=Import:2``)."""
+    declares ``hrEntrySuffix`` and differs from its default in this step, as
+    ``<suffix><value>`` after the entry's value. Import Records' FieldOptions
+    defaults to 2 while the step's AutoEnter is True (``defaultWhenTrue``), so
+    ``Invoices::Name=Import:0`` there and ``Invoices::Date=Import:2`` with
+    AutoEnter False."""
     out = ""
     for ff in param.raw.get("fieldFixedAttrs", []) or []:
         sep = ff.get("hrEntrySuffix", "")
         if not sep:
             continue
         v = field_node.get(ff.get("xmlAttr", ""))
-        if v is not None and v != ff.get("defaultValue", ""):
+        if v is not None and v != _field_fixed_default_xml(ff, entry, step):
             out += sep + v
     return out
 
@@ -1276,7 +1401,8 @@ def split_field_entry_suffix(param: StepParam, value: str) -> tuple[str, dict[st
     return value.strip(), found
 
 
-def _render_field_list(container: ET.Element, param: StepParam) -> str:
+def _render_field_list(container: ET.Element, param: StepParam,
+                       entry: CatalogEntry, step: ET.Element) -> str:
     entry_el = param.raw.get("entryElement", "")
     entry_attr = param.raw.get("entryAttr", "")
     field_wrapper = param.raw.get("fieldWrapper", "")
@@ -1294,7 +1420,7 @@ def _render_field_list(container: ET.Element, param: StepParam) -> str:
             attr_node = field_node if not entry_el else entry_node
             if attr_node is not None:
                 value = attr_node.get(entry_attr, "") or ""
-        suffix = field_entry_suffix(param, field_node)
+        suffix = field_entry_suffix(param, field_node, entry, step)
         if entry_attr or suffix:
             token += "=" + value + suffix
         tokens.append(token)
@@ -1341,7 +1467,11 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
         else _descend_path(step, param.parent_element, entry.element_aliases)
     )
     if base is None:
-        base = step  # a missing wrapper reads nothing; keep base usable
+        # A missing wrapper reads nothing. Never fall back to the step: a
+        # step-level element of the same name belongs to another param
+        # (Perform Semantic Find's target <Field> beside a nested
+        # LLMSemanticFind/SaveResult <Field>).
+        base = ET.Element(param.parent_element.rsplit("/", 1)[-1])
     is_elem_attr, g11_elem, g11_attr = _split_element_attr(param.xml_element)
     label = param.hr_label or ""
     ptype = param.type
@@ -1414,7 +1544,10 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
             group_node = None
         if group_node is not None:
             # A field a visible display projection prints as its own token is
-            # left out of the body; one whose projection is hidden stays.
+            # left out of the body; one whose projection is hidden, or prints
+            # nothing (a flagStyle projection at its default), stays: the emitter
+            # derives a hidden gate from the projection's token, so a token that
+            # is not there cannot carry the field back.
             shown = {
                 k
                 for q in entry.params
@@ -1423,6 +1556,7 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
                 # With an hrOffKeepsGated gate a projection prints its field
                 # whenever it is not the default, which the emitter writes back.
                 and (param_visible(entry, step, q) or off_kept_gate(entry, q) is not None)
+                and compute_param_hr(entry, step, q)
                 for k in q.group_fields
             }
             fields = [f for f in param.raw.get("fields", []) if f.get("key") not in shown]
@@ -1435,23 +1569,37 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
         if g is not None and styles:
             xml_style = g.get(param.raw.get("bitmaskStyleAttr", ""), "")
             st = _bitmask_style_by_xml(param, xml_style) or styles[0]
+            # FileMaker reads only the integer, so a toggle the element leaves
+            # out reads as the integer's bit (a step FileMaker inserts fresh
+            # writes no Toolbars, MenuBar or DimParentWindow), or as the style's
+            # default when there is no numeric integer.
+            raw = g.get(param.raw.get("bitmaskValueAttr", ""), "").strip()
+            unstated = int(raw) if raw.isascii() and raw.isdigit() else \
+                _bitmask_mask_for_flags(param, st.get("defaultFlags", []))
             chrome = 0
             for f in param.raw.get("bitmaskFlags", []):
-                yn = g.get(f.get("xmlAttr", ""), "No")
-                if _ci_equals(yn, "Yes"):
+                yn = g.get(f.get("xmlAttr", ""))
+                on = _ci_equals(yn, "Yes") if yn is not None else bool(unstated & f.get("bit", 0))
+                if on:
                     chrome |= f.get("bit", 0)
             chrome &= _bitmask_mask_for_flags(param, st.get("legalFlags", []))
+            defaults = _bitmask_mask_for_flags(param, st.get("defaultFlags", []))
             parts: list[str] = []
-            if label:
-                parts.append(label + ": " + st.get("hrToken", ""))
-            if chrome != _bitmask_mask_for_flags(param, st.get("defaultFlags", [])):
-                lst = [
-                    f.get("hrLabel", "")
-                    for f in param.raw.get("bitmaskFlags", [])
-                    if chrome & f.get("bit", 0)
-                ]
-                controls_label = param.raw.get("hrControlsLabel", "")
-                parts.append(controls_label + ": " + (", ".join(lst) if lst else "None"))
+            # hrOmitAtDefault: a step whose line never draws the style (Go to
+            # Related Record) prints nothing while it is the first style at its
+            # default chrome, which HR -> XML with no token writes back.
+            at_default = st is styles[0] and chrome == defaults
+            if not (param.raw.get("hrOmitAtDefault") and at_default):
+                if label:
+                    parts.append(label + ": " + st.get("hrToken", ""))
+                if chrome != defaults:
+                    lst = [
+                        f.get("hrLabel", "")
+                        for f in param.raw.get("bitmaskFlags", [])
+                        if chrome & f.get("bit", 0)
+                    ]
+                    controls_label = param.raw.get("hrControlsLabel", "")
+                    parts.append(controls_label + ": " + (", ".join(lst) if lst else "None"))
             val = " ; ".join(parts)
     elif ptype == "repeatGroup":
         container = base.find(param.xml_element)
@@ -1470,7 +1618,7 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
     elif ptype == "fieldList":
         container = base.find(param.xml_element)
         if container is not None:
-            inner = _render_field_list(container, param)
+            inner = _render_field_list(container, param, entry, step)
             if inner:
                 val = inner if not label else (label + ": " + inner)
     elif ptype == "namedCalc":
@@ -1530,15 +1678,23 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
         # A typed same-element child (typeAttr/typeValue) is located by its
         # discriminator attribute rather than by position, so two typed <Field>
         # siblings under one wrapper never read each other's node.
+        # A wrapped target (wrapperElement) sits in an element of its own
+        # (Print PDF's <PrintSettings><UsePrintOptionsFrom><Field>) and is read
+        # only there.
+        scope = base
+        if param.wrapper_element:
+            scope = base.find(param.wrapper_element) if base is not None else None
         type_attr = param.raw.get("typeAttr")
-        if type_attr:
-            field_node = base.find(
+        if scope is None:
+            field_node = None
+        elif type_attr:
+            field_node = scope.find(
                 "Field[@{}='{}']".format(type_attr, param.raw.get("typeValue", ""))
             )
         else:
-            field_node = base.find(param.xml_element)
+            field_node = scope.find(param.xml_element)
             if field_node is None:
-                field_node = base.find("Field")
+                field_node = scope.find("Field")
         if field_node is not None:
             table = field_node.get("table", "")
             name = field_node.get("name", "")
@@ -1552,7 +1708,7 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
             else:
                 # Table::<Field Missing>, <Table Missing>, or none
                 val = _field_param_ref_hr(param, table, name)
-            val = _with_repetition_suffix(val, field_node, base)
+            val = _with_repetition_suffix(val, field_node, scope)
             if val and label:
                 val = label + ": " + val
     elif ptype == "flagElement":
@@ -1631,8 +1787,17 @@ def compute_param_hr(entry: CatalogEntry, step: ET.Element, param: StepParam) ->
                 # FileMaker's own spelling, angle-bracketed (measured 26.0.1).
                 val = "<Current Layout>"
             elif _ci_equals(dest, "LayoutNameByCalc"):
-                # FileMaker prints the calculation bare, with no keyword.
-                val = _child_text(layout_node, "Calculation")
+                # FileMaker prints the calculation bare, with no keyword, and so
+                # do we, except where the bare text would read back as another
+                # destination: a quoted literal ("Invoices Details") or a field
+                # reference reads as the named layout, a quoted "$var" as the
+                # variable. There the ``by name:`` keyword keeps the destination.
+                # Imported here: catalog_emit imports this module.
+                from catalog_emit import layout_token_reads_as
+
+                calc = _child_text(layout_node, "Calculation")
+                reads_back = layout_token_reads_as(calc, "LayoutNameByCalc", calc)
+                val = calc if reads_back else "by name: " + calc
             elif _ci_equals(dest, "LayoutNumberByCalc"):
                 # Deliberately NOT FileMaker's spelling: FM renders this exactly
                 # like LayoutNameByCalc, so mirroring it would collapse the two.
@@ -1739,6 +1904,29 @@ def positional_token_fits_param(param: StepParam, token: str) -> bool:
     if any(t == v.lower() for v in param.enum_values):
         return True
     return any(label and t == label.lower() for label in param.hr_enum_values.values())
+
+
+def shape_discriminated_field(param: StepParam) -> bool:
+    """An optional field (a ``field`` param with ``omitWhenEmpty``): FileMaker
+    keeps the step with no <Field> and draws no field token for it (``Set Field
+    [ 1 ]``), so the token in its slot may be the next param's."""
+    return param.type == "field" and bool(param.omit_when_empty)
+
+
+def reads_as_field_token(token: str) -> bool:
+    """Whether ``token`` has the shape of a field reference: FileMaker always
+    draws a field qualified (``Table::Field``, ``Table::Field[2]``,
+    ``Table::<Field Missing>``) or as the ``<Table Missing>`` sentinel. A quoted
+    string, a ``$variable``, a number or an expression is a calculation or a
+    path."""
+    t = token.strip()
+    if len(t) >= 2 and t[0] == "<" and t[-1] == ">":
+        return True
+    if not t or t[0] == "$":
+        return False
+    if any(bad in t for bad in ('"', "\u201c", "&", "(", "\u00b6")):
+        return False
+    return "::" in t
 
 
 def empty_holds_slot(entry: CatalogEntry, param: StepParam) -> bool:
@@ -1986,14 +2174,19 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
         return render_step_hr(entry, mirrored)
     parts: list[str] = []
     fm_empty: set[int] = set()  # indexes of hrEmptySlotWith empty slots
-    pending_empty = 0
+    # Pending empty slots, each True for an optional field's slot
+    # (shape_discriminated_field). HrToken carries no param, so the loop below
+    # records the param whose tokens it is adding.
+    pending_empty: list[bool] = []
+    current_param: list[StepParam | None] = [None]
 
     def add(tok: HrToken) -> None:
         nonlocal pending_empty
         text, positional, holds_slot, closed_vocab = tok
         if not text:
             if holds_slot:
-                pending_empty += 1
+                cur = current_param[0]
+                pending_empty.append(cur is not None and shape_discriminated_field(cur))
             return
         if positional:
             # A closed-vocabulary enum's value names its own slot: the parser skips
@@ -2001,18 +2194,24 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
             # match_param_values), so those empty slots are not written, as on
             # FileMaker's line (Save a Copy as ``[ copy of current file ; … ]``).
             if closed_vocab:
-                pending_empty = 0
-            parts.extend([""] * pending_empty)
-            pending_empty = 0
+                pending_empty = []
+            # An absent optional field draws no slot, as on FileMaker's line
+            # (``Set Field [ 1 ]``): the parser leaves the field out for a token
+            # without a field's shape. A token that reads as a field keeps it.
+            if not reads_as_field_token(text):
+                pending_empty = [shape for shape in pending_empty if not shape]
+            parts.extend([""] * len(pending_empty))
+            pending_empty = []
         parts.append(text)
 
     for pi in hr_param_order(entry):
         param = entry.params[pi]
+        current_param[0] = param
         if param.hr_hidden:
             if param.raw.get("hrOffKeepsGated") and param.type == "boolean":
-                off = off_kept_token(entry, step, param)
-                if off:
-                    add(_param_token(entry, param, off))
+                state = gate_state_token(entry, step, param)
+                if state:
+                    add(_param_token(entry, param, state))
             continue
         if governing_discriminator_for(entry, param):
             continue
@@ -2027,8 +2226,8 @@ def render_step_hr(entry: CatalogEntry, step: ET.Element) -> str:
                 # FileMaker draws this param's empty slot, even last, when the
                 # sibling it stands for is present (Export Records with no path
                 # but a <Profile>: ``Create folders: On ; ]``).
-                parts.extend([""] * pending_empty)
-                pending_empty = 0
+                parts.extend([""] * len(pending_empty))
+                pending_empty = []
                 fm_empty.add(len(parts))
                 parts.append("")
                 continue

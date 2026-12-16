@@ -67,10 +67,14 @@ from catalog_grammar import (
     _group_unquote_value,
     candidate_hr_labels,
     closed_vocab_enum,
+    reads_as_field_token,
+    shape_discriminated_field,
     governing_discriminator_for,
     hr_param_order,
     is_driven_discriminator,
     is_governing_discriminator,
+    field_fixed_default,
+    resolve_bool_option,
     split_field_entry_suffix,
     param_key,
     positional_token_fits_param,
@@ -118,6 +122,180 @@ class EmptyResolver:
 
     def resolve_script(self, name: str) -> tuple[int, str]:
         return 0, name
+
+
+# ---------------------------------------------------------------------------
+# Rosters: the target file's objects of one ``rosterKind``
+# ---------------------------------------------------------------------------
+# A catalog ``reference`` param with ``rosterKind`` names an object FileMaker
+# swaps on paste when the file lacks it; with ``refuseUnknownName`` the swap is a
+# live default the step then acts on (Truncate Table's <Current Table>: run, it
+# empties the current layout's table). A resolver that knows the file's objects
+# of a kind offers them through an optional ``roster(kind)`` method; a resolver
+# without that method (EmptyResolver, the SaXML reader's) checks nothing, since a
+# name read from a file's own export already names one of its objects.
+ROSTER_KIND_WORDS = {
+    "Table": "base table",
+    "CustomMenuSet": "custom menu set",
+    "PrivilegeSet": "privilege set",
+}
+
+# Names listed in a message before it says how many more there are.
+_ROSTER_LIST_CAP = 40
+
+
+class Roster:
+    """The target file's objects of one kind.
+
+    ``complete`` is True when ``names`` holds every object of the kind (a
+    solution index read from the file's XML export), False when it holds only
+    some (CONTEXT.json lists the tables of the current layout's fields). Only a
+    complete roster can show that a name is missing. ``aliases`` maps a
+    lower-cased name that is not an object of the kind but stands for one (a
+    table occurrence) to that object's name; ``alias_words`` says what such a
+    name is."""
+
+    def __init__(self, names, complete: bool, aliases: dict[str, str] | None = None,
+                 alias_words: str = ""):
+        self.names = sorted(set(names), key=str.lower)
+        self.complete = complete
+        self.aliases = dict(aliases or {})
+        self.alias_words = alias_words
+
+
+class StepRefused(ValueError):
+    """A step that would paste wrong is not emitted; the message says why and what to write."""
+
+
+class ReferenceRefused(StepRefused):
+    """A ``refuseUnknownName`` reference names an object the target file lacks."""
+
+
+class MenuValueRefused(StepRefused):
+    """An ``unknownValueBlanks`` enum's value is not one of its ``enumValues``."""
+
+
+def _enum_value_label(param, value: str) -> str:
+    label = param.hr_enum_values.get(value, "")
+    return label or value
+
+
+def menu_value_choices(param) -> str:
+    """An ``unknownValueBlanks`` enum's choices: each display label with its XML value."""
+    out = []
+    for v in _raw_str_arr(param.raw, "enumValues"):
+        label = _enum_value_label(param, v)
+        out.append(f"{label} (XML {v})" if label != v else v)
+    return ", ".join(out)
+
+
+def check_menu_value(step: str, param, value: str) -> None:
+    """Refuse an XML value FileMaker would draw as a blank menu.
+
+    For a param the catalog marks ``unknownValueBlanks`` (Loop's ``FlushType``, the
+    ``DataSourceType`` of Read from Data File and Write to Data File) FileMaker does not
+    coerce a value outside ``enumValues`` to one of its choices: it draws the menu
+    blank, and copying that step out of the Script Workspace crashes FileMaker
+    (FileMaker Pro 26.0.3). The match is exact; an HR token has already been mapped to
+    its XML value (``Minimum`` and ``min`` to ``Min``), so what is left is a token that
+    names no choice. Raises MenuValueRefused."""
+    if not param.raw.get("unknownValueBlanks") or param.type != "enum" or param.enum_style == "text":
+        return
+    allowed = _raw_str_arr(param.raw, "enumValues")
+    if not allowed or value in allowed:
+        return
+    element, attr = param.xml_element, param.xml_attr or "value"
+    raise MenuValueRefused(
+        f'{step}: {param.hr_label or element} "{value}" (XML <{element} {attr}="{value}"/>) '
+        "is not a choice FileMaker has. FileMaker would paste it as an empty menu, and copying "
+        f"that step crashes FileMaker, so the step was not converted. Use one of: "
+        f"{menu_value_choices(param)}."
+    )
+
+
+def _roster_message(step: str, kind: str, name: str, roster: Roster | None,
+                    builtins: list[str], refused: bool) -> str:
+    words = ROSTER_KIND_WORDS.get(kind, kind)
+    swap = " or ".join(builtins) if builtins else "another " + words
+    alias = roster.aliases.get(name.lower()) if roster else None
+    hint = (f' "{name}" is a {roster.alias_words} of {words} "{alias}".'
+            if alias and roster and roster.alias_words else "")
+    if refused:
+        shown = roster.names[:_ROSTER_LIST_CAP]
+        more = len(roster.names) - len(shown)
+        listed = ", ".join(f'"{n}"' for n in shown) + (f", and {more} more" if more > 0 else "")
+        return (f'{step}: "{name}" is not a {words} in this file. FileMaker would paste it '
+                f"as {swap}, which the step then acts on.{hint} The {words}s in this file: "
+                f"{listed or '(none)'}.")
+    why = "only some of them are known" if roster else "they are not known"
+    return (f'{step}: "{name}" could not be checked against the {words}s in this file '
+            f"({why}). If the file has no such {words}, FileMaker pastes it as {swap}, "
+            f"which the step then acts on.{hint}")
+
+
+def check_roster_name(resolver, step: str, param, name: str) -> str:
+    """Check a ``rosterKind`` reference's name against the resolver's roster.
+
+    Returns the name to emit (the file's spelling when the roster holds it, as
+    FileMaker matches case-insensitively). A name the roster cannot vouch for
+    warns; with ``refuseUnknownName`` and a complete roster that lacks it, raises
+    ReferenceRefused instead. A resolver with no ``roster`` method checks nothing."""
+    kind = _raw_str(param.raw, "rosterKind")
+    lookup = getattr(resolver, "roster", None)
+    if not kind or lookup is None:
+        return name
+    roster = lookup(kind)
+    if roster is not None:
+        for known in roster.names:
+            if _ci_equals(known, name):
+                return known
+    builtins = [v for v in param.hr_enum_values.values() if v]
+    refuse = bool(param.raw.get("refuseUnknownName"))
+    if refuse and roster is not None and roster.complete:
+        raise ReferenceRefused(_roster_message(step, kind, name, roster, builtins, True))
+    if refuse or roster is not None:
+        warnings.warn(_roster_message(step, kind, name, roster, builtins, False), stacklevel=3)
+    return name
+
+
+class RosterResolver(EmptyResolver):
+    """EmptyResolver plus the target file's rosters, keyed by ``rosterKind``."""
+
+    def __init__(self, rosters: dict[str, Roster] | None = None):
+        self._rosters = dict(rosters or {})
+
+    def roster(self, kind: str) -> Roster | None:
+        return self._rosters.get(kind)
+
+
+def base_table_roster(context: dict | None = None,
+                      table_occurrences: list[list[str]] | None = None) -> Roster | None:
+    """The ``Table`` roster from what the agent has about the file.
+
+    ``table_occurrences`` are the rows of the solution's
+    ``agent/context/<solution>/table_occurrences.index`` (TOName|TOID|
+    BaseTableName|...), written from the whole file's XML export: complete.
+    ``context`` is CONTEXT.json, whose ``tables`` cover only the table
+    occurrences of the current layout's fields: partial. Both together give the
+    names; either gives the table occurrence aliases. None when neither has any."""
+    names: list[str] = []
+    aliases: dict[str, str] = {}
+    complete = False
+    for row in table_occurrences or []:
+        if len(row) >= 3 and row[2].strip():
+            names.append(row[2].strip())
+            aliases[row[0].strip().lower()] = row[2].strip()
+            complete = True
+    for key, info in ((context or {}).get("tables") or {}).items():
+        base = str(info.get("base_table") or "").strip()
+        if base:
+            names.append(base)
+            aliases[str(info.get("to") or key).strip().lower()] = base
+    if not names:
+        return None
+    lower = {n.lower() for n in names}
+    aliases = {k: v for k, v in aliases.items() if k not in lower}
+    return Roster(names, complete, aliases, "table occurrence")
 
 
 # ---------------------------------------------------------------------------
@@ -579,6 +757,111 @@ def _parse_group_kv(body: str) -> dict[str, str]:
     return kv
 
 
+def _default_when_given(f: dict[str, Any], kv: dict[str, str]) -> tuple[str, str]:
+    """The (value, sibling key) a field's ``defaultWhenGiven`` names for the first
+    sibling ``kv`` holds non-empty; ("", "") when it has none or none is given.
+
+    ``defaultWhenGiven`` is written in the group's own ``key=value, …`` grammar and
+    read in catalog order: Import Records' DataType is ``"XML "`` once an XML source
+    key is given, since FileMaker drops an XML source whose DataType or XMLType it
+    is left to supply."""
+    spec = _raw_str(f, "defaultWhenGiven")
+    if not spec:
+        return "", ""
+    for item in _split_top_level_commas(spec):
+        eq = item.find("=")
+        if eq == -1:
+            continue
+        key = _trim(item[:eq])
+        if _trim(kv.get(_lower_key(key), "")):
+            return _group_unquote_value(_trim(item[eq + 1 :])), key
+    return "", ""
+
+
+def default_when_given_conflicts(entry: CatalogEntry, values: list[str]) -> list[str]:
+    """One warning per top-level attrGroup attribute the HR sets to a value other
+    than its plain default and other than the one its ``defaultWhenGiven`` requires
+    for a given sibling: the emit keeps the HR's value, and FileMaker drops the
+    sibling."""
+    out: list[str] = []
+    for pi, p in enumerate(entry.params):
+        if pi >= len(values) or p.type != "attrGroup" or p.group_fields or not _trim(values[pi]):
+            continue
+        kv = _parse_group_kv(values[pi])
+        for f in _raw_arr(p.raw, "fields"):
+            if _raw_str(f, "kind") != "attr" or not _raw_str(f, "defaultWhenGiven"):
+                continue
+            raw = kv.get(_lower_key(_raw_str(f, "key")), "")
+            if not raw:
+                continue
+            required, sibling = _default_when_given(f, kv)
+            given = _group_unquote_value(raw)
+            if not required or given in (required, _raw_str(f, "defaultValue")):
+                continue
+            group = p.hr_label or p.xml_element
+            key = _raw_str(f, "key")
+            out.append(
+                f'In {entry.name}, {group} gives {sibling}, which needs {key}="{required}", '
+                f'not "{given}": FileMaker drops {sibling} otherwise. {key} was written as given.'
+            )
+    return out
+
+
+def value_needs_warnings(entry: CatalogEntry, values: list[str]) -> list[str]:
+    """One warning per enum ``valueNeeds`` rule whose value the step holds while
+    the HR gives no value for the named sibling. For a sibling group FileMaker
+    keeps the step and holds nothing for the value (Import Records' or Convert
+    File's XMLSource with no Profile keeps no XML source); any other sibling is
+    written at its default, which the warning names (Go to Portal Row By
+    calculation with no ``With dialog`` asks the user for the row)."""
+    out: list[str] = []
+
+    def given(i: int) -> str:
+        return _trim(values[i]) if i < len(values) else ""
+
+    for pi, p in enumerate(entry.params):
+        needs = _raw_arr(p.raw, "valueNeeds")
+        if not needs:
+            continue
+        xml_value = _resolve_enum_xml_value(p, given(pi)) if given(pi) else (p.default_value or "")
+        for need in needs:
+            if not any(_ci_equals(v, xml_value) for v in _raw_str_arr(need, "values")):
+                continue
+            gi = next((i for i, q in enumerate(entry.params)
+                       if param_key(q) == _raw_str(need, "param")), None)
+            # A rule naming no sibling never warns; a test checks the shipped catalog.
+            if gi is None or given(gi):
+                continue
+            g = entry.params[gi]
+            label = g.hr_label or g.xml_element
+            if g.type == "attrGroup":
+                out.append(
+                    f"In {entry.name}, {xml_value} needs a {label}: without one FileMaker keeps "
+                    f"the step but holds no {xml_value}. Write the {label} that {xml_value} needs."
+                )
+                continue
+            # Any other sibling still emits its catalog default, FileMaker's own
+            # for a new step, which can do what the author did not mean (Go to
+            # Portal Row's By calculation dialog holds an automated run).
+            out.append(
+                f"In {entry.name}, {xml_value} reads {label}, which the HR leaves out: it is "
+                f"written as FileMaker's default for a new step, {label}: {_hr_default_token(g)}. "
+                f"Write {label}: to choose it."
+            )
+    return out
+
+
+def _hr_default_token(p: StepParam) -> str:
+    """The HR token of a param's catalog default: On/Off for a labeled boolean
+    (``invertedHr`` flips it), an enum value's display label, else the raw default."""
+    default = p.default_value or ""
+    if p.type == "boolean":
+        return "On" if _ci_equals(default, "True") != bool(p.inverted_hr) else "Off"
+    if p.type == "enum" and p.hr_enum_values.get(default):
+        return p.hr_enum_values[default]
+    return default
+
+
 # ---------------------------------------------------------------------------
 # Raw-facet accessors (the untyped tail on StepParam.raw)
 # ---------------------------------------------------------------------------
@@ -635,7 +918,100 @@ def _resolve_enum_xml_value(param: StepParam, hr_value: str) -> str:
             label = param.hr_enum_values[k]
             if label and _ci_equals(label, hr_value):
                 return k
+    # A token matches a declared value case-insensitively, so write FileMaker's own
+    # spelling: FileMaker reads the type case-sensitively and stores a differently
+    # cased one as its default, silently (Send Mail ``smtpencryptiontls`` was stored
+    # as SMTPEncryptionNone; FM 26.1.1).
+    for v in enum_values:
+        if _ci_equals(v, hr_value):
+            return v
     return (param.default_value or "") if hr_value == "" else hr_value
+
+
+def _fm_line_drawn_empty_read(param: StepParam, value: str) -> str:
+    """A value read off FileMaker's own line for ``param``, with what FileMaker draws
+    for an empty one read back as empty: the param's ``fmLineEmptyAs`` placeholder
+    (Perform JavaScript in Web Viewer's ``Object Name: <Active Object>``, Save a Copy
+    as XML's ``Destination file: <unknown>``, Perform Script's ``<unknown>``), and the
+    label alone of an ``fmLineDrawEmpty`` field as the empty reference FileMaker
+    stores (Fine-Tune Model's ``Completion Field:``). Any other value is returned as
+    is. Mirrors the reference converter."""
+    v = _trim(value)
+    as_ = param.raw.get("fmLineEmptyAs")
+    as_ = _trim(as_) if isinstance(as_, str) else ""
+    # A plain text value can hold the placeholder itself (Trigger Claris Connect
+    # Flow stores ``<unknown>`` as its Flow on insert), so only a calculation, a
+    # script or a path FileMaker draws by file name reads it as empty.
+    placeholder_is_empty = param.type in ("calculation", "namedCalc", "script") or (
+        param.type in ("text", "name") and _raw_bool(param.raw, "fmLineFileName")
+    )
+    if as_ and placeholder_is_empty and v == as_:
+        return ""
+    # An enum's placeholder (Go to List of Records ``Animation: None``, where
+    # FileMaker writes no element) reads as no value unless it spells one of the
+    # enum's own values.
+    if as_ and param.type == "enum" and _ci_equals(v, as_):
+        names = _raw_str_arr(param.raw, "enumValues") + list(param.hr_enum_values.values())
+        if not any(n and _ci_equals(v, n) for n in names):
+            return ""
+    if not v and _raw_bool(param.raw, "fmLineDrawEmpty") and param.type in ("field", "fieldOrVariable"):
+        return TABLE_MISSING_SENTINEL
+    return value
+
+
+def _fm_line_group_body_read(param: StepParam, value: str) -> str:
+    """An attrGroup body as FileMaker's own line draws it, read back into the
+    converter's ``key=value`` body. FileMaker draws only the group's
+    ``fmLineDraw`` fields, bare (Send Mail ``To: $to``), so a body none of whose
+    items names one of the group's keys is that drawing. Only a group with exactly
+    one drawn field, drawn whole (``fmLineDraw: value``), reads back: several drawn
+    fields are joined by "; " and a fileName drawing is cut, so neither says what
+    is stored. Any other body is returned as is (the converter's HR).
+    """
+    if param.type != "attrGroup" or param.group_fields:
+        return value
+    fields = _raw_arr(param.raw, "fields")
+    drawn = None
+    for f in fields:
+        how = _raw_str(f, "fmLineDraw")
+        if not how:
+            continue
+        if drawn is not None or how != "value":
+            return value
+        drawn = f
+    v = _trim(value)
+    if drawn is None or not v:
+        return value
+    keys = {_lower_key(_raw_str(f, "key")) for f in fields}
+    for item in _split_top_level_commas(v):
+        eq = item.find("=")
+        if _lower_key(_trim(item if eq < 0 else item[:eq])) in keys:
+            return value
+    return _raw_str(drawn, "key") + "=" + v
+
+
+def _flag_text_token_rule(param: StepParam, prefix: str) -> dict[str, Any] | None:
+    """The ``fmLineTokenWhen`` entry of a flag whose token is its label (``prefix``,
+    ``Label:``) followed by a stored string: an entry with ``textFrom`` naming the
+    param itself. None when it has none."""
+    for rule in _raw_arr(param.raw, "fmLineTokenWhen"):
+        if (_raw_str(rule, "textFrom") and not _raw_str(rule, "field") and _raw_str_arr(rule, "values")
+                and _raw_str(rule, "param") == param_key(param)
+                and _ci_equals(_trim(_raw_str(rule, "token")), prefix)):
+            return rule
+    return None
+
+
+def _fm_line_bare_quoted(p: StepParam) -> bool:
+    """A labeled ``hrQuoted`` param FileMaker's own line draws bare and quoted
+    (``fmLineLabel`` "", no ``fmLineLead``: Send Mail's attachment ``“a.txt”``).
+    The converter's HR finds it by its label; FileMaker's line has no label, so
+    the param also reads positionally, in its ``hrSlot``, and only from a token
+    that reads as quoted literal text: the quotes are what say the token is this
+    param's, so a bare word or a ``Label: value`` option is never taken as it."""
+    return (p.raw.get("fmLineLabel") == "" and not _raw_str(p.raw, "fmLineLead")
+            and _raw_bool(p.raw, "hrQuoted") and p.type in ("text", "name")
+            and not renders_bare_in_hr(p))
 
 
 def _param_visible_hr(entry: CatalogEntry, values: list[str], param: StepParam) -> bool:
@@ -726,7 +1102,26 @@ def _looks_like_layout_calculation(tok: str) -> bool:
     return "(" in tok or "&" in tok
 
 
-def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str]:
+def _layout_ref_element(rid: int, rname: str) -> str:
+    """The ``<Layout>`` reference for a resolved or unresolved layout name.
+
+    Always carries an id attribute: FileMaker binds a pasted ``<Layout>`` by its
+    exact (case-sensitive) name whenever an id attribute is present, whatever the
+    id, but drops a name-only ``<Layout name="X"/>`` to ``<unknown>``
+    (``id="0" name=""``). So a name the index lacks is written ``id="0"`` and
+    FileMaker binds it on paste when the target file has that layout.
+    """
+    return '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
+
+
+def _classify_layout_token(hr_value: str) -> tuple[str, str]:
+    """A ``layout`` HR token → (LayoutDestination, payload), resolving nothing.
+
+    The payload is the calculation for the two by-calc destinations, the bare
+    layout name for SelectedLayout, and empty for ``<unknown>`` and the built-ins.
+    The XML→HR printer asks the same question (``layout_token_reads_as``) so it
+    drops the ``by name:`` keyword only when the bare calculation reads back as
+    itself."""
     tok = _trim(hr_value)
     if _ci_equals(tok, "original layout") or _ci_equals(tok, "<original layout>"):
         return "OriginalLayout", ""
@@ -734,55 +1129,42 @@ def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str
         return "CurrentLayout", ""
     # FM's rendering of a SelectedLayout whose <Layout> is the empty default.
     if _ci_equals(tok, "<unknown>"):
-        return "SelectedLayout", '    <Layout id="0" name=""/>'
-
-    def by_calc(kw: str, dest: str) -> tuple[str, str] | None:
+        return "SelectedLayout", ""
+    for kw, dest in (("by name:", "LayoutNameByCalc"), ("by number:", "LayoutNumberByCalc")):
         if _starts_with_ci(tok, kw):
-            calc = _trim(tok[len(kw) :])
-            return (
-                dest,
-                "    <Layout>\n      <Calculation>"
-                + cdata(calc)
-                + "</Calculation>\n    </Layout>",
-            )
-        return None
-
-    r = by_calc("by name:", "LayoutNameByCalc")
-    if r:
-        return r
-    r = by_calc("by number:", "LayoutNumberByCalc")
-    if r:
-        return r
+            return dest, _trim(tok[len(kw) :])
     quoted, lone_var = _is_quoted_lone_variable(tok)
-    calc = ""
-    if quoted:
-        calc = lone_var
-    elif _is_variable(tok):
-        calc = tok
+    calc = lone_var if quoted else (tok if _is_variable(tok) else "")
     if calc:
-        return (
-            "LayoutNameByCalc",
-            "    <Layout>\n      <Calculation>"
-            + cdata(calc)
-            + "</Calculation>\n    </Layout>",
-        )
+        return "LayoutNameByCalc", calc
     # Curly quotes mark a layout REFERENCE; strip them (and the trailing table
     # occurrence) before resolving. Checked before the bare-calculation test so a
     # name carrying calculation-looking punctuation is never mistaken for a calc.
     was_resolved_form, tok = _strip_resolved_layout_decoration(tok)
     if not was_resolved_form and _looks_like_layout_calculation(tok):
-        return (
-            "LayoutNameByCalc",
+        return "LayoutNameByCalc", tok
+    return "SelectedLayout", _unquote(tok)
+
+
+def layout_token_reads_as(token: str, dest: str, payload: str) -> bool:
+    """Whether a ``layout`` HR token reads back as exactly this destination and
+    payload (calculation text, or layout name for SelectedLayout)."""
+    return _classify_layout_token(token) == (dest, payload)
+
+
+def _resolve_layout_token(hr_value: str, resolver: IdResolver) -> tuple[str, str]:
+    dest, payload = _classify_layout_token(hr_value)
+    if dest in ("LayoutNameByCalc", "LayoutNumberByCalc"):
+        return dest, (
             "    <Layout>\n      <Calculation>"
-            + cdata(tok)
-            + "</Calculation>\n    </Layout>",
+            + cdata(payload)
+            + "</Calculation>\n    </Layout>"
         )
-    rid, rname = resolver.resolve_layout(_unquote(tok))
-    if rid == 0 and rname:
-        piece = '    <Layout name="' + esc_xml(rname) + '"/>'
-    else:
-        piece = '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
-    return "SelectedLayout", piece
+    if dest == "SelectedLayout":
+        if _ci_equals(_trim(hr_value), "<unknown>"):
+            return dest, '    <Layout id="0" name=""/>'
+        return dest, _layout_ref_element(*resolver.resolve_layout(payload))
+    return dest, ""
 
 
 # ---------------------------------------------------------------------------
@@ -998,9 +1380,72 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                 elif _ci_equals(v, "Off"):
                     consumed[i] = True
                     claimed = True
+                elif (rule := _flag_text_token_rule(param, prefix)) is not None:
+                    # FileMaker's own line draws a stored string after the label
+                    # (Print's ``Restore: HP LaserJet``): the state that draws it.
+                    # The string itself is stored content no line can write.
+                    consumed[i] = True
+                    values[pi] = _raw_str_arr(rule, "values")[0]
+                    got_token[pi] = True
+                    claimed = True
                 else:
                     reserved[i] = True
             continue
+
+        # fmLineTokenWhen naming the param itself: the token FileMaker's own line
+        # draws for those values reads back as the first of them (Perform Semantic
+        # Find's ``Cosine similarity condition:`` is type 0).
+        for rule in _raw_arr(param.raw, "fmLineTokenWhen"):
+            token = _raw_str(rule, "token")
+            when_values = _raw_str_arr(rule, "values")
+            if (resolved[pi] or not token or not when_values or _raw_str(rule, "field")
+                    or _raw_str(rule, "param") != param_key(param)):
+                continue
+            for i in range(len(hr_params)):
+                if consumed[i] or not _ci_equals(_trim(hr_params[i]), token):
+                    continue
+                consumed[i] = True
+                values[pi] = when_values[0]
+                got_token[pi] = resolved[pi] = True
+                break
+        if resolved[pi]:
+            continue
+        # fmLineTokenWhen naming another param: in that state FileMaker's own line
+        # draws the token in place of this param's value (Send Mail's ``No dialog``
+        # for SMTP and OAuth), so the token says nothing about the value. Claimed,
+        # so no positional param takes it as its own value, and the param is left
+        # unread. A token behind the param's own label (``Password: ••••••••``) is
+        # left to the labeled reading below.
+        for rule in _raw_arr(param.raw, "fmLineTokenWhen"):
+            tok = _trim(_raw_str(rule, "token"))
+            if not tok or _raw_str(rule, "textFrom") or _raw_str(rule, "param") == param_key(param):
+                continue
+            if any(_starts_with_ci(tok, label + ":") for label in candidate_hr_labels(param)):
+                continue
+            for i in range(len(hr_params)):
+                if consumed[i] or not _ci_equals(_trim(hr_params[i]), tok):
+                    continue
+                consumed[i] = True
+                resolved[pi] = True
+                break
+            if resolved[pi]:
+                break
+        if resolved[pi]:
+            continue
+        # fmLineLead + fmLineLabel "": FileMaker's own line draws this param's value
+        # bare behind the lead token (Perform Script on Server's ``Specified: By
+        # name ; "a" & "b"``). The lead claims the token after it.
+        lead = _raw_str(param.raw, "fmLineLead")
+        if lead and param.raw.get("fmLineLabel") == "":
+            for i in range(len(hr_params) - 1):
+                if consumed[i] or consumed[i + 1] or not _ci_equals(_trim(hr_params[i]), lead):
+                    continue
+                consumed[i] = consumed[i + 1] = True
+                values[pi] = _trim(hr_params[i + 1])
+                got_token[pi] = resolved[pi] = True
+                break
+            if resolved[pi]:
+                continue
 
         if param.hr_label:
             for label in candidate_hr_labels(param):
@@ -1011,7 +1456,9 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
                     t = _trim(hr_params[i])
                     if _starts_with_ci(t, prefix):
                         consumed[i] = True
-                        values[pi] = _trim(t[len(prefix) :])
+                        values[pi] = _fm_line_group_body_read(
+                            param, _fm_line_drawn_empty_read(param, _trim(t[len(prefix) :]))
+                        )
                         got_token[pi] = True
                         resolved[pi] = True
                         break
@@ -1076,7 +1523,9 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
 
     # Pass 2 — positional for the remaining bare-rendering params, in HR order.
     def positional_target(pi: int) -> bool:
-        if resolved[pi] or not renders_bare_in_hr(entry.params[pi]):
+        if resolved[pi]:
+            return False
+        if not renders_bare_in_hr(entry.params[pi]) and not _fm_line_bare_quoted(entry.params[pi]):
             return False
         gov = governing_discriminator_for(entry, entry.params[pi])
         if gov is not None:
@@ -1084,6 +1533,20 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
             gval = (gov.default_value or "") if values[gi] == "" else values[gi]
             if not value_reveals_companion(gov, gval, param_key(entry.params[pi])):
                 return False
+        # A param its ``visibleWhen`` gate hides is drawn by FileMaker as nothing,
+        # so it takes no bare token: Fine-Tune Model draws its training table and
+        # its training file path in the same slot after ``Training Data:``, and
+        # the DataSource value picks which. Only a gate read from this HR line
+        # decides here; one with no token of its own (a hidden boolean derived
+        # from its companions after this pass) does not.
+        vw = entry.params[pi].visible_when
+        if vw is not None and vw.param:
+            for gi, q in enumerate(entry.params):
+                if param_key(q) != vw.param:
+                    continue
+                if got_token[gi] and not _param_visible_hr(entry, values, entry.params[pi]):
+                    return False
+                break
         return True
 
     order = hr_param_order(entry)
@@ -1133,6 +1596,13 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
             # own values; anything else belongs to a later bare param.
             if not positional_token_fits_param(entry.params[pi], token):
                 continue
+            # What FileMaker draws for a path its cut leaves nothing of (``“”`` for
+            # ``file:dir/``) does not say the path, so it is reported.
+            if _fm_line_bare_quoted(entry.params[pi]) and (
+                not reads_as_quoted_literal_text(token)
+                or token == _trim(_raw_str(entry.params[pi].raw, "fmLineCutEmptyAs"))
+            ):
+                continue
             if (
                 missing_slots > 0
                 and not closed_vocab_enum(entry.params[pi])
@@ -1140,8 +1610,19 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
             ):
                 missing_slots -= 1
                 continue
+            # An optional field left out (FileMaker draws no slot for it): a token
+            # without a field's shape belongs to the next param. Only a deficit
+            # enables the skip; an empty token is the converter's own empty slot.
+            if (
+                missing_slots > 0
+                and shape_discriminated_field(entry.params[pi])
+                and token
+                and not reads_as_field_token(token)
+            ):
+                missing_slots -= 1
+                continue
             consumed[pos] = True
-            values[pi] = token
+            values[pi] = _fm_line_drawn_empty_read(entry.params[pi], token)
             got_token[pi] = True
             resolved[pi] = True
             pos += 1
@@ -1294,14 +1775,15 @@ def match_param_values(entry: CatalogEntry, hr_params: list[str]) -> list[str]:
     # fmLineToken: FileMaker draws a derived hidden boolean as a bare token when
     # it is on (Sort Records ``[ Restore ; With dialog: Off ]``). Its state is
     # derived on emit from whether a sibling it gates has a value (P7.1), so the
-    # token adds nothing: consume it when that derived state is on; otherwise it
-    # stays unconsumed. Mirrors the reference converter.
+    # token adds nothing: consume it when that derived state is on (an explicit
+    # hrOffKeepsGated ``<hrLabel>: On`` included); otherwise it stays unconsumed.
+    # Mirrors the reference converter.
     for pi, param in enumerate(entry.params):
         line_token = _raw_str(param.raw, "fmLineToken")
         if not line_token or not param.hr_hidden or param.type != "boolean":
             continue
         key = param_key(param)
-        derived_on = any(
+        derived_on = values[pi] == "On" or any(
             q.visible_when is not None and q.visible_when.param == key and q.visible_when.values
             and q.visible_when.values[0] == "True" and _trim(values[qi])
             for qi, q in enumerate(entry.params)
@@ -1417,6 +1899,23 @@ def _emit_find_requests(hr_value: str, resolver: IdResolver) -> str:
 def _emit_field_or_variable(
     param: StepParam, hr_value: str, resolver: IdResolver, preceded_by_text_element: bool
 ) -> str:
+    # A wrapped target (wrapperElement) is written inside its own element,
+    # ``<Wrapper><Field>$v</Field></Wrapper>`` (Print PDF's <UsePrintOptionsFrom>
+    # and <SavePrintOptionsTo> in its <PrintSettings>). It takes no <Text/>
+    # marker: FileMaker reads a wrapped variable without one and writes its own
+    # marker at step level (FM 26.0.3, pasted and copied back).
+    if param.wrapper_element:
+        target = _emit_field_or_variable_target(param, hr_value, resolver, True)
+        if not target:
+            return ""
+        w = param.wrapper_element
+        return "    <" + w + ">\n" + target + "\n    </" + w + ">"
+    return _emit_field_or_variable_target(param, hr_value, resolver, preceded_by_text_element)
+
+
+def _emit_field_or_variable_target(
+    param: StepParam, hr_value: str, resolver: IdResolver, preceded_by_text_element: bool
+) -> str:
     if not hr_value:
         if _raw_bool(param.raw, "emitEmptyDefault"):
             return '    <Field table="" id="0" name=""/>'
@@ -1487,9 +1986,14 @@ def _emit_group_element(
             )
             continue
         if kind == "attr":
-            if _raw_bool(f, "optional") and not present:
+            # A defaultWhenGiven value stands in for an absent or plain-default
+            # attribute once its sibling is given.
+            given = _group_unquote_value(it) if present else ""
+            required, _ = _default_when_given(f, kv)
+            takes_required = bool(required) and (not present or given == default)
+            if _raw_bool(f, "optional") and not present and not takes_required:
                 continue
-            v = _group_unquote_value(it) if present else _raw_str(f, "defaultValue")
+            v = required if takes_required else given if present else default
             attrs += " " + _raw_str(f, "xmlAttr") + '="' + esc_xml_attr(v) + '"'
         elif kind == "text":
             if present:
@@ -1688,7 +2192,20 @@ def _emit_bitmask_group(param: StepParam, packed: str) -> str:
 
 
 # ── fieldList ────────────────────────────────────────────────────────────────
-def _emit_field_list(param: StepParam, hr_value: str, resolver: IdResolver) -> str:
+def _field_fixed_default_hr(ff: dict, entry: CatalogEntry | None, values: list[str] | None) -> str:
+    """:func:`field_fixed_default` with the option read from its group's HR body."""
+    v = None
+    src = resolve_bool_option(entry, _raw_str(ff, "defaultWhenTrue")) if entry is not None else None
+    if src is not None and values is not None:
+        owner, fld = src
+        oi = next(i for i, q in enumerate(entry.params) if q is owner)
+        if oi < len(values):
+            v = _parse_group_kv(values[oi]).get(_lower_key(str(fld.get("key", ""))))
+    return field_fixed_default(ff, entry, v)
+
+
+def _emit_field_list(param: StepParam, hr_value: str, resolver: IdResolver,
+                     entry: CatalogEntry, values: list[str]) -> str:
     cattrs = ""
     for f in _raw_arr(param.raw, "fields"):
         cattrs += " " + _raw_str(f, "xmlAttr") + '="' + esc_xml_attr(_raw_str(f, "defaultValue")) + '"'
@@ -1713,7 +2230,7 @@ def _emit_field_list(param: StepParam, hr_value: str, resolver: IdResolver) -> s
         fattrs = ""
         for ff in field_fixed_attrs:
             xattr = _raw_str(ff, "xmlAttr")
-            fval = suffixed.get(xattr) or _raw_str(ff, "defaultValue")
+            fval = suffixed.get(xattr) or _field_fixed_default_hr(ff, entry, values)
             fattrs += " " + xattr + '="' + esc_xml_attr(fval) + '"'
         if entry_attr and not entry_element:
             fattrs += " " + entry_attr + '="' + esc_xml_attr(attrval) + '"'
@@ -1749,6 +2266,8 @@ def convert_step_with_catalog(
     """Emit one step's fmxmlsnippet XML from its per-param ``values[]`` token array."""
     params = entry.params
     values = list(values) + [""] * max(0, len(params) - len(values))
+    for message in default_when_given_conflicts(entry, values) + value_needs_warnings(entry, values):
+        warnings.warn(message, stacklevel=2)
 
     # mirrorOf: FileMaker writes this param as a copy of a field inside a sibling
     # attrGroup, so it takes that field's value (Create PDF [ Document: Title="t",
@@ -1792,8 +2311,10 @@ def convert_step_with_catalog(
 
     skip_param = [False] * len(params)
 
-    # G10 attribute-bearing wrapper: a wrapper element may carry an enum value as an
-    # attribute (FM serializes <Action value="Queue"> holding children).
+    # G10 attribute-bearing wrapper: a wrapper element may carry an enum or boolean
+    # value as an attribute (FM serializes <Action value="Queue"> holding children,
+    # and Show Custom Dialog's <AutoCloseTimer HasTimer="True"> its
+    # <AutoCloseSecond>). Resolved below, after the P7.1 derived booleans.
     wrapper_attr: dict[str, str] = {}
     # G10 non-default standalone survival: a wrapper whose enum resolves to a
     # NON-default value but whose lazy-open group never fires (no child emits)
@@ -1809,17 +2330,6 @@ def convert_step_with_catalog(
         segs = _split_path(p.parent_element or "")
         if segs:
             is_wrapper.add(segs[0])
-    for pi, p in enumerate(params):
-        if p.type == "enum" and not p.parent_element and p.xml_element in is_wrapper:
-            v = (p.default_value or "") if values[pi] == "" else values[pi]
-            if v == "":
-                continue
-            attr = p.xml_attr or "value"
-            attr_str = " " + attr + '="' + esc_xml(v) + '"'
-            wrapper_attr[p.xml_element] = attr_str
-            if v != (p.default_value or ""):
-                g10_standalone.append((p.xml_element, attr_str))
-            skip_param[pi] = True
 
     # G11 attribute-on-element: an enum/boolean param whose xmlElement uses "Elem/@attr"
     # contributes the attribute to the body element emitted by a sibling text/name param.
@@ -1919,6 +2429,25 @@ def convert_step_with_catalog(
             implied_bool[gi] = on_value if explicit == "On" else off_value
             continue
         implied_bool[gi] = on_value if any_content else off_value
+
+    # G10 step-level: pre-resolve the attribute of every step-level enum or boolean
+    # whose xmlElement names a wrapper; the wrapper open emits it inline and the
+    # standalone param is skipped. A hidden boolean takes its derived state.
+    for pi, p in enumerate(params):
+        if p.type not in ("enum", "boolean") or p.parent_element or p.xml_element not in is_wrapper:
+            continue
+        if p.type == "boolean":
+            v = implied_bool.get(pi) or _resolve_bool_state(p, values[pi])
+        else:
+            v = (p.default_value or "") if values[pi] == "" else values[pi]
+        if v == "":
+            continue
+        attr = p.xml_attr or ("state" if p.type == "boolean" else "value")
+        attr_str = " " + attr + '="' + esc_xml(v) + '"'
+        wrapper_attr[p.xml_element] = attr_str
+        if v != (p.default_value or ""):
+            g10_standalone.append((p.xml_element, attr_str))
+        skip_param[pi] = True
 
     # G10 nested attribute-bearing wrapper: the step-level rule one level down. An
     # enum or boolean INSIDE a group whose xmlElement names a wrapper other params
@@ -2066,6 +2595,7 @@ def convert_step_with_catalog(
             elif param.omit_when_empty and not _trim(hr_value):
                 pass  # present-driven enum omitted when unset
             else:
+                check_menu_value(entry.name, param, _resolve_enum_xml_value(param, hr_value))
                 piece = _emit_enum(param, hr_value)
         elif param.type in ("calculation", "calc"):
             if not param.omit_when_empty or _trim(hr_value):
@@ -2078,7 +2608,7 @@ def convert_step_with_catalog(
             piece = _emit_repeat_group(param, hr_value, resolver)
         elif param.type == "fieldList":
             if _trim(hr_value):
-                piece = _emit_field_list(param, hr_value, resolver)
+                piece = _emit_field_list(param, hr_value, resolver, entry, values)
         elif param.type == "namedCalc":
             if hr_value != "" or param.required:
                 piece = _emit_named_calc(param, hr_value)
@@ -2139,6 +2669,8 @@ def convert_step_with_catalog(
                 if label and _ci_equals(label, name):
                     fixed_id, name = k, label
                     break
+            if name and not fixed_id:
+                name = check_roster_name(resolver, entry.name, param, name)
             if name != "" or param.required:
                 wa = _raw_str(param.raw, "wrapperAttr")
                 extra = " " + wa if wa else ""
@@ -2157,11 +2689,7 @@ def convert_step_with_catalog(
                 if layout_name == "" or _ci_equals(layout_name, "<unknown>"):
                     piece = '    <Layout id="0" name=""/>'
                 else:
-                    rid, rname = resolver.resolve_layout(layout_name)
-                    if rid == 0 and rname:
-                        piece = '    <Layout name="' + esc_xml(rname) + '"/>'
-                    else:
-                        piece = '    <Layout id="' + str(rid) + '" name="' + esc_xml(rname) + '"/>'
+                    piece = _layout_ref_element(*resolver.resolve_layout(layout_name))
         elif param.type == "script":
             if not param.omit_when_empty or _trim(hr_value):
                 # Cross-file reference (Perform Script id 1): FM renders a call into

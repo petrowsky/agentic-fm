@@ -1,0 +1,35 @@
+{
+  "provenance": "FileMaker Pro 26.0.3 on macOS. Each Fine-Tune Model step was pasted and copied back: `xml` is the step FileMaker stored, `fmLine` the line it draws. FileMaker keeps the training file path list and draws it cut to its file name; with the table source it draws the training table in the same slot.",
+  "cases": [
+    {
+      "case": "training file, one path",
+      "xml": "<Step enable=\"True\" id=\"213\" name=\"Fine-Tune Model\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Reference\">file:dir/a.txt</UniversalPathList><Text></Text><Field>$r</Field><FineTuneLLM><AccountName><Calculation><![CDATA[\"acc\"]]></Calculation></AccountName><FineTuneBaseModelName><Calculation><![CDATA[\"m\"]]></Calculation></FineTuneBaseModelName><DataSource>TrainingFile</DataSource></FineTuneLLM></Step>",
+      "fmLine": "Fine-Tune Model [ Account Name: \"acc\" ; Base Model: \"m\" ; Training Data: File ; “a.txt” ; Response Target: $r ]"
+    },
+    {
+      "case": "training file, two-line path list",
+      "xml": "<Step enable=\"True\" id=\"213\" name=\"Fine-Tune Model\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Reference\">file:a.txt&#10;file:dir/b.txt</UniversalPathList><Text></Text><Field>$r</Field><FineTuneLLM><AccountName><Calculation><![CDATA[\"acc\"]]></Calculation></AccountName><FineTuneBaseModelName><Calculation><![CDATA[\"m\"]]></Calculation></FineTuneBaseModelName><DataSource>TrainingFile</DataSource></FineTuneLLM></Step>",
+      "fmLine": "Fine-Tune Model [ Account Name: \"acc\" ; Base Model: \"m\" ; Training Data: File ; “b.txt” ; Response Target: $r ]"
+    },
+    {
+      "case": "training file, variable path",
+      "xml": "<Step enable=\"True\" id=\"213\" name=\"Fine-Tune Model\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Reference\">$p</UniversalPathList><Text></Text><Field>$r</Field><FineTuneLLM><AccountName><Calculation><![CDATA[\"acc\"]]></Calculation></AccountName><FineTuneBaseModelName><Calculation><![CDATA[\"m\"]]></Calculation></FineTuneBaseModelName><DataSource>TrainingFile</DataSource></FineTuneLLM></Step>",
+      "fmLine": "Fine-Tune Model [ Account Name: \"acc\" ; Base Model: \"m\" ; Training Data: File ; “$p” ; Response Target: $r ]"
+    },
+    {
+      "case": "training table",
+      "xml": "<Step enable=\"True\" id=\"213\" name=\"Fine-Tune Model\"><Option state=\"True\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Text></Text><Table id=\"1065094\" name=\"Invoices\"></Table><Field>$r</Field><FineTuneLLM><AccountName><Calculation><![CDATA[\"acc\"]]></Calculation></AccountName><FineTuneBaseModelName><Calculation><![CDATA[\"m\"]]></Calculation></FineTuneBaseModelName><DataSource>DataTable</DataSource><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field></FineTuneLLM></Step>",
+      "fmLine": "Fine-Tune Model [ Account Name: \"acc\" ; Base Model: \"m\" ; Training Data: Table ; “Invoices” ; Completion Field: Invoices::Description ; Response Target: $r ]"
+    },
+    {
+      "case": "table source, no table",
+      "xml": "<Step enable=\"True\" id=\"213\" name=\"Fine-Tune Model\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Text></Text><Table id=\"0\" name=\"\"></Table><Field>$r</Field><FineTuneLLM><AccountName><Calculation><![CDATA[\"acc\"]]></Calculation></AccountName><FineTuneBaseModelName><Calculation><![CDATA[\"m\"]]></Calculation></FineTuneBaseModelName><DataSource>DataTable</DataSource></FineTuneLLM></Step>",
+      "fmLine": "Fine-Tune Model [ Account Name: \"acc\" ; Base Model: \"m\" ; Training Data: Table ; Response Target: $r ]"
+    },
+    {
+      "case": "training file, no path",
+      "xml": "<Step enable=\"True\" id=\"213\" name=\"Fine-Tune Model\"><Option state=\"False\"></Option><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Reference\"></UniversalPathList><Text></Text><Field>$r</Field><FineTuneLLM><AccountName><Calculation><![CDATA[\"acc\"]]></Calculation></AccountName><FineTuneBaseModelName><Calculation><![CDATA[\"m\"]]></Calculation></FineTuneBaseModelName><DataSource>TrainingFile</DataSource></FineTuneLLM></Step>",
+      "fmLine": "Fine-Tune Model [ Account Name: \"acc\" ; Base Model: \"m\" ; Training Data: File ; Response Target: $r ]"
+    }
+  ]
+}

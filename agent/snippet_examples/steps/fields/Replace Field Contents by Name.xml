@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<fmxmlsnippet type="FMObjectList">
+  <Step enable="True" id="249" name="Replace Field Contents by Name">
+    <NoInteract state="True"/>
+    <Restore state="False"/>
+    <With value="Calculation"/>
+    <Calculation><![CDATA["value"]]></Calculation>
+    <TargetName>
+      <Calculation><![CDATA["Table::Field"]]></Calculation>
+    </TargetName>
+    <SerialNumbers PerformAutoEnter="False" UpdateEntryOptions="False" increment="0" InitialValue="" UseEntryOptions="False"/>
+  </Step>
+</fmxmlsnippet>
+<!-- New in FileMaker Pro 26.1. Replace Field Contents with the target field named by a calculation. -->
+<!-- TargetName: calculation returning the target field's name ("Table::Field"). FileMaker writes it after the replacement <Calculation>. -->
+<!-- NoInteract, Restore, With, Calculation, SerialNumbers: as Replace Field Contents. -->
+<!-- With value: "None" | "CurrentContents" | "SerialNumbers" | "Calculation" (FileMaker Pro 26.1.1: every value pasted and read back). -->
+<!-- IMPORTANT: Modifies ALL records in the found set. Cannot be undone. -->
+<!-- See https://help.claris.com/en/pro-help/content/replace-field-contents-by-name.html -->

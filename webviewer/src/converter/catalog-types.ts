@@ -259,13 +259,14 @@ export interface StepBlockPair {
 // ---------------------------------------------------------------------------
 
 /**
- * The param-key rule: a `namedCalc` param keys off its `wrapperElement`; every
- * other param keys off its `xmlElement`. Every namedCalc shares
- * `xmlElement === "Calculation"`, so the wrapper is what disambiguates them.
- * Matches the reference converter's param-key rule.
+ * The param-key rule: a `namedCalc` param, or a wrapped `fieldOrVariable`
+ * target, keys off its `wrapperElement`; every other param keys off its
+ * `xmlElement`. Every namedCalc shares `xmlElement === "Calculation"` (and Print
+ * PDF's two print-options targets both `<Field>`), so the wrapper is what
+ * disambiguates them. Matches the reference converter's param-key rule.
  */
 export function paramKey(param: StepParam): string {
-  if (param.type === 'namedCalc' && param.wrapperElement) {
+  if ((param.type === 'namedCalc' || param.type === 'fieldOrVariable') && param.wrapperElement) {
     return param.wrapperElement;
   }
   return param.xmlElement;

@@ -3,7 +3,7 @@
  * agent/scripts/test_catalog_grammar_engine.py so the two ports stay structurally
  * parallel (a facet regressed in one is obviously flagged in the other). These
  * lock the port's *behaviour* (that it faithfully applies specific catalog grammar
- * facets); the 216-step byte-identity suite is the comprehensive gate.
+ * facets); the 218-step byte-identity suite is the comprehensive gate.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -83,9 +83,11 @@ describe('catalog-grammar engine (TS port parity with Python)', () => {
   });
 
   it('empty reference token is omitted', () => {
-    const out = render('Install OnTimer Script');
+    // The corpus Configure Local Notification holds <Script id="0" name=""/>.
+    const out = render('Configure Local Notification');
     expect(out).not.toContain('""');
-    expect(out).toMatch(/^Install OnTimer Script \[ Interval:/);
+    expect(out).toMatch(/^Configure Local Notification \[ Action: Queue ; Name:/);
+    expect(out).not.toContain('Script:');
   });
 
   it('flagBoolean params render (normalized to boolean at load)', () => {

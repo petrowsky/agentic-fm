@@ -19,6 +19,8 @@
     "S009": { "enabled": true, "severity": "warning" },
     "S010": { "enabled": true, "severity": "info" },
     "S011": { "enabled": true, "severity": "warning" },
+    "S015": { "enabled": true, "severity": "error" },
+    "S016": { "enabled": true, "severity": "error" },
 
 
     "N001": {
@@ -103,6 +105,8 @@
     },
 
     "R009": { "enabled": true, "severity": "info" },
+    "R010": { "enabled": true, "severity": "error" },
+    "R011": { "enabled": true, "severity": "warning" },
 
 
     "B001": {

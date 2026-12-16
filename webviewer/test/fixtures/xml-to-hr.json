@@ -52,19 +52,19 @@
     "hr": "Generate Response from Model [ Account Name: \"account\" ; Model: \"model\" ; User Prompt: \"user-prompt\" ; Agentic mode ; Response: $response ; Tool Calls from Model: $Tool_Calls_from_Model ; Instructions: \"Instructions\" ; Messages: $Messages ; Save Message History To: $Save_Message_History_To ; Message History Count: $count ; Include tool calls in message history ; Temperature: \"Temperature\" ; Tool Definitions: \"Tool_Definitions\" ; Stream ; Parameters: \"Parameters\" ; Web Viewer: $object_name ; Function Name: $function_name ]"
   },
   "artificial intelligence/Insert Embedding in Found Set.xml": {
-    "hr": "Insert Embedding in Found Set [ Target Field: <Table Missing> ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Source Field: <Table Missing> ; Replace target contents ; Continue on error ; Show summary ; Parameters: \"parameters\" ]",
+    "hr": "Insert Embedding in Found Set [ Account Name: \"account_name\" ; Embedding Model: \"model\" ; Source Field: <Table Missing> ; Target Field: <Table Missing> ; Replace target contents ; Continue on error ; Show summary ; Parameters: \"parameters\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMBulkEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <Field table=\"\" id=\"0\" name=\"\"/>\n      <Overwrite/>\n      <ContinueOnError/>\n      <ShowSummary/>\n      <Parameters>\n        <Calculation><![CDATA[\"parameters\"]]></Calculation>\n      </Parameters>\n    </LLMBulkEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Insert Embedding.xml": {
-    "hr": "Insert Embedding [ Target: <Table Missing> ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Input: \"input\" ]",
+    "hr": "Insert Embedding [ Account Name: \"account_name\" ; Embedding Model: \"model\" ; Input: \"input\" ; Target: <Table Missing> ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"215\" name=\"Insert Embedding\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <InputText>\n        <Calculation><![CDATA[\"input\"]]></Calculation>\n      </InputText>\n    </LLMEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Insert Image Caption.xml": {
-    "hr": "Insert Image Caption [ Target: <Table Missing> ; Account Name: \"account_name\" ; Model: \"model\" ; Input: \"input\" ]",
+    "hr": "Insert Image Caption [ Account Name: \"account_name\" ; Model: \"model\" ; Input: \"input\" ; Target: <Table Missing> ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"241\" name=\"Insert Image Caption\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <InputText>\n        <Calculation><![CDATA[\"input\"]]></Calculation>\n      </InputText>\n    </LLMEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Insert Image Captions in Found Set.xml": {
-    "hr": "Insert Image Captions in Found Set [ Target Field: <Table Missing> ; Account Name: \"account_name\" ; Model: \"model\" ; Source Field: <Table Missing> ; Replace target contents ; Continue on error ; Parameters: \"parameters\" ]",
+    "hr": "Insert Image Captions in Found Set [ Account Name: \"account_name\" ; Model: \"model\" ; Source Field: <Table Missing> ; Target Field: <Table Missing> ; Replace target contents ; Continue on error ; Parameters: \"parameters\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMBulkEmbedding>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <Field table=\"\" id=\"0\" name=\"\"/>\n      <Overwrite/>\n      <ContinueOnError/>\n      <Parameters>\n        <Calculation><![CDATA[\"parameters\"]]></Calculation>\n      </Parameters>\n    </LLMBulkEmbedding>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Perform Find by Natural Language.xml": {
@@ -80,7 +80,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"214\" name=\"Perform SQL Query by Natural Language\">\n    <Option state=\"False\"/>\n    <Stream state=\"False\"/>\n    <UniversalPathList type=\"Embedded\"/>\n    <PerformSQLQuerybyNaturalLanguage>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <Model>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </Model>\n      <PromptMessage>\n        <Calculation><![CDATA[\"prompt\"]]></Calculation>\n      </PromptMessage>\n      <OptionsSelectionType>By List</OptionsSelectionType>\n      <Action>Query</Action>\n      <TablesSelectionType>By List</TablesSelectionType>\n      <TableAliases>\n        <Table id=\"0\" name=\"\"/>\n      </TableAliases>\n    </PerformSQLQuerybyNaturalLanguage>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Perform Semantic Find.xml": {
-    "hr": "Perform Semantic Find [ Target field: <Table Missing> ; Query by: Natural language ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Text: \"search text\" ; Return count: 10 ; Cosine similarity condition: greater than ; Record set: Current found set ; Cosine similarity value: \"0.8\" ]",
+    "hr": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"account_name\" ; Embedding Model: \"model\" ; Text: \"search text\" ; Record set: Current found set ; Target field: <Table Missing> ; Return count: 10 ; Cosine similarity condition: greater than ; Cosine similarity value: \"0.8\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\">\n    <Field table=\"\" id=\"0\" name=\"\"/>\n    <LLMSemanticFind>\n      <Query type=\"1\"/>\n      <AccountName>\n        <Calculation><![CDATA[\"account_name\"]]></Calculation>\n      </AccountName>\n      <LLMEmbeddingModel>\n        <Calculation><![CDATA[\"model\"]]></Calculation>\n      </LLMEmbeddingModel>\n      <Text>\n        <Calculation><![CDATA[\"search text\"]]></Calculation>\n      </Text>\n      <Count>\n        <Calculation><![CDATA[10]]></Calculation>\n      </Count>\n      <Condition type=\"1\"/>\n      <Records type=\"2\"/>\n      <Threshold>\n        <Calculation><![CDATA[\"0.8\"]]></Calculation>\n      </Threshold>\n      <SaveResult>\n        <Field table=\"\" id=\"0\" name=\"\"/>\n      </SaveResult>\n    </LLMSemanticFind>\n  </Step>\n</fmxmlsnippet>"
   },
   "artificial intelligence/Set AI Call Logging.xml": {
@@ -144,8 +144,8 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"68\" name=\"If\">\n    <Restore state=\"False\"/>\n    <Calculation><![CDATA[]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Install OnTimer Script.xml": {
-    "hr": "Install OnTimer Script [ Interval: 10 // Number of seconds ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\">\n    <Interval>\n      <Calculation><![CDATA[10 // Number of seconds]]></Calculation>\n    </Interval>\n    <Script id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "hr": "Install OnTimer Script [ \"Refresh Dashboard\" ; Parameter: Get ( RecordID ) ; Interval: 10 // Number of seconds ]",
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"148\" name=\"Install OnTimer Script\">\n    <Interval>\n      <Calculation><![CDATA[10 // Number of seconds]]></Calculation>\n    </Interval>\n    <Calculation><![CDATA[Get ( RecordID )]]></Calculation>\n    <Script id=\"0\" name=\"Refresh Dashboard\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Loop.xml": {
     "hr": "Loop",
@@ -160,11 +160,11 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"62\" name=\"Pause/Resume Script\">\n    <PauseTime value=\"ForDuration\"/>\n    <Calculation><![CDATA[10]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script on Server with Callback.xml": {
-    "hr": "Perform Script on Server with Callback [ State: Continue ; Parameter: $optional_parameter ; Callback script: Parameter=$optional_parameter ]",
+    "hr": "Perform Script on Server with Callback [ Parameter: $optional_parameter ; Callback script: Parameter=$optional_parameter ; State: Continue ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\">\n    <CallbackScriptState value=\"Continue\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n    <Script id=\"0\" name=\"\"/>\n    <CallbackScript>\n      <ScriptName id=\"0\" name=\"\"/>\n      <ScriptParameter>\n        <Calculation><![CDATA[$optional_parameter]]></Calculation>\n      </ScriptParameter>\n    </CallbackScript>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script on Server.xml": {
-    "hr": "Perform Script on Server [ Wait for completion: On ; $optional_parameter ]",
+    "hr": "Perform Script on Server [ Parameter: $optional_parameter ; Wait for completion: On ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"164\" name=\"Perform Script on Server\">\n    <WaitForCompletion state=\"True\"/>\n    <Calculation><![CDATA[$optional_parameter]]></Calculation>\n    <Script id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "control/Perform Script.xml": {
@@ -190,6 +190,10 @@
   "control/Set Revert Transaction on Error.xml": {
     "hr": "Set Revert Transaction on Error [ Revert on error: Off ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"223\" name=\"Set Revert Transaction on Error\">\n    <Set state=\"False\"/>\n  </Step>\n</fmxmlsnippet>"
+  },
+  "control/Set Variable by Name.xml": {
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"250\" name=\"Set Variable by Name\">\n    <Name>\n      <Calculation><![CDATA[\"$varName\"]]></Calculation>\n    </Name>\n    <Value>\n      <Calculation><![CDATA[\"value\"]]></Calculation>\n    </Value>\n    <Repetition>\n      <Calculation><![CDATA[2]]></Calculation>\n    </Repetition>\n  </Step>\n</fmxmlsnippet>",
+    "hr": "Set Variable by Name [ \"$varName\" ; Value: \"value\" ; Repetition: 2 ]"
   },
   "control/Set Variable.xml": {
     "hr": "Set Variable [ $varName ; Value:  ]",
@@ -236,7 +240,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"132\" name=\"Export Field Contents\">\n    <CreateDirectories state=\"True\"/>\n    <AutoOpen state=\"False\"/>\n    <CreateEmail state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert Audio_Video.xml": {
-    "hr": "Insert Audio/Video [ “$path” ; Reference ]",
+    "hr": "Insert Audio/Video [ Reference ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"159\" name=\"Insert Audio/Video\">\n    <UniversalPathList type=\"Reference\">$path</UniversalPathList>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert Calculated Result.xml": {
@@ -256,7 +260,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"60\" name=\"Insert Current User Name\">\n    <SelectAll state=\"True\"/>\n    <Text/>\n    <Field>$variable</Field>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert File.xml": {
-    "hr": "Insert File [ “$path” ; Target: $file ; Dialog: asFile=True, enable=True, Title=\"Dialog title\", Storage=(type=InsertOnly), Compress=(type=WhenPossible), FilterList=() ]",
+    "hr": "Insert File [ Dialog: asFile=True, enable=True, Title=\"Dialog title\", Storage=(type=InsertOnly), Compress=(type=WhenPossible), FilterList=() ; Target: $file ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"131\" name=\"Insert File\">\n    <UniversalPathList type=\"Embedded\">$path</UniversalPathList>\n    <Text/>\n    <Field>$file</Field>\n    <DialogOptions asFile=\"True\" enable=\"True\">\n      <Title>\n        <Calculation><![CDATA[\"Dialog title\"]]></Calculation>\n      </Title>\n      <Storage type=\"InsertOnly\"/>\n      <Compress type=\"WhenPossible\"/>\n      <FilterList/>\n    </DialogOptions>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Insert PDF.xml": {
@@ -291,12 +295,16 @@
     "hr": "Relookup Field Contents [ With dialog: Off ; <Table Missing> ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"40\" name=\"Relookup Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
+  "fields/Replace Field Contents by Name.xml": {
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"249\" name=\"Replace Field Contents by Name\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"False\"/>\n    <With value=\"Calculation\"/>\n    <Calculation><![CDATA[\"value\"]]></Calculation>\n    <TargetName>\n      <Calculation><![CDATA[\"Table::Field\"]]></Calculation>\n    </TargetName>\n    <SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\"/>\n  </Step>\n</fmxmlsnippet>",
+    "hr": "Replace Field Contents by Name [ With dialog: Off ; \"Table::Field\" ; \"value\" ]"
+  },
   "fields/Replace Field Contents.xml": {
     "hr": "Replace Field Contents [ With dialog: Off ; <Table Missing> ; \"value\" ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <With value=\"Calculation\"/>\n    <Calculation><![CDATA[\"value\"]]></Calculation>\n    <SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"False\" UseEntryOptions=\"True\"/>\n    <Field table=\"\" id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Set Field By Name.xml": {
-    "hr": "Set Field By Name [ ]",
+    "hr": "Set Field by Name [ ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"147\" name=\"Set Field By Name\">\n    <Result>\n      <Calculation><![CDATA[]]></Calculation>\n    </Result>\n    <TargetName>\n      <Calculation><![CDATA[]]></Calculation>\n    </TargetName>\n  </Step>\n</fmxmlsnippet>"
   },
   "fields/Set Field.xml": {
@@ -352,11 +360,11 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"33\" name=\"Open File\">\n    <Option state=\"False\"/>\n    <FileReference id=\"0\" name=\"\">\n      <UniversalPathList>file:NameOfFile</UniversalPathList>\n    </FileReference>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Print Setup.xml": {
-    "hr": "Print Setup [ With dialog: Off ; Restore ; Page format: PageOrientation=Portrait, ScaleFactor=1, PrintableHeight=734, PrintableWidth=576, PaperTop=-18, PaperLeft=-18, PaperBottom=774, PaperRight=594 ]",
+    "hr": "Print Setup [ Restore ; With dialog: Off ; Page format: PageOrientation=Portrait, ScaleFactor=1, PrintableHeight=734, PrintableWidth=576, PaperTop=-18, PaperLeft=-18, PaperBottom=774, PaperRight=594 ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"42\" name=\"Print Setup\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <PageFormat PageOrientation=\"Portrait\" ScaleFactor=\"1\" PrintableHeight=\"734\" PrintableWidth=\"576\" PaperRight=\"594\" PaperBottom=\"774\" PaperLeft=\"-18\" PaperTop=\"-18\">\n      <PlatformData PlatformType=\"M_PM\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"MMod\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"MMod\"><![CDATA[]]></PlatformData>\n    </PageFormat>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Print.xml": {
-    "hr": "Print [ With dialog: Off ; Restore ; Print settings: PrintType=BrowsedRecords, NumCopies=1, collated=True, AllPages=True, PrintToFile=False, PageNumberingOffset=0 ]",
+    "hr": "Print [ Restore ; With dialog: Off ; Print settings: PrintType=BrowsedRecords, NumCopies=1, collated=True, AllPages=True, PrintToFile=False, PageNumberingOffset=0 ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"43\" name=\"Print\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <PrintSettings PageNumberingOffset=\"0\" PrintToFile=\"False\" AllPages=\"True\" collated=\"True\" NumCopies=\"1\" PrintType=\"BrowsedRecords\">\n      <PlatformData PlatformType=\"PrNm\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"M_PM\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"M_PD\"><![CDATA[]]></PlatformData>\n      <PlatformData PlatformType=\"MMod\"><![CDATA[]]></PlatformData>\n    </PrintSettings>\n  </Step>\n</fmxmlsnippet>"
   },
   "files/Read from Data File.xml": {
@@ -532,7 +540,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"180\" name=\"Refresh Portal\">\n    <ObjectName>\n      <Calculation><![CDATA[$object]]></Calculation>\n    </ObjectName>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Save a Copy as Add-on Package.xml": {
-    "hr": "Save a Copy as Add-on Package [ Replace UUIDs: On ; Get ( WindowName ) ]",
+    "hr": "Save a Copy as Add-on Package [ Window name: Get ( WindowName ) ; Replace UUIDs: On ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"96\" name=\"Save a Copy as Add-on Package\">\n    <LinkAvail state=\"True\"/>\n    <Calculation><![CDATA[Get ( WindowName )]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Send DDE Execute.xml": {
@@ -544,7 +552,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"57\" name=\"Send Event\">\n    <ContentType value=\"Text\"/>\n    <Text/>\n    <Event CopyResultToClipboard=\"False\" WaitForCompletion=\"True\" BringTargetToForeground=\"False\" TargetType=\"NUTD\" TargetName=\"&lt;unknown&gt;\" id=\"dosc\" class=\"misc\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Send Mail.xml": {
-    "hr": "Send Mail [ With dialog: Off ; Attachment path: “$attachmentFilePathList” ; To: useFoundSet=False, value=$to ; CC: useFoundSet=False, value=$cc ; BCC: useFoundSet=False, value=$bcc ; Subject: $subject ; Message: $message ; Server name: $name ; From address: $from ; Reply address: $replyTo ; SMTP server: $smtp ; Port: 587 ; Username: $username ; Password: $password ; OAuth name: $name ; OAuth from address: $from ; OAuth reply address: $replyTo ; Admin user ID: $adminUserEmail ; Service account email: $serviceAccountEmail ; Private key: $privateKey ; Send via: Off ; Send via: On ; SMTPEncryptionTLS ; SMTPAuthenticationPlain ; OAuthProviderGoogle ]",
+    "hr": "Send Mail [ Send via: Off ; Send via: On ; With dialog: Off ; To: useFoundSet=False, value=$to ; CC: useFoundSet=False, value=$cc ; BCC: useFoundSet=False, value=$bcc ; Subject: $subject ; Message: $message ; Server name: $name ; From address: $from ; Reply address: $replyTo ; SMTP server: $smtp ; Port: 587 ; Username: $username ; Password: $password ; OAuth name: $name ; OAuth from address: $from ; OAuth reply address: $replyTo ; Admin user ID: $adminUserEmail ; Service account email: $serviceAccountEmail ; Private key: $privateKey ; SMTPEncryptionTLS ; SMTPAuthenticationPlain ; OAuthProviderGoogle ; Attachment path: “$attachmentFilePathList” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"63\" name=\"Send Mail\">\n    <NoInteract state=\"True\"/>\n    <Attachment>\n      <UniversalPathList>$attachmentFilePathList</UniversalPathList>\n    </Attachment>\n    <To UseFoundSet=\"False\">\n      <Calculation><![CDATA[$to]]></Calculation>\n    </To>\n    <Cc UseFoundSet=\"False\">\n      <Calculation><![CDATA[$cc]]></Calculation>\n    </Cc>\n    <Bcc UseFoundSet=\"False\">\n      <Calculation><![CDATA[$bcc]]></Calculation>\n    </Bcc>\n    <Subject>\n      <Calculation><![CDATA[$subject]]></Calculation>\n    </Subject>\n    <Message>\n      <Calculation><![CDATA[$message]]></Calculation>\n    </Message>\n    <SMTPNameDescription>\n      <Calculation><![CDATA[$name]]></Calculation>\n    </SMTPNameDescription>\n    <SMTPEmailAddress>\n      <Calculation><![CDATA[$from]]></Calculation>\n    </SMTPEmailAddress>\n    <SMTPReplyAddress>\n      <Calculation><![CDATA[$replyTo]]></Calculation>\n    </SMTPReplyAddress>\n    <SMTPServer>\n      <Calculation><![CDATA[$smtp]]></Calculation>\n    </SMTPServer>\n    <SMTPPort>\n      <Calculation><![CDATA[587]]></Calculation>\n    </SMTPPort>\n    <SMTPUserName>\n      <Calculation><![CDATA[$username]]></Calculation>\n    </SMTPUserName>\n    <SMTPPassword>\n      <Calculation><![CDATA[$password]]></Calculation>\n    </SMTPPassword>\n    <OAuthNameDescription>\n      <Calculation><![CDATA[$name]]></Calculation>\n    </OAuthNameDescription>\n    <OAuthEmailAddress>\n      <Calculation><![CDATA[$from]]></Calculation>\n    </OAuthEmailAddress>\n    <OAuthReplyAddress>\n      <Calculation><![CDATA[$replyTo]]></Calculation>\n    </OAuthReplyAddress>\n    <OAuthUserID>\n      <Calculation><![CDATA[$adminUserEmail]]></Calculation>\n    </OAuthUserID>\n    <OAuthAccountEmail>\n      <Calculation><![CDATA[$serviceAccountEmail]]></Calculation>\n    </OAuthAccountEmail>\n    <OAuthPrivateKey>\n      <Calculation><![CDATA[$privateKey]]></Calculation>\n    </OAuthPrivateKey>\n    <MultipleEmails state=\"False\"/>\n    <SendViaSMTP state=\"False\"/>\n    <SendViaOAuthAuthentication state=\"True\"/>\n    <SMTPEncryptionType type=\"SMTPEncryptionTLS\"/>\n    <SMTPAuthenticationType type=\"SMTPAuthenticationPlain\"/>\n    <OAuthProvider type=\"OAuthProviderGoogle\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "miscellaneous/Set Session Identifier.xml": {
@@ -585,7 +593,7 @@
   },
   "navigation/Go to Layout.xml": {
     "hr": "Go to Layout [ <unknown> ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"6\" name=\"Go to Layout\">\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <Layout id=\"0\" name=\"\"/>\n    <Animation value=\"\"/>\n  </Step>\n</fmxmlsnippet>"
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"6\" name=\"Go to Layout\">\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <Layout id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "navigation/Go to List of Records.xml": {
     "hr": "Go to List of Records [ List of record IDs: \"calc\" ; Using layout: <Current Layout> ]",
@@ -612,8 +620,8 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"16\" name=\"Go to Record/Request/Page\">\n    <NoInteract state=\"True\"/>\n    <RowPageLocation value=\"ByCalculation\"/>\n    <Calculation><![CDATA[\"\"]]></Calculation>\n  </Step>\n</fmxmlsnippet>"
   },
   "navigation/Go to Related Record.xml": {
-    "hr": "Go to Related Record [ Show only related records ; Window style: Style=Document, Close=Yes, Minimize=Yes, Maximize=Yes, Resize=Yes, Styles=3606018 ; Using layout: <unknown> ]",
-    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"74\" name=\"Go to Related Record\">\n    <Option state=\"False\"/>\n    <MatchAllRecords state=\"False\"/>\n    <ShowInNewWindow state=\"False\"/>\n    <Restore state=\"True\"/>\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/>\n    <Table id=\"0\" name=\"\"/>\n    <Layout id=\"0\" name=\"\"/>\n    <Animation value=\"None\"/>\n  </Step>\n</fmxmlsnippet>"
+    "hr": "Go to Related Record [ Show only related records ; Using layout: <unknown> ]",
+    "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"74\" name=\"Go to Related Record\">\n    <Option state=\"False\"/>\n    <MatchAllRecords state=\"False\"/>\n    <ShowInNewWindow state=\"False\"/>\n    <Restore state=\"True\"/>\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/>\n    <Table id=\"0\" name=\"\"/>\n    <Layout id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "open menu item/Open Edit Saved Finds.xml": {
     "hr": "Open Edit Saved Finds",
@@ -680,7 +688,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"172\" name=\"Open Upload to Host\"/>\n</fmxmlsnippet>"
   },
   "pdf files/Append PDF.xml": {
-    "hr": "Append PDF [ “$path” ; From: File ]",
+    "hr": "Append PDF [ From: File ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"244\" name=\"Append PDF\">\n    <Option state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <AppendPDFFile>\n      <PDFSaveType>File</PDFSaveType>\n    </AppendPDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Cancel PDF.xml": {
@@ -688,7 +696,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"247\" name=\"Cancel PDF\"/>\n</fmxmlsnippet>"
   },
   "pdf files/Close PDF.xml": {
-    "hr": "Close PDF [ Create folders: Off ; “$path” ; Save to: File ]",
+    "hr": "Close PDF [ Save to: File ; “$path” ; Create folders: Off ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"245\" name=\"Close PDF\">\n    <CreateDirectories state=\"False\"/>\n    <AutoOpen state=\"False\"/>\n    <CreateEmail state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <ClosePDFFile>\n      <PDFSaveType>File</PDFSaveType>\n    </ClosePDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Create PDF.xml": {
@@ -696,11 +704,11 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"243\" name=\"Create PDF\">\n    <Restore state=\"False\"/>\n    <CreatePDFFile>\n      <Document>\n        <Pages AllPages=\"True\">\n          <NumberFrom>\n            <Calculation><![CDATA[1]]></Calculation>\n          </NumberFrom>\n          <PageRange>\n            <From>\n              <Calculation><![CDATA[1]]></Calculation>\n            </From>\n            <To>\n              <Calculation><![CDATA[1]]></Calculation>\n            </To>\n          </PageRange>\n        </Pages>\n      </Document>\n      <Security allowScreenReader=\"True\" enableCopying=\"True\" controlEditing=\"AnyExceptExtractingPages\" controlPrinting=\"HighResolution\" requireControlEditPassword=\"False\" requireOpenPassword=\"False\"/>\n      <View magnification=\"100\" pageLayout=\"SinglePage\" show=\"PagesPanelAndPage\"/>\n    </CreatePDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Open PDF.xml": {
-    "hr": "Open PDF [ “$path” ; From: File ]",
+    "hr": "Open PDF [ From: File ; “$path” ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"246\" name=\"Open PDF\">\n    <Option state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <OpenPDFFile>\n      <PDFSaveType>File</PDFSaveType>\n    </OpenPDFFile>\n  </Step>\n</fmxmlsnippet>"
   },
   "pdf files/Print PDF.xml": {
-    "hr": "Print PDF [ With dialog: Off ; “$path” ]",
+    "hr": "Print PDF [ “$path” ; With dialog: Off ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"242\" name=\"Print PDF\">\n    <NoInteract state=\"True\"/>\n    <Option state=\"False\"/>\n    <UsePrintOptionsFromEnabled state=\"False\"/>\n    <SavePrintOptionsToEnabled state=\"False\"/>\n    <Restore state=\"False\"/>\n    <UniversalPathList>$path</UniversalPathList>\n  </Step>\n</fmxmlsnippet>"
   },
   "records/Commit Records_Requests.xml": {
@@ -736,7 +744,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"36\" name=\"Export Records\">\n    <NoInteract state=\"True\"/>\n    <CreateDirectories state=\"True\"/>\n    <Restore state=\"True\"/>\n    <AutoOpen state=\"True\"/>\n    <CreateEmail state=\"True\"/>\n    <Profile FieldDelimiter=\"&#9;\" IsPredefined=\"-1\" FieldNameRow=\"-1\" DataType=\"TABS\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <ExportOptions FormatUsingCurrentLayout=\"False\" CharacterSet=\"UTF-8\"/>\n    <ExportEntries>\n      <ExportEntry>\n        <Field table=\"\" id=\"0\" name=\"\"/>\n      </ExportEntry>\n      <ExportEntry>\n        <Field table=\"\" id=\"0\" name=\"\"/>\n      </ExportEntry>\n    </ExportEntries>\n    <SummaryFields>\n      <Field GroupByFieldIsSelected=\"True\" table=\"\" id=\"0\" name=\"\"/>\n    </SummaryFields>\n  </Step>\n</fmxmlsnippet>"
   },
   "records/Import Records.xml": {
-    "hr": "Import Records [ With dialog: Off ; File ; “$path” ; Add ; UTF-8 ; Import options: PreserveContainer=False, MatchFieldNames=False, AutoEnter=True, SplitRepetitions=False ; Import fields: =Import, =DoNotImport ]",
+    "hr": "Import Records [ With dialog: Off ; File ; “$path” ; Add ; UTF-8 ; Import options: PreserveContainer=False, MatchFieldNames=False, AutoEnter=True, SplitRepetitions=False ; Import fields: =Import:0, =DoNotImport:0 ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"35\" name=\"Import Records\">\n    <NoInteract state=\"True\"/>\n    <Restore state=\"True\"/>\n    <VerifySSLCertificates state=\"False\"/>\n    <DataSourceType value=\"File\"/>\n    <UniversalPathList>$path</UniversalPathList>\n    <ImportOptions CharacterSet=\"UTF-8\" PreserveContainer=\"False\" MatchFieldNames=\"False\" AutoEnter=\"True\" SplitRepetitions=\"False\" method=\"Add\"/>\n    <Table id=\"\" name=\"\"/>\n    <TargetFields>\n      <Field FieldOptions=\"0\" map=\"Import\" id=\"\" name=\"\"/>\n      <Field FieldOptions=\"0\" map=\"DoNotImport\" id=\"\" name=\"\"/>\n    </TargetFields>\n  </Step>\n</fmxmlsnippet>"
   },
   "records/New Record_Request.xml": {
@@ -824,7 +832,7 @@
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"119\" name=\"Move/Resize Window\">\n    <LimitToWindowsOfCurrentFile state=\"True\"/>\n    <Window value=\"ByName\"/>\n    <Name>\n      <Calculation><![CDATA[\"window name\"]]></Calculation>\n    </Name>\n    <Height>\n      <Calculation><![CDATA[400 // Pixels]]></Calculation>\n    </Height>\n    <Width>\n      <Calculation><![CDATA[600 // Pixels]]></Calculation>\n    </Width>\n    <DistanceFromTop>\n      <Calculation><![CDATA[100 // Pixels from top of screen]]></Calculation>\n    </DistanceFromTop>\n    <DistanceFromLeft>\n      <Calculation><![CDATA[100 // Pixels from left of screen]]></Calculation>\n    </DistanceFromLeft>\n  </Step>\n</fmxmlsnippet>"
   },
   "windows/New Window.xml": {
-    "hr": "New Window [ Style: Document ; Controls: Toolbars, Menu Bar, Close, Minimize, Maximize, Resize ; Using layout: <unknown> ]",
+    "hr": "New Window [ Style: Document ; Using layout: <unknown> ]",
     "xml": "<?xml version=\"1.0\"?>\n<fmxmlsnippet type=\"FMObjectList\">\n  <Step enable=\"True\" id=\"122\" name=\"New Window\">\n    <LayoutDestination value=\"SelectedLayout\"/>\n    <Name>\n      <Calculation><![CDATA[]]></Calculation>\n    </Name>\n    <Height>\n      <Calculation><![CDATA[]]></Calculation>\n    </Height>\n    <Width>\n      <Calculation><![CDATA[]]></Calculation>\n    </Width>\n    <DistanceFromTop>\n      <Calculation><![CDATA[]]></Calculation>\n    </DistanceFromTop>\n    <DistanceFromLeft>\n      <Calculation><![CDATA[]]></Calculation>\n    </DistanceFromLeft>\n    <NewWndStyles DimParentWindow=\"No\" Toolbars=\"Yes\" MenuBar=\"Yes\" Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"1076299266\"/>\n    <Layout id=\"0\" name=\"\"/>\n  </Step>\n</fmxmlsnippet>"
   },
   "windows/Refresh Window.xml": {

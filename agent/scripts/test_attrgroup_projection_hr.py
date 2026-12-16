@@ -134,18 +134,15 @@ def test_a_no_path_line_never_puts_a_token_into_the_path():
 
 
 def test_our_line_round_trips_the_whole_step():
-    # Lossy by design, as on FileMaker's line: Export Records' character set with
-    # Restore off, and the PDF file options with Save to: Target. FileMaker adds
-    # FileName / WorksheetName / SelectedSheet to an XLSX Profile and writes them
-    # back on paste; the catalog does not model them.
+    # Lossy by design, as on FileMaker's line: the PDF file options with Save to:
+    # Target. Export Records keeps its options with Restore off (hrOffKeepsGated).
+    # FileMaker writes an XLSX Profile's FileName and WorksheetName as "", which
+    # HR->XML leaves out and FileMaker writes back on paste (test_excel_profile_hr.py).
     for c in CASES:
         if c["id"] in ("pdf-target-all", "exp-XLSX"):
             continue
-        skip = set()
-        if c["step"] == "Export Records" and _probe(_step(c["xml"]), "Restore", "state") == "False":
-            skip.add("ExportOptions")
         (line,) = snippet_to_hr(_snippet(c["xml"]))
-        assert _canon(_step(_emit(line)), skip) == _canon(_step(c["xml"]), skip), (c["id"], line)
+        assert _canon(_step(_emit(line)), set()) == _canon(_step(c["xml"]), set()), (c["id"], line)
 
 
 def test_our_line_is_filemakers_plus_labeled_hidden_content():
@@ -156,6 +153,21 @@ def test_our_line_is_filemakers_plus_labeled_hidden_content():
         for p in e.params
         if p.raw.get("fmLineHidden") and p.hr_label
     }
+    # With an hrOffKeepsGated gate off (Export Records' Restore) the converter
+    # also prints `<hrLabel>: Off` and the gated values FileMaker does not draw.
+    off_labels = {
+        p.hr_label + ": Off"
+        for e in _CATALOG.values()
+        if e.name == "Export Records"
+        for p in e.params
+        if p.raw.get("hrOffKeepsGated")
+    }
+    off_values = {
+        v
+        for p in _CATALOG["Export Records"].params
+        if (p.raw.get("visibleWhen") or {}).get("param") == "Restore"
+        for v in (p.raw.get("hrEnumValues") or {}).values()
+    }
     for c in CASES:
         if c["id"] in LINE_QUIRKS:
             continue
@@ -163,6 +175,8 @@ def test_our_line_is_filemakers_plus_labeled_hidden_content():
         body = line[line.index("[") + 1 : line.rindex("]")]
         toks = [t.strip() for t in body.split(" ;")]
         kept = [t for t in toks if not any(t.startswith(h) for h in hidden_labels)]
+        if c["step"] == "Export Records" and _probe(_step(c["xml"]), "Restore", "state") == "False":
+            kept = [t for t in kept if t not in off_labels and t not in off_values]
         fm = c["fmLine"]
         fm_toks = [t.strip() for t in fm[fm.index("[") + 1 : fm.rindex("]")].split(" ;")]
         assert kept == fm_toks, (c["id"], line, fm)

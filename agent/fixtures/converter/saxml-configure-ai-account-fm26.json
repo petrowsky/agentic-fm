@@ -1,0 +1,33 @@
+{
+  "provenance": "FileMaker Pro 26.1.1 (macOS), 2026-12-07: each step pasted into a script, copied back (xml), the line FileMaker drew (fmLine), and FileMaker's Save a Copy as XML of the Scripts catalog (saxml; UUID, OwnerID, DDRREF, hash and index removed). FileMaker exports Configure AI Account's calculations as <Parameter type=\"LLMAccountName\">, \"LLMEndpoint\" and \"LLMAPIKey\", not in catalog order.",
+  "cases": [
+    {
+      "case": "A1-google",
+      "xml": "<Step enable=\"True\" id=\"212\" name=\"Configure AI Account\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LLMType value=\"Google\"></LLMType><SetLLMAccount><AccountName><Calculation><![CDATA[\"adkx_account\"]]></Calculation></AccountName><AccessAPIKey><Calculation><![CDATA[\"adkx_apiKey\"]]></Calculation></AccessAPIKey></SetLLMAccount></Step>",
+      "fmLine": "Configure AI Account [ Account Name: \"adkx_account\" ; Model Provider: Google ; API key: \"adkx_apiKey\" ]",
+      "hr": "Configure AI Account [ Account Name: \"adkx_account\" ; Model Provider: Google ; API key: \"adkx_apiKey\" ]",
+      "saxml": "<Step id=\"212\" name=\"Configure AI Account\" enable=\"True\"><Options>16386</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"Verify SSL Certificates\" id=\"268435456\" value=\"False\"></Boolean></Parameter><Parameter type=\"List\"><List name=\"Google\" value=\"4\"></List></Parameter><Parameter type=\"LLMAPIKey\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"adkx_apiKey\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"adkx_account\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "A2-anthropic",
+      "xml": "<Step enable=\"True\" id=\"212\" name=\"Configure AI Account\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LLMType value=\"Anthropic\"></LLMType><SetLLMAccount><AccountName><Calculation><![CDATA[\"a2_account\"]]></Calculation></AccountName><AccessAPIKey><Calculation><![CDATA[\"a2_key\"]]></Calculation></AccessAPIKey></SetLLMAccount></Step>",
+      "fmLine": "Configure AI Account [ Account Name: \"a2_account\" ; Model Provider: Anthropic ; API key: \"a2_key\" ]",
+      "hr": "Configure AI Account [ Account Name: \"a2_account\" ; Model Provider: Anthropic ; API key: \"a2_key\" ]",
+      "saxml": "<Step id=\"212\" name=\"Configure AI Account\" enable=\"True\"><Options>16386</Options><ParameterValues membercount=\"4\"><Parameter type=\"Boolean\"><Boolean type=\"Verify SSL Certificates\" id=\"268435456\" value=\"False\"></Boolean></Parameter><Parameter type=\"List\"><List name=\"Anthropic\" value=\"1\"></List></Parameter><Parameter type=\"LLMAPIKey\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"a2_key\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"a2_account\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "A3-custom",
+      "xml": "<Step enable=\"True\" id=\"212\" name=\"Configure AI Account\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><VerifySSLCertificates state=\"True\"></VerifySSLCertificates><LLMType value=\"Other\"></LLMType><SetLLMAccount><AccountName><Calculation><![CDATA[\"a3_account\"]]></Calculation></AccountName><Endpoint><Calculation><![CDATA[\"https://a3.example/v1\"]]></Calculation></Endpoint><AccessAPIKey><Calculation><![CDATA[\"a3_key\"]]></Calculation></AccessAPIKey></SetLLMAccount></Step>",
+      "fmLine": "Configure AI Account [ Account Name: \"a3_account\" ; Model Provider: Custom ; Endpoint: \"https://a3.example/v1\" ; Verify SSL Certificates ; API key: \"a3_key\" ]",
+      "hr": "Configure AI Account [ Account Name: \"a3_account\" ; Model Provider: Custom ; Endpoint: \"https://a3.example/v1\" ; Verify SSL Certificates ; API key: \"a3_key\" ]",
+      "saxml": "<Step id=\"212\" name=\"Configure AI Account\" enable=\"True\"><Options>268451842</Options><ParameterValues membercount=\"5\"><Parameter type=\"Boolean\"><Boolean type=\"Verify SSL Certificates\" id=\"268435456\" value=\"True\"></Boolean></Parameter><Parameter type=\"List\"><List name=\"Custom\" value=\"20\"></List></Parameter><Parameter type=\"LLMAPIKey\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"a3_key\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEndpoint\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"https://a3.example/v1\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"a3_account\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "A4-custom-nossl",
+      "xml": "<Step enable=\"True\" id=\"212\" name=\"Configure AI Account\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><VerifySSLCertificates state=\"False\"></VerifySSLCertificates><LLMType value=\"Other\"></LLMType><SetLLMAccount><AccountName><Calculation><![CDATA[\"a4_account\"]]></Calculation></AccountName><Endpoint><Calculation><![CDATA[\"https://a4.example/v1\"]]></Calculation></Endpoint><AccessAPIKey><Calculation><![CDATA[\"a4_key\"]]></Calculation></AccessAPIKey></SetLLMAccount></Step>",
+      "fmLine": "Configure AI Account [ Account Name: \"a4_account\" ; Model Provider: Custom ; Endpoint: \"https://a4.example/v1\" ; API key: \"a4_key\" ]",
+      "hr": "Configure AI Account [ Account Name: \"a4_account\" ; Model Provider: Custom ; Endpoint: \"https://a4.example/v1\" ; API key: \"a4_key\" ]",
+      "saxml": "<Step id=\"212\" name=\"Configure AI Account\" enable=\"True\"><Options>16386</Options><ParameterValues membercount=\"5\"><Parameter type=\"Boolean\"><Boolean type=\"Verify SSL Certificates\" id=\"268435456\" value=\"False\"></Boolean></Parameter><Parameter type=\"List\"><List name=\"Custom\" value=\"20\"></List></Parameter><Parameter type=\"LLMAPIKey\"><Calculation datatype=\"1\" position=\"3\"><Calculation><Text><![CDATA[\"a4_key\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMEndpoint\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"https://a4.example/v1\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"a4_account\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+    }
+  ]
+}

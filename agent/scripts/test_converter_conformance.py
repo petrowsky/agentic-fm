@@ -356,17 +356,20 @@ def test_saxml_unsupported_fixtures_fail_loud():
     """A SaXML shape the reader cannot place must be COUNTED, never guessed at.
 
     ``agent/fixtures/converter/saxml_unsupported/`` holds real FileMaker exports
-    carrying a value the reader cannot attach to any catalog param. Two shapes:
+    carrying a value the reader cannot attach to any catalog param, or lacking one
+    a catalog param needs. Three shapes:
 
     *A boolean with no param to land on.* ``Revert Transaction``'s Condition / Error
-    Code are presence flags for its optional calcs, and ``Print PDF``'s Password / Use
-    print options from / Save print options to belong to params marked ``hrHidden``
-    (which the reader skips, leaving their booleans unclaimed).
+    Code are presence flags for its optional calcs.
 
     *A calculation no address accounts for.* ``Generate Response from Model`` exports
     its Web Viewer call's parameter list as calcs under ``LLMWebScript``, and the
     catalog models only that call's object name and function name — the arguments
     themselves have no param, so there is nowhere to put them.
+
+    *A value the export does not carry.* ``Print Setup`` with a stored page format
+    exports its orientation, scale and paper size but not its printable area or
+    margins, which the catalog's PageFormat needs.
 
     Before the reader refused, each of these silently produced a plausible
     ``<Elem state="…"/>`` or ``<Calculation>`` carrying a value that means something

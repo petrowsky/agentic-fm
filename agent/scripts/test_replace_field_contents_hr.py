@@ -7,7 +7,10 @@ when <Restore state="True"/> and <SerialNumbers PerformAutoEnter="False"/>, in
 every With mode. The catalog models it as a flagStyle projection of the
 SerialNumbers group's PerformAutoEnter, gated on Restore, so XML -> HR prints the
 token when FileMaker does and HR -> XML of FileMaker's line writes
-PerformAutoEnter False and derives Restore True from it.
+PerformAutoEnter False and derives Restore True from it. The serial number
+options FileMaker keeps but never draws print only in the converter's HR, as
+``Serial number options: …`` under Serial numbers, so the HR is FileMaker's line
+plus that token.
 
 The cases in ``agent/fixtures/converter/replace-field-contents-fm-lines.json``
 were pasted into FileMaker Pro 26.0.3 and read back: the stored step and the
@@ -19,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -70,10 +74,29 @@ def _state(s: ET.Element) -> dict[str, str]:
     }
 
 
-def test_xml_to_hr_prints_filemakers_line():
+# The serial number options FileMaker keeps but never draws: the converter's HR
+# prints them (fmLineHidden), FileMaker's line does not.
+OPTIONS = re.compile(r" ; Serial number options: [^;\]]*?(?= ;| \])")
+_SERIAL_DEFAULTS = {"PerformAutoEnter": "False", "UpdateEntryOptions": "False",
+                    "increment": "0", "InitialValue": "", "UseEntryOptions": "False"}
+
+
+def _prints_options(s: ET.Element) -> bool:
+    """Whether the converter's HR prints the serial number options: under Serial
+    numbers, when the group is not at its catalog defaults."""
+    sn = s.find("SerialNumbers")
+    return (s.find("With").get("value") == "SerialNumbers" and sn is not None
+            and any(sn.get(k) != v for k, v in _SERIAL_DEFAULTS.items()))
+
+
+def test_xml_to_hr_is_filemakers_line_plus_the_options_it_never_draws():
     for c in CASES:
         (line,) = snippet_to_hr(f'<fmxmlsnippet type="FMObjectList">{c["xml"]}</fmxmlsnippet>')
-        assert line == c["fmLine"], (c["id"], line)
+        found = OPTIONS.findall(line)
+        assert len(found) == (1 if _prints_options(_step(c["xml"])) else 0), (c["id"], line)
+        if found and TOKEN in line:
+            assert found[0] + " ; " + TOKEN in line, (c["id"], line)
+        assert OPTIONS.sub("", line) == c["fmLine"], (c["id"], line)
 
 
 def test_filemakers_line_converts_back_to_the_state_it_shows():

@@ -579,3 +579,151 @@ class ScopeMismatch(LintRule):
                     ),
                 ))
         return diags
+
+
+# ---------------------------------------------------------------------------
+# R010 — refused-reference-name, R011 — reference-name-unchecked
+# ---------------------------------------------------------------------------
+# A catalog `reference` param with `rosterKind` names an object FileMaker swaps
+# on paste when the file lacks it. With `refuseUnknownName` the swap is a live
+# default the step then acts on: Truncate Table naming a table occurrence or a
+# missing table pastes as <Current Table>, and the step run deletes every record
+# of the current layout's table (FileMaker Pro 26.1.1). Mirrors the converters'
+# check (agent/scripts/catalog_emit.py `check_roster_name`).
+
+_ROSTER_KIND_WORDS = {
+    "Table": "base table",
+    "CustomMenuSet": "custom menu set",
+    "PrivilegeSet": "privilege set",
+}
+_ROSTER_LIST_CAP = 40
+_HR_QUOTES = (('"', '"'), ("“", "”"))
+
+
+def _refusable_params(catalog, step_name):
+    entry = catalog.get(step_name) if step_name else None
+    for p in (entry or {}).get("params", []):
+        if p.get("type") == "reference" and p.get("rosterKind") and p.get("refuseUnknownName"):
+            yield p
+
+
+def _is_builtin(param, ref_id, name):
+    labels = [v.lower() for v in (param.get("hrEnumValues") or {}).values() if v]
+    return (ref_id and ref_id in (param.get("enumValues") or [])) or name.lower() in labels
+
+
+def _hr_reference_name(param, ln):
+    label = (param.get("hrLabel") or "").lower()
+    if not label:
+        return None
+    for token in ln.params or []:
+        head, sep, value = token.partition(":")
+        if sep and head.strip().lower() == label:
+            value = value.strip()
+            for lq, rq in _HR_QUOTES:
+                if len(value) >= 2 and value.startswith(lq) and value.endswith(rq):
+                    return value[1:-1]
+            return value
+    return None
+
+
+def _check_reference_name(step_name, param, name, line, context, config):
+    """One R010 (a complete roster lacks the name) or R011 (unchecked) diagnostic, or none."""
+    kind = param["rosterKind"]
+    roster = context.base_table_roster() if kind == "Table" else None
+    if roster and any(n.lower() == name.lower() for n in roster["names"]):
+        return None
+    words = _ROSTER_KIND_WORDS.get(kind, kind)
+    builtins = [v for v in (param.get("hrEnumValues") or {}).values() if v]
+    swap = " or ".join(builtins) if builtins else "another " + words
+    alias = roster["aliases"].get(name.lower()) if roster else None
+    hint = f' "{name}" is a table occurrence of {words} "{alias}".' if alias else ""
+    if roster and roster["complete"]:
+        shown = roster["names"][:_ROSTER_LIST_CAP]
+        more = len(roster["names"]) - len(shown)
+        listed = ", ".join(f'"{n}"' for n in shown) + (f", and {more} more" if more > 0 else "")
+        return Diagnostic(
+            rule_id="R010",
+            severity=config.get_severity("R010", Severity.ERROR),
+            message=(f'{step_name}: "{name}" is not a {words} in this file. FileMaker would paste it '
+                     f"as {swap}, which the step then acts on.{hint} The {words}s in this file "
+                     f"({roster['source']}): {listed}."),
+            line=line,
+        )
+    if not config.is_enabled("R011"):
+        return None
+    why = "only CONTEXT.json's tables are known" if roster else "no list of them is available"
+    return Diagnostic(
+        rule_id="R011",
+        severity=config.get_severity("R011", Severity.WARNING),
+        message=(f'{step_name}: "{name}" could not be checked against the {words}s in this file '
+                 f"({why}). If the file has no such {words}, FileMaker pastes it as {swap}, which "
+                 f"the step then acts on.{hint}"),
+        line=line,
+    )
+
+
+@rule
+class RefusedReferenceName(LintRule):
+    """A reference FileMaker would swap for a live default must name an object the file has."""
+
+    rule_id = "R010"
+    name = "refused-reference-name"
+    category = "references"
+    default_severity = Severity.ERROR
+    formats = {"xml", "hr"}
+    tier = 2
+
+    def check_xml(self, parse_result, catalog, context, config):
+        if not parse_result.ok:
+            return []
+        diags = []
+        for idx, step in enumerate(parse_result.steps):
+            step_name = step.get("name", "")
+            for param in _refusable_params(catalog, step_name):
+                el = step.find(param.get("xmlElement", ""))
+                if el is None:
+                    continue
+                name = el.get("name", "")
+                if not name or _is_builtin(param, el.get("id", ""), name):
+                    continue
+                d = _check_reference_name(step_name, param, name, idx + 1, context, config)
+                if d:
+                    diags.append(d)
+        return diags
+
+    def check_hr(self, lines, catalog, context, config):
+        diags = []
+        for ln in lines:
+            if ln.is_comment or not ln.step_name:
+                continue
+            for param in _refusable_params(catalog, ln.step_name):
+                name = _hr_reference_name(param, ln)
+                if not name or _is_builtin(param, "", name):
+                    continue
+                d = _check_reference_name(ln.step_name, param, name, ln.line_number, context, config)
+                if d:
+                    diags.append(d)
+        return diags
+
+
+@rule
+class ReferenceNameUnchecked(LintRule):
+    """Registers R011 in the rule registry and config.
+
+    R010 (RefusedReferenceName) emits R011 when the name could not be checked:
+    no complete list of the file's objects of that kind is available.
+    """
+
+    rule_id = "R011"
+    name = "reference-name-unchecked"
+    category = "references"
+    default_severity = Severity.WARNING
+    formats = {"xml", "hr"}
+    tier = 2
+
+    def check_xml(self, parse_result, catalog, context, config):
+        return []
+
+    def check_hr(self, lines, catalog, context, config):
+        return []

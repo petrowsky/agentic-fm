@@ -6,6 +6,7 @@ import { editorConfig } from './editor.config';
 import { fetchStepCatalog } from '@/api/client';
 import type { StepCatalogEntry } from '@/converter/catalog-types';
 import type { FMContext } from '@/context/types';
+import type { ConversionRosters } from '@/converter/hr-to-xml';
 import { setContext as syncContextStore } from '@/context/store';
 import { hrToXml } from '@/converter/hr-to-xml';
 
@@ -23,11 +24,12 @@ interface EditorPanelProps {
   value: string;
   onChange: (value: string) => void;
   context: FMContext | null;
+  rosters?: ConversionRosters | null;
   getLiveContent?: { current: (() => string) | null };
   editorMode?: 'script' | 'calc';
 }
 
-export function EditorPanel({ value, onChange, context, getLiveContent, editorMode = 'script' }: EditorPanelProps) {
+export function EditorPanel({ value, onChange, context, rosters = null, getLiveContent, editorMode = 'script' }: EditorPanelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const settingValueRef = useRef(false);
@@ -169,13 +171,13 @@ export function EditorPanel({ value, onChange, context, getLiveContent, editorMo
     if (!model) return;
 
     if (editorMode === 'script') {
-      const result = hrToXml(editor.getValue(), context);
+      const result = hrToXml(editor.getValue(), context, rosters);
       updateConversionDiagnostics(model, result.errors, result.warnings);
     } else {
       // Clear conversion markers in calc mode
       updateConversionDiagnostics(model, []);
     }
-  }, [value, context, editorMode]);
+  }, [value, context, rosters, editorMode]);
 
   // Sync value from parent only when it changed from an external source
   // (accept diff, load script) — not when it echoes back from Monaco's own onChange.

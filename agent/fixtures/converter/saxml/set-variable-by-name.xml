@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<Script>
+  <ObjectList>
+    <Step id="250" name="Set Variable by Name" enable="True">
+      <Options>16384</Options>
+      <ParameterValues membercount="1">
+        <Parameter type="Variable">
+          <value>
+            <Calculation datatype="1" position="1">
+              <Calculation>
+                <Text>&quot;v&quot;</Text>
+              </Calculation>
+            </Calculation>
+          </value>
+          <Name>
+            <Calculation datatype="1" position="3">
+              <Calculation>
+                <Text>&quot;$x&quot;</Text>
+              </Calculation>
+            </Calculation>
+          </Name>
+          <repetition>
+            <Calculation datatype="1" position="2">
+              <Calculation>
+                <Text>$i</Text>
+              </Calculation>
+            </Calculation>
+          </repetition>
+        </Parameter>
+      </ParameterValues>
+    </Step>
+  </ObjectList>
+</Script>

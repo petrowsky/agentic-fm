@@ -1,0 +1,60 @@
+{
+ "_doc": "Perform Script on Server with Callback pasted into FileMaker Pro 26.0.3 on macOS (a hosted file; never run) and copied back in one batch: `fm` is FileMaker's copy-out, `fmLine` the line FileMaker draws. FileMaker always writes a <CallbackScript>, empty when no callback is set, and writes a By name callback as <CallbackScript><Calculated><Calculation>. Script ids 269 and 263 are the file's own scripts.",
+ "cases": [
+  {
+   "id": "A-STATE",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><CallbackScript></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ <unknown> ; Specified: From list ; Parameter:    ; Callback script specified: From list ; <unknown> ; Parameter:    ; State: Continue ]"
+  },
+  {
+   "id": "B-LIST-P",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><Calculation><![CDATA[1]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter: 1 ; Callback script specified: From list ; <unknown> ; Parameter:    ; State: Continue ]"
+  },
+  {
+   "id": "C-NAME",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><Calculated><Calculation><![CDATA[\"Sandbox\"]]></Calculation></Calculated><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><CallbackScript></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ Specified: By name ; \"Sandbox\" ; Parameter:    ; Callback script specified: From list ; <unknown> ; Parameter:    ; State: Continue ]"
+  },
+  {
+   "id": "D-NAME-P",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><Calculated><Calculation><![CDATA[$n]]></Calculation></Calculated><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Halt\"></CallbackScriptState><Calculation><![CDATA[$p]]></Calculation><CallbackScript></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ Specified: By name ; $n ; Parameter: $p ; Callback script specified: From list ; <unknown> ; Parameter:    ; State: Halt ]"
+  },
+  {
+   "id": "E-CB-LIST",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Exit\"></CallbackScriptState><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript><ScriptName id=\"263\" name=\"Testing\"></ScriptName></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter:    ; Callback script specified: From list ; “Testing” ; Parameter:    ; State: Exit ]"
+  },
+  {
+   "id": "F-CB-LIST-P",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Resume\"></CallbackScriptState><Calculation><![CDATA[$p]]></Calculation><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript><ScriptName id=\"263\" name=\"Testing\"></ScriptName><ScriptParameter><Calculation><![CDATA[$cb]]></Calculation></ScriptParameter></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter: $p ; Callback script specified: From list ; “Testing” ; Parameter: $cb ; State: Resume ]"
+  },
+  {
+   "id": "G-CB-PONLY",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Pause\"></CallbackScriptState><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript><ScriptParameter><Calculation><![CDATA[$cb]]></Calculation></ScriptParameter></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter:    ; Callback script specified: From list ; <unknown> ; Parameter: $cb ; State: Pause ]"
+  },
+  {
+   "id": "H-CB-NAME1",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript><Calculated><Calculation><![CDATA[\"Testing\"]]></Calculation></Calculated></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter:    ; Callback script specified: By name ; \"Testing\" ; Parameter:    ; State: Continue ]"
+  },
+  {
+   "id": "I-CB-NAME2",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript><Calculated><Calculation><![CDATA[$cbn]]></Calculation></Calculated><ScriptParameter><Calculation><![CDATA[$cb]]></Calculation></ScriptParameter></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter:    ; Callback script specified: By name ; $cbn ; Parameter: $cb ; State: Continue ]"
+  },
+  {
+   "id": "J-NAME-CBLIST",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><Calculated><Calculation><![CDATA[$n]]></Calculation></Calculated><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><CallbackScript><ScriptName id=\"263\" name=\"Testing\"></ScriptName></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ Specified: By name ; $n ; Parameter:    ; Callback script specified: From list ; “Testing” ; Parameter:    ; State: Continue ]"
+  },
+  {
+   "id": "K-EMPTYCB",
+   "fm": "<Step enable=\"True\" id=\"210\" name=\"Perform Script on Server with Callback\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><CallbackScriptState value=\"Continue\"></CallbackScriptState><Script id=\"269\" name=\"Sandbox\"></Script><CallbackScript></CallbackScript></Step>",
+   "fmLine": "Perform Script on Server with Callback [ “Sandbox” ; Specified: From list ; Parameter:    ; Callback script specified: From list ; <unknown> ; Parameter:    ; State: Continue ]"
+  }
+ ]
+}

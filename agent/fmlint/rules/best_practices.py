@@ -385,10 +385,12 @@ class RecordLockUnchecked(LintRule):
     _LAST_ERROR_PATTERNS = ("Get ( LastError", "Get(LastError")
 
     # Steps that implicitly or explicitly open a record for editing.
-    # Insert steps that modify field data also acquire a lock.
-    _RECORD_MODIFYING_STEPS = frozenset({
+    # Insert steps that modify field data also acquire a lock. Held lowercase and
+    # matched ignoring letter case: FileMaker 26.1 spells step 147 ``Set Field by
+    # Name``, older versions ``Set Field By Name``.
+    _RECORD_MODIFYING_STEPS = frozenset(name.lower() for name in {
         "Set Field",
-        "Set Field By Name",
+        "Set Field by Name",
         "Insert Calculated Result",
         "Insert Current Date",
         "Insert Current Time",
@@ -421,7 +423,7 @@ class RecordLockUnchecked(LintRule):
                 has_error_capture_on = True
 
             # Detect record-modifying steps
-            if name in self._RECORD_MODIFYING_STEPS:
+            if name.lower() in self._RECORD_MODIFYING_STEPS:
                 if not has_record_modify:
                     first_modify_line = idx + 1
                 has_record_modify = True
@@ -472,7 +474,7 @@ class RecordLockUnchecked(LintRule):
                 has_error_capture_on = True
 
             # Detect record-modifying steps
-            if ln.step_name in self._RECORD_MODIFYING_STEPS:
+            if (ln.step_name or "").lower() in self._RECORD_MODIFYING_STEPS:
                 if not has_record_modify:
                     first_modify_line = ln.line_number
                 has_record_modify = True

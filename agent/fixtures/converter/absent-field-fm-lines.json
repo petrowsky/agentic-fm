@@ -1,0 +1,390 @@
+{
+ "provenance": "FileMaker Pro 26.0.3 on macOS. Each single-field step was pasted with a field, with its <Field> left out and with the empty reference <Field table=\"\" id=\"0\" name=\"\"/>, then copied back: `xml` is the step FileMaker stored, `fmLine` the line it draws. FileMaker keeps every step with no <Field> as it is and draws no field token for it. The `lineAmbiguous` case is a calculation FileMaker draws exactly like a field, so only the converters' own line is expected to round-trip. The labeled field params were measured the same way: Configure Machine Learning Model From, Perform Semantic Find Target field, and Insert Embedding / Insert Image Captions in Found Set Source Field and Target Field, each left out on its own and together. FileMaker keeps each step with no <Field> as it is; it draws no label for the missing field, except Configure Machine Learning Model, which draws `From: ` (and nothing at all with Operation Uninstall, where it drops the <Field>).",
+ "cases": [
+  {
+   "step": "Check Selection",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"18\" name=\"Check Selection\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Check Selection [ Select ; Invoices::Name ]"
+  },
+  {
+   "step": "Check Selection",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"18\" name=\"Check Selection\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Check Selection [ Select ]"
+  },
+  {
+   "step": "Clear",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"49\" name=\"Clear\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Clear [ Select ; Invoices::Name ]"
+  },
+  {
+   "step": "Clear",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"49\" name=\"Clear\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Clear [ Select ]"
+  },
+  {
+   "step": "Copy",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"47\" name=\"Copy\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Copy [ Select ; Invoices::Name ]"
+  },
+  {
+   "step": "Copy",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"47\" name=\"Copy\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Copy [ Select ]"
+  },
+  {
+   "step": "Cut",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"46\" name=\"Cut\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Cut [ Select ; Invoices::Name ]"
+  },
+  {
+   "step": "Cut",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"46\" name=\"Cut\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Cut [ Select ]"
+  },
+  {
+   "step": "Export Field Contents",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"132\" name=\"Export Field Contents\"><CreateDirectories state=\"True\"></CreateDirectories><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><AutoOpen state=\"False\"></AutoOpen><CreateEmail state=\"False\"></CreateEmail><UniversalPathList>file:a</UniversalPathList><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Export Field Contents [ Invoices::Name ; “a” ; Create folders: On ]"
+  },
+  {
+   "step": "Export Field Contents",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"132\" name=\"Export Field Contents\"><CreateDirectories state=\"True\"></CreateDirectories><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><AutoOpen state=\"False\"></AutoOpen><CreateEmail state=\"False\"></CreateEmail><UniversalPathList>file:a</UniversalPathList></Step>",
+   "fmLine": "Export Field Contents [ “a” ; Create folders: On ]"
+  },
+  {
+   "step": "Find Matching Records",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"155\" name=\"Find Matching Records\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><FindMatchingRecordsByField value=\"FindMatchingReplace\"></FindMatchingRecordsByField><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Find Matching Records [ Replace ; Invoices::Name ]"
+  },
+  {
+   "step": "Find Matching Records",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"155\" name=\"Find Matching Records\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><FindMatchingRecordsByField value=\"FindMatchingReplace\"></FindMatchingRecordsByField></Step>",
+   "fmLine": "Find Matching Records [ Replace ]"
+  },
+  {
+   "step": "Go to Field",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"17\" name=\"Go to Field\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Go to Field [ Select/perform ; Invoices::Name ]"
+  },
+  {
+   "step": "Go to Field",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"17\" name=\"Go to Field\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Go to Field [ Select/perform ]"
+  },
+  {
+   "step": "Insert from Index",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"11\" name=\"Insert from Index\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Insert from Index [ Select ; Invoices::Name ]"
+  },
+  {
+   "step": "Insert from Index",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"11\" name=\"Insert from Index\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Insert from Index [ Select ]"
+  },
+  {
+   "step": "Insert from Last Visited",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"12\" name=\"Insert from Last Visited\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Insert from Last Visited [ Select ; Invoices::Name ]"
+  },
+  {
+   "step": "Insert from Last Visited",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"12\" name=\"Insert from Last Visited\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Insert from Last Visited [ Select ]"
+  },
+  {
+   "step": "Install Plug-In File",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"157\" name=\"Install Plug-In File\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Install Plug-In File [ Invoices::Name ]"
+  },
+  {
+   "step": "Install Plug-In File",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"157\" name=\"Install Plug-In File\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Install Plug-In File [ ]"
+  },
+  {
+   "step": "Paste",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"48\" name=\"Paste\"><NoStyle state=\"True\"></NoStyle><SelectAll state=\"True\"></SelectAll><LinkAvail state=\"False\"></LinkAvail><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Paste [ Select ; No style ; Invoices::Name ]"
+  },
+  {
+   "step": "Paste",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"48\" name=\"Paste\"><NoStyle state=\"True\"></NoStyle><SelectAll state=\"True\"></SelectAll><LinkAvail state=\"False\"></LinkAvail><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Paste [ Select ; No style ]"
+  },
+  {
+   "step": "Relookup Field Contents",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"40\" name=\"Relookup Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Relookup Field Contents [ With dialog: Off ; Invoices::Name ]"
+  },
+  {
+   "step": "Relookup Field Contents",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"40\" name=\"Relookup Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Relookup Field Contents [ With dialog: Off ]"
+  },
+  {
+   "step": "Replace Field Contents",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><With value=\"Calculation\"></With><Calculation><![CDATA[\"value\"]]></Calculation><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\"></SerialNumbers><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Replace Field Contents [ With dialog: Off ; Invoices::Name ; \"value\" ]"
+  },
+  {
+   "step": "Replace Field Contents",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><With value=\"Calculation\"></With><Calculation><![CDATA[\"value\"]]></Calculation><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" increment=\"0\" InitialValue=\"\" UseEntryOptions=\"False\"></SerialNumbers></Step>",
+   "fmLine": "Replace Field Contents [ With dialog: Off ; \"value\" ]"
+  },
+  {
+   "step": "Set Field",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"76\" name=\"Set Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Set Field [ Invoices::Name ; 1 ]"
+  },
+  {
+   "step": "Set Field",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"76\" name=\"Set Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation></Step>",
+   "fmLine": "Set Field [ 1 ]"
+  },
+  {
+   "step": "Set Field",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"76\" name=\"Set Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Set Field [ Invoices::Name ]"
+  },
+  {
+   "step": "Set Field",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"76\" name=\"Set Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+   "fmLine": "Set Field [ ]"
+  },
+  {
+   "step": "Set Next Serial Value",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"116\" name=\"Set Next Serial Value\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation><Field table=\"Invoices\" id=\"34\" name=\"Number\"></Field></Step>",
+   "fmLine": "Set Next Serial Value [ Invoices::Number ; 1 ]"
+  },
+  {
+   "step": "Set Next Serial Value",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"116\" name=\"Set Next Serial Value\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation></Step>",
+   "fmLine": "Set Next Serial Value [ 1 ]"
+  },
+  {
+   "step": "Set Selection",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"130\" name=\"Set Selection\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><StartPosition><Calculation><![CDATA[1]]></Calculation></StartPosition><EndPosition><Calculation><![CDATA[2]]></Calculation></EndPosition><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Set Selection [ Invoices::Name ; Start Position: 1 ; End Position: 2 ]"
+  },
+  {
+   "step": "Set Selection",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"130\" name=\"Set Selection\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><StartPosition><Calculation><![CDATA[1]]></Calculation></StartPosition><EndPosition><Calculation><![CDATA[2]]></Calculation></EndPosition></Step>",
+   "fmLine": "Set Selection [ Start Position: 1 ; End Position: 2 ]"
+  },
+  {
+   "step": "Sort Records by Field",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"154\" name=\"Sort Records by Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><SortRecordsByField value=\"SortAscending\"></SortRecordsByField><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Sort Records by Field [ Ascending ; Invoices::Name ]"
+  },
+  {
+   "step": "Sort Records by Field",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"154\" name=\"Sort Records by Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><SortRecordsByField value=\"SortAscending\"></SortRecordsByField></Step>",
+   "fmLine": "Sort Records by Field [ Ascending ]"
+  },
+  {
+   "step": "Copy",
+   "state": "empty reference",
+   "xml": "<Step enable=\"True\" id=\"47\" name=\"Copy\"><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"\" id=\"0\" name=\"\"></Field></Step>",
+   "fmLine": "Copy [ Select ; <Table Missing> ]"
+  },
+  {
+   "step": "Set Field",
+   "state": "empty reference",
+   "xml": "<Step enable=\"True\" id=\"76\" name=\"Set Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation><Field table=\"\" id=\"0\" name=\"\"></Field></Step>",
+   "fmLine": "Set Field [ <Table Missing> ; 1 ]"
+  },
+  {
+   "step": "Set Field",
+   "state": "no field, a calculation that is a field reference",
+   "xml": "<Step enable=\"True\" id=\"76\" name=\"Set Field\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[Invoices::Name]]></Calculation></Step>",
+   "fmLine": "Set Field [ Invoices::Name ]",
+   "lineAmbiguous": true
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>Vision</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: Vision ; Name: \"m\" ; From: Invoices::Name ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>Vision</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: Vision ; Name: \"m\" ; From: ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "empty reference",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>Vision</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML><Field table=\"\" id=\"0\" name=\"\"></Field></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: Vision ; Name: \"m\" ; From: <Table Missing> ]"
+  },
+  {
+   "step": "Perform Semantic Find",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Condition type=\"4\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: All records ; Target field: Invoices::Name ; Cosine similarity condition: greater than or equal to ; Cosine similarity value: .5 ; Save result: ]"
+  },
+  {
+   "step": "Perform Semantic Find",
+   "state": "no field",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Condition type=\"4\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: All records ; Cosine similarity condition: greater than or equal to ; Cosine similarity value: .5 ; Save result: ]"
+  },
+  {
+   "step": "Perform Semantic Find",
+   "state": "empty reference",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"\" id=\"0\" name=\"\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Condition type=\"4\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: All records ; Target field: <Table Missing> ; Cosine similarity condition: greater than or equal to ; Cosine similarity value: .5 ; Save result: ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ; Source Field: Invoices::Name ; Target Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "no field Target Field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ; Source Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "no field Source Field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ; Target Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "no field Source Field and Target Field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "empty reference Target Field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"\" id=\"0\" name=\"\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ; Source Field: Invoices::Name ; Target Field: <Table Missing> ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "empty reference Source Field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"\" id=\"0\" name=\"\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ; Source Field: <Table Missing> ; Target Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Embedding in Found Set",
+   "state": "empty reference Source Field and Target Field",
+   "xml": "<Step enable=\"True\" id=\"216\" name=\"Insert Embedding in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"\" id=\"0\" name=\"\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"\" id=\"0\" name=\"\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Embedding in Found Set [ Account Name: \"a\" ; Embedding Model: \"m\" ; Source Field: <Table Missing> ; Target Field: <Table Missing> ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ; Source Field: Invoices::Name ; Target Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "no field Target Field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ; Source Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "no field Source Field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ; Target Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "no field Source Field and Target Field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "empty reference Target Field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"\" id=\"0\" name=\"\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ; Source Field: Invoices::Name ; Target Field: <Table Missing> ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "empty reference Source Field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"\" id=\"0\" name=\"\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ; Source Field: <Table Missing> ; Target Field: Invoices::Name ]"
+  },
+  {
+   "step": "Insert Image Captions in Found Set",
+   "state": "empty reference Source Field and Target Field",
+   "xml": "<Step enable=\"True\" id=\"240\" name=\"Insert Image Captions in Found Set\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Field table=\"\" id=\"0\" name=\"\"></Field><LLMBulkEmbedding><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><Field table=\"\" id=\"0\" name=\"\"></Field></LLMBulkEmbedding></Step>",
+   "fmLine": "Insert Image Captions in Found Set [ Account Name: \"a\" ; Model: \"m\" ; Source Field: <Table Missing> ; Target Field: <Table Missing> ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "no field, Operation Uninstall",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>Uninstall</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: Unload ; Name: \"m\" ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "empty reference, Operation Uninstall",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>Uninstall</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: Unload ; Name: \"m\" ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "no field, Operation General",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>General</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: General ; Name: \"m\" ; From: ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "empty reference, Operation General",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>General</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML><Field table=\"\" id=\"0\" name=\"\"></Field></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: General ; Name: \"m\" ; From: <Table Missing> ]"
+  },
+  {
+   "step": "Configure Machine Learning Model",
+   "state": "field, Operation General",
+   "xml": "<Step enable=\"True\" id=\"202\" name=\"Configure Machine Learning Model\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ConfigureCoreML><Operation>General</Operation><Name><Calculation><![CDATA[\"m\"]]></Calculation></Name></ConfigureCoreML><Field table=\"Invoices\" id=\"6\" name=\"Name\"></Field></Step>",
+   "fmLine": "Configure Machine Learning Model [ Operation: General ; Name: \"m\" ; From: Invoices::Name ]"
+  }
+ ]
+}

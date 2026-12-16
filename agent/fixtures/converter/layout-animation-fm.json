@@ -1,0 +1,245 @@
+{
+ "_doc": [
+  "Go to Layout (L-, LS- named layout, LC- layout by name calculation) and Go to Related Record (R-, RN- New window on, RC- current layout, RF- Animation pasted first) pasted with every animation FileMaker offers, with None, an empty value and no <Animation>, each copied back with FileMaker's drawn line (FileMaker Pro 26.1.1, macOS, 2026-11-28, Invoice Solution sample file). 'pasted' was pasted, 'fm' is FileMaker's copy, 'fmLine' its drawn line.",
+  "FileMaker keeps each value and draws its label; with none it writes no element. Go to Layout draws `Animation: None`, Go to Related Record draws nothing; with New window on Go to Related Record keeps the animation and draws none. FileMaker moves a Go to Related Record <Animation> to the step's end.",
+  "notAnimated: the same paste of other navigation steps with <Animation value=\"SlideFromLeft\"/>; FileMaker drops it from each."
+ ],
+ "cases": [
+  {
+   "id": "L-SlideFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"SlideFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Slide in from Left ]"
+  },
+  {
+   "id": "L-SlideFromRight",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"SlideFromRight\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"SlideFromRight\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Slide in from Right ]"
+  },
+  {
+   "id": "L-SlideFromBottom",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"SlideFromBottom\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"SlideFromBottom\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Slide in from Bottom ]"
+  },
+  {
+   "id": "L-SlideToLeft",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"SlideToLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"SlideToLeft\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Slide out to Left ]"
+  },
+  {
+   "id": "L-SlideToRight",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"SlideToRight\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"SlideToRight\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Slide out to Right ]"
+  },
+  {
+   "id": "L-SlideToBottom",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"SlideToBottom\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"SlideToBottom\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Slide out to Bottom ]"
+  },
+  {
+   "id": "L-FlipFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"FlipFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"FlipFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Flip from Left ]"
+  },
+  {
+   "id": "L-FlipFromRight",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"FlipFromRight\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"FlipFromRight\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Flip from Right ]"
+  },
+  {
+   "id": "L-ZoomIn",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"ZoomIn\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"ZoomIn\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Zoom In ]"
+  },
+  {
+   "id": "L-ZoomOut",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"ZoomOut\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"ZoomOut\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Zoom Out ]"
+  },
+  {
+   "id": "L-CrossDissolve",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"CrossDissolve\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination><Animation value=\"CrossDissolve\"></Animation></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: Cross Dissolve ]"
+  },
+  {
+   "id": "L-None",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"None\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: None ]"
+  },
+  {
+   "id": "L-empty",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/><Animation value=\"\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: None ]"
+  },
+  {
+   "id": "L-absent",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"OriginalLayout\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"OriginalLayout\"></LayoutDestination></Step>",
+   "fmLine": "Go to Layout [ original layout ; Animation: None ]"
+  },
+  {
+   "id": "LS-SlideFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"SelectedLayout\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Layout [ “Invoices Details” (Invoices) ; Animation: Slide in from Left ]"
+  },
+  {
+   "id": "LC-ZoomIn",
+   "pasted": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><LayoutDestination value=\"LayoutNameByCalc\"/><Layout><Calculation><![CDATA[\"Invoices Details\"]]></Calculation></Layout><Animation value=\"ZoomIn\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"6\" name=\"Go to Layout\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><LayoutDestination value=\"LayoutNameByCalc\"></LayoutDestination><Layout id=\"0\" name=\"\"><Calculation><![CDATA[\"Invoices Details\"]]></Calculation></Layout><Animation value=\"ZoomIn\"></Animation></Step>",
+   "fmLine": "Go to Layout [ \"Invoices Details\" ; Animation: Zoom In ]"
+  },
+  {
+   "id": "R-SlideFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Slide in from Left ]"
+  },
+  {
+   "id": "R-SlideFromRight",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideFromRight\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideFromRight\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Slide in from Right ]"
+  },
+  {
+   "id": "R-SlideFromBottom",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideFromBottom\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideFromBottom\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Slide in from Bottom ]"
+  },
+  {
+   "id": "R-SlideToLeft",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideToLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideToLeft\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Slide out to Left ]"
+  },
+  {
+   "id": "R-SlideToRight",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideToRight\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideToRight\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Slide out to Right ]"
+  },
+  {
+   "id": "R-SlideToBottom",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideToBottom\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideToBottom\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Slide out to Bottom ]"
+  },
+  {
+   "id": "R-FlipFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"FlipFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"FlipFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Flip from Left ]"
+  },
+  {
+   "id": "R-FlipFromRight",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"FlipFromRight\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"FlipFromRight\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Flip from Right ]"
+  },
+  {
+   "id": "R-ZoomIn",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"ZoomIn\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"ZoomIn\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Zoom In ]"
+  },
+  {
+   "id": "R-ZoomOut",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"ZoomOut\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"ZoomOut\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Zoom Out ]"
+  },
+  {
+   "id": "R-CrossDissolve",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"CrossDissolve\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"CrossDissolve\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Cross Dissolve ]"
+  },
+  {
+   "id": "R-None",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"None\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ]"
+  },
+  {
+   "id": "R-empty",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ]"
+  },
+  {
+   "id": "R-absent",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ]"
+  },
+  {
+   "id": "RN-SlideFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"True\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"True\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"SlideFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; New window ]"
+  },
+  {
+   "id": "RN-absent",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"True\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"True\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; New window ]"
+  },
+  {
+   "id": "RC-SlideFromLeft",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"CurrentLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"CurrentLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Animation value=\"SlideFromLeft\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: <Current Layout> ; Animation: Slide in from Left ]"
+  },
+  {
+   "id": "RF-ZoomOut",
+   "pasted": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Animation value=\"ZoomOut\"/><Option state=\"False\"/><MatchAllRecords state=\"False\"/><ShowInNewWindow state=\"False\"/><Restore state=\"True\"/><LayoutDestination value=\"SelectedLayout\"/><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"/><Table id=\"1065094\" name=\"Invoices\"/><Layout id=\"34\" name=\"Invoices Details\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"74\" name=\"Go to Related Record\"><Option state=\"False\"></Option><MatchAllRecords state=\"False\"></MatchAllRecords><ShowInNewWindow state=\"False\"></ShowInNewWindow><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><LayoutDestination value=\"SelectedLayout\"></LayoutDestination><NewWndStyles Style=\"Document\" Close=\"Yes\" Minimize=\"Yes\" Maximize=\"Yes\" Resize=\"Yes\" Styles=\"3606018\"></NewWndStyles><Table id=\"1065094\" name=\"Invoices\"></Table><Layout id=\"34\" name=\"Invoices Details\"></Layout><Animation value=\"ZoomOut\"></Animation></Step>",
+   "fmLine": "Go to Related Record [ Show only related records ; From table: “Invoices” ; Using layout: “Invoices Details” (Invoices) ; Animation: Zoom Out ]"
+  }
+ ],
+ "notAnimated": [
+  {
+   "id": "O-16",
+   "pasted": "<Step enable=\"True\" id=\"16\" name=\"Go to Record/Request/Page\"><NoInteract state=\"False\"/><RowPageLocation value=\"Next\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"16\" name=\"Go to Record/Request/Page\"><NoInteract state=\"False\"></NoInteract><Exit state=\"False\"></Exit><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RowPageLocation value=\"Next\"></RowPageLocation></Step>",
+   "fmLine": "Go to Record/Request/Page [ Next ; Exit after last: Off ]"
+  },
+  {
+   "id": "O-99",
+   "pasted": "<Step enable=\"True\" id=\"99\" name=\"Go to Portal Row\"><NoInteract state=\"False\"/><SelectAll state=\"True\"/><RowPageLocation value=\"First\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"99\" name=\"Go to Portal Row\"><NoInteract state=\"False\"></NoInteract><SelectAll state=\"True\"></SelectAll><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RowPageLocation value=\"First\"></RowPageLocation></Step>",
+   "fmLine": "Go to Portal Row [ Select: On ; First ]"
+  },
+  {
+   "id": "O-55",
+   "pasted": "<Step enable=\"True\" id=\"55\" name=\"Enter Browse Mode\"><Pause state=\"False\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"55\" name=\"Enter Browse Mode\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Pause state=\"False\"></Pause></Step>",
+   "fmLine": "Enter Browse Mode [ Pause: Off ]"
+  },
+  {
+   "id": "O-22",
+   "pasted": "<Step enable=\"True\" id=\"22\" name=\"Enter Find Mode\"><Pause state=\"False\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"22\" name=\"Enter Find Mode\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Pause state=\"False\"></Pause><Restore state=\"False\"></Restore></Step>",
+   "fmLine": "Enter Find Mode [ Pause: Off ]"
+  },
+  {
+   "id": "O-41",
+   "pasted": "<Step enable=\"True\" id=\"41\" name=\"Enter Preview Mode\"><Pause state=\"False\"/><Animation value=\"SlideFromLeft\"/></Step>",
+   "fm": "<Step enable=\"True\" id=\"41\" name=\"Enter Preview Mode\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Pause state=\"False\"></Pause></Step>",
+   "fmLine": "Enter Preview Mode [ Pause: Off ]"
+  }
+ ]
+}

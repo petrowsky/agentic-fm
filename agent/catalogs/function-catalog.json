@@ -956,6 +956,12 @@
       "fmMinSource": "measured"
     },
     {
+      "name": "Get(SortOrder)",
+      "prototype": "Get ( SortOrder )",
+      "fmMin": "26.1",
+      "fmMinSource": "documented"
+    },
+    {
       "name": "Get(SortState)",
       "prototype": "Get ( SortState )",
       "fmMin": "any",

@@ -75,7 +75,8 @@ python3 agent/scripts/fm_xml_to_snippet.py \
 
 #### Placing a SaXML boolean
 
-A step's booleans are matched by the SaXML `<Boolean type="…">` attribute against the catalog param's `hrLabel`.
+A boolean FileMaker exports under its own element name, `<Parameter type="Restore"><Restore value="True"/>` (Restore on `Print`, `Print Setup` and `Print PDF`), is read by that element first; its value is the stored state.
+Every other boolean is matched by the SaXML `<Boolean type="…">` attribute against the catalog param's `hrLabel`.
 When that fails the reader falls back to position — but **only when exactly one unclaimed `<Parameter><Boolean>` is left**.
 
 The fallback has to be that strict because FileMaker's SaXML carries booleans the catalog does not model as params:
@@ -89,6 +90,11 @@ The fallback has to be that strict because FileMaker's SaXML carries booleans th
 With one candidate there is no choice to get wrong, so the positional read stands — FileMaker omits `type` entirely on single-boolean steps (`Allow User Abort`, `Set Error Capture`) and names it differently from the catalog on others (`Set Error Logging` exports `enabled` against a `Logging` label).
 With more than one it refuses, counting the step as unsupported and emitting a marked placeholder.
 Guessing produces a plausible `<Elem state="…"/>` holding a value that means something else, and nothing downstream can tell.
+
+#### Targets nested in a wrapper, and values no param carries
+
+A field target FileMaker nests under a wrapper `<Parameter>` is read by its measured address (`saxml_read._SAXML_FIELD_ADDRESSES`): `Print PDF`'s source container is `<Parameter type="Source"><Parameter type="Target">`, beside the same shape under `UsePrintOptionsFrom` / `SavePrintOptionsTo` for the containers its print options are read from and saved to (each a wrapped `fieldOrVariable` param: `wrapperElement` names the element the `<Field>` sits in, and the param keys off it).
+A step that exports a value no catalog param holds is refused rather than shown without it (`saxml_read._SAXML_UNCARRIED_PARAMS`): `Go to List of Records`' new-window `WindowReference`s.
 
 #### Placing a SaXML calculation
 
@@ -281,9 +287,14 @@ The webviewer's built-in converter for displaying script content in the editor. 
 
 The webviewer's primary feature — converts human-readable script text into paste-ready fmxmlsnippet XML.
 
-- Entry point: `hrToXml(text: string, resolver: IdResolver): ConversionResult`
+- Entry point: `hrToXml(text: string, context?: FMContext | null, rosters?: ConversionRosters | null): ConversionResult`
 - Parses HR via `parser.ts`, then emits via the catalog engine in `catalog-emit.ts` (the TS twin of `catalog_emit.py`); control-flow via `steps/control.ts`
 - Resolves field/layout/script IDs via `id-resolver.ts` (queries CONTEXT.json)
+- Checks a catalog `rosterKind` reference against the file's objects of that kind (`baseTableRoster`: every base table from the solution's `table_occurrences.index`, some from CONTEXT.json).
+  A `refuseUnknownName` name a complete roster lacks is a conversion error and the step is not emitted: Truncate Table naming a table occurrence or a missing table would paste as `<Current Table>` and empty the current layout's table when run.
+  With only CONTEXT.json, or nothing, the name converts with a warning that it went unchecked.
+  `catalog_emit.py` does the same through a resolver's optional `roster(kind)` (`RosterResolver`); FMLint R010/R011 apply it to hand-written XML and HR.
+- Refuses a value the catalog marks `unknownValueBlanks` (Loop `FlushType`, the `DataSourceType` of Read from Data File and Write to Data File) when the HR token names none of its choices: FileMaker would draw the menu blank, and copying that step crashes FileMaker. The step becomes a `[NOT CONVERTED: …]` comment. `catalog_emit.py` raises `MenuValueRefused` (`fm_xml_to_snippet.py` writes the same comment step); both refusals derive from `StepRefused` / `StepRefusedError`.
 
 ### `catalog-grammar.ts` / `catalog-emit.ts` / `catalog-types.ts`
 

@@ -53,6 +53,8 @@ Structural integrity of the script. These rules catch problems that would cause 
 | S009 | XML self-closing form matches catalog expectation |
 | S010 | Script contains no steps (empty file) |
 | S011 | XML comments detected — FileMaker silently discards `<!-- -->` on paste |
+| S015 | A computed option integer agrees with the style it is written for (New Window's `NewWndStyles` `Styles` vs `Style`); FileMaker reads only the integer, so a wrong one silently builds a different window. Driven by the catalog's `bitmaskGroup` data |
+| S016 | An enum the catalog marks `unknownValueBlanks` (Loop `FlushType`, the `DataSourceType` of Read from Data File and Write to Data File) holds one of its `enumValues`, matched exactly in XML; FileMaker draws any other value, and a missing `absentValueBlanks` element, as a blank menu, and copying that step crashes FileMaker. In HR, a token that names no choice |
 
 ### N — Naming & Conventions
 
@@ -93,6 +95,8 @@ Cross-references against CONTEXT.json or index files. These are **tier 2** rules
 | R007 | Table occurrence name is recognized in context |
 | R008 | CONTEXT.json is older than a configurable threshold (default: 60 minutes) |
 | R009 | Reserved for scope mismatch detection (stub) |
+| R010 | A reference the catalog marks `refuseUnknownName` (Truncate Table's base table) names an object the file has; error when the solution index lacks the name, since FileMaker would paste it as `<Current Table>` and the step would empty the current layout's table |
+| R011 | Such a name could not be checked: only CONTEXT.json's tables, or none, are known (warning; emitted by R010) |
 
 ### B — Best Practices
 
@@ -112,10 +116,10 @@ Calculation expression analysis. Tier 1 rules check syntax offline. Tier 3 rules
 
 | ID | What It Checks |
 |----|----------------|
-| C001 | Unclosed string literal (odd number of `"` in calculation) |
+| C001 | Unclosed string literal (odd number of `"` in calculation). In HR, C001–C003 read only the tokens the step catalog places in a calculation param (`hr_calcs.py`), never a label or option such as `Amount (bytes): 10` or `Unicode (UTF-8)` |
 | C002 | Unbalanced parentheses |
 | C003 | Function name not in built-in FM function list. Custom functions can be added via config (`extra_known_functions`) |
-| C004 | **Tier 3 only.** Calculation fails when evaluated by the live FM engine via AGFMEvaluation over OData |
+| C004 | **Tier 3 only.** Calculation fails when evaluated by the live FM engine via AGFMEvaluation over OData. In HR only the tokens the step catalog places in a calculation param are evaluated (`hr_calcs.py`), never a labeled option such as `Table: “Clients”`; a bare token whose param cannot be told is not evaluated |
 | C005 | **Tier 3 only.** Reserved for non-fatal evaluation issues (stub) |
 | C006 | HTML/XML entities (`&gt;`, `&lt;`, `&amp;`, `&ge;`, `&le;`) in calculation expressions — these must be literal operators inside CDATA blocks |
 
@@ -128,7 +132,7 @@ FMLint operates in three progressive tiers based on what data is available:
 | Tier | When Available | What It Adds |
 |------|---------------|--------------|
 | **1 — Offline** | Always | All S, N, D, B, and C001–C003 rules. Needs only the step catalog. |
-| **2 — Context** | CONTEXT.json or index files present | Adds R001–R009 (reference validation against the solution) |
+| **2 — Context** | CONTEXT.json or index files present | Adds R001–R011 (reference validation against the solution) |
 | **3 — Live FM** | OData configured + FM Server reachable | Adds C004–C005 (calculation evaluation against the live FM engine) |
 
 The tier is auto-detected. Override with `--tier N` on the CLI.
@@ -490,6 +494,7 @@ agent/fmlint/
   config.py             Config file loading and merging
   catalog.py            Step catalog lazy loader
   context.py            CONTEXT.json + index file loader
+  hr_calcs.py           The calculations of an HR step line, read from the step catalog
   fmlint.config.json    Built-in default configuration
   pyproject.toml        For standalone pip installation
   formats/
@@ -498,10 +503,10 @@ agent/fmlint/
     hr_parser.py        Human-readable script parser
   rules/
     __init__.py          Imports all rule modules
-    structure.py         S001–S011
+    structure.py         S001–S011, S015–S016
     naming.py            N001–N007
     documentation.py     D001–D003
-    references.py        R001–R009
+    references.py        R001–R011
     best_practices.py    B001–B005
     calculations.py      C001–C003
     live_eval.py         C004–C005

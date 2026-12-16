@@ -22,11 +22,18 @@
  */
 
 import type { StepCatalogEntry } from './catalog-types';
+// A cycle (catalog-emit imports this module); the function is only called after
+// both modules have loaded.
+import { layoutTokenReadsAs } from './catalog-emit';
 import {
   hrSep,
   isCalcBackslash,
-  isCalcQuote,
+  isCalcCloseBracket,
+  isCalcCloseParen,
   isCalcEscape,
+  isCalcOpenBracket,
+  isCalcOpenParen,
+  isCalcQuote,
   quoteCalcLiteral,
   readsAsQuotedLiteralText,
   skipCalcLiteral,
@@ -165,16 +172,23 @@ function joinWithComma(items: string[]): string {
 // literals (calc-literal.ts), so a quoted value is written as one: an embedded
 // `"` is doubled, any other delimiter (`“ ” „ ‟ ＂`) and any backslash form
 // (`\ ＼ ﹨`) that would otherwise escape the next character, or the closing
-// quote, are backslash-escaped. A value needs quoting when it carries a top-level
-// comma, any of the six delimiters, or leading/trailing whitespace (Execute SQL's tab
-// `FieldDelimiter`). `calc` children are never quoted: a well-formed calculation
-// is already literal/paren-nested.
+// quote, are backslash-escaped. A value needs quoting when it carries a character
+// some splitter reading it back treats as structure: a comma; a `;`, the step's
+// own parameter separator, which a path list from FileMaker's Specify XML and XSL
+// Options dialog holds (`file:a.xml;$b`); any parenthesis, bracket or brace form,
+// whose depth the splitters count, so an unbalanced one (`file:a(1.xml`) would
+// glue the rest of the step onto the value; any of the six delimiters; or
+// leading/trailing whitespace (Execute SQL's tab `FieldDelimiter`). `calc`
+// children are never quoted: a well-formed calculation is already
+// literal/paren-nested.
 function needsGroupQuote(v: string): boolean {
   if (!v) return false;
   const ws = ' \t\n\r';
   if (ws.includes(v[0]) || ws.includes(v[v.length - 1])) return true;
-  if (v.includes(',')) return true;
-  for (const c of v) if (isCalcQuote(c)) return true;
+  for (const c of v) {
+    if (',;{}'.includes(c) || isCalcQuote(c)) return true;
+    if (isCalcOpenParen(c) || isCalcCloseParen(c) || isCalcOpenBracket(c) || isCalcCloseBracket(c)) return true;
+  }
   return false;
 }
 
@@ -299,7 +313,7 @@ export interface GrammarEntry {
  * and additionally covers Open/Commit Transaction blocks via the same rule.
  */
 export function blockIndent(name: string): { closeBefore: boolean; openAfter: boolean } {
-  const role = grammarRegistry.get(name)?.blockRole ?? null;
+  const role = getGrammarEntry(name)?.blockRole ?? null;
   return {
     closeBefore: role === 'close' || role === 'middle',
     openAfter: role === 'open' || role === 'middle',
@@ -308,14 +322,16 @@ export function blockIndent(name: string): { closeBefore: boolean; openAfter: bo
 
 /**
  * The param-key rule (matches the reference converter and Python `param_key`): a
- * `namedCalc` param keys off its `wrapperElement`; any other param off its
- * `xmlElement`.
+ * `namedCalc` param, or a wrapped `fieldOrVariable` target (Print PDF's
+ * `UsePrintOptionsFrom` / `SavePrintOptionsTo`, both `<Field>`), keys off its
+ * `wrapperElement`; any other param off its `xmlElement`.
  */
 export function paramKey(p: GrammarParam): string {
   const gf = groupFieldsOf(p);
   // An attrGroup display projection shares its group's xmlElement.
   if (gf.length > 0) return p.xmlElement + '#' + gf[0];
-  if (p.type === 'namedCalc' && p.wrapperElement) return p.wrapperElement;
+  if ((p.type === 'namedCalc' || p.type === 'fieldOrVariable') && p.wrapperElement)
+    return p.wrapperElement;
   return p.xmlElement;
 }
 
@@ -454,16 +470,43 @@ function buildEntry(entry: StepCatalogEntry): GrammarEntry {
 // hr-to-xml.ts). xmlToHr reads step rules from here.
 // ---------------------------------------------------------------------------
 const grammarRegistry = new Map<string, GrammarEntry>();
+/** stepNameKey → the registered entry's real name. */
+const grammarKeys = new Map<string, string>();
 
-/** Build grammar entries from the catalog and register them (idempotent per call). */
+/**
+ * The key two spellings of one step name share: edge whitespace trimmed, ASCII
+ * letters lowered. FileMaker has changed a step name's casing between releases
+ * (step 147 is `Set Field By Name` on 19.6-26.0 and `Set Field by Name` on 26.1),
+ * and a few catalog names carry significant trailing whitespace the HR parser trims.
+ */
+export function stepNameKey(name: string): string {
+  return name.trim().replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
+/**
+ * Build grammar entries from the catalog and register them (idempotent per call).
+ * Throws when two names share a stepNameKey: the step a spelling reaches must not
+ * depend on catalog order.
+ */
 export function initGrammar(catalog: StepCatalogEntry[]): void {
   for (const entry of catalog) {
+    const key = stepNameKey(entry.name);
+    const other = grammarKeys.get(key);
+    if (other !== undefined && other !== entry.name) {
+      throw new Error(
+        `step names "${other}" and "${entry.name}" differ only in letter case or edge whitespace`);
+    }
     grammarRegistry.set(entry.name, buildEntry(entry));
+    grammarKeys.set(key, entry.name);
   }
 }
 
+/** The entry for `name`, else for the catalog name sharing its stepNameKey. */
 export function getGrammarEntry(name: string): GrammarEntry | undefined {
-  return grammarRegistry.get(name);
+  const exact = grammarRegistry.get(name);
+  if (exact) return exact;
+  const real = grammarKeys.get(stepNameKey(name));
+  return real === undefined ? undefined : grammarRegistry.get(real);
 }
 
 /**
@@ -473,7 +516,7 @@ export function getGrammarEntry(name: string): GrammarEntry | undefined {
  * HR→XML emit path and control-flow hand-coders write the same real id FM does.
  */
 export function resolveStepId(name: string): number {
-  return grammarRegistry.get(name)?.id ?? 0;
+  return getGrammarEntry(name)?.id ?? 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -589,18 +632,24 @@ function keptWhileOff(entry: GrammarEntry, step: Element, param: GrammarParam): 
 }
 
 /**
- * `<hrLabel>: Off` for an `hrOffKeepsGated` gate that is off while a companion
- * it gates holds a non-default value (Import Records' `Specify import order:
- * Off`); otherwise nothing, and the state is derived.
+ * The explicit state an `hrOffKeepsGated` gate prints, or '' when HR -> XML
+ * derives the stored one from its companions (on exactly when one has a token):
+ * `<hrLabel>: Off` when off while a companion holds a non-default value (Import
+ * Records' `Specify import order: Off`), `<hrLabel>: On` when on while no
+ * companion prints a token (Sort Records with Restore on and no sort order,
+ * which FileMaker runs as no sort; Restore off re-sorts by the last sort order).
  */
-function offKeptToken(entry: GrammarEntry, step: Element, gate: GrammarParam): string {
+function gateStateToken(entry: GrammarEntry, step: Element, gate: GrammarParam): string {
   const key = paramKey(gate);
   const gated = entry.params.filter(
     (q) => q.visibleWhen !== null && q.visibleWhen.param === key && q.visibleWhen.values.length > 0,
   );
   if (gated.length === 0 || !gate.hrLabel) return '';
   const v = readGateRawValue(entry, step, gate) || (gate.defaultValue || '');
-  if (gated[0].visibleWhen!.values.includes(v)) return '';
+  if (gated[0].visibleWhen!.values.includes(v)) {
+    if (gated.some((q) => computeParamHr(entry, step, q) !== '')) return '';
+    return gate.hrLabel + ': On';
+  }
   if (!gated.some((q) => keptWhileOff(entry, step, q))) return '';
   return gate.hrLabel + ': Off';
 }
@@ -858,17 +907,82 @@ function renderRepeatGroupPositional(container: Element, param: GrammarParam): s
 }
 
 /**
- * The HR suffix of a fieldList entry: each `fieldFixedAttrs` attribute that
- * declares `hrEntrySuffix` and differs from its default, as `<suffix><value>`
- * after the entry's value (Import Records `Invoices::Date=Import:2`).
+ * The boolean option a `fieldFixedAttrs` `defaultWhenTrue` names:
+ * `<group param key>/<field key>`, an `attr` field of a sibling attrGroup. Null
+ * when the path does not resolve (the attribute then keeps its plain
+ * `defaultValue`). Mirrors Python `resolve_bool_option`.
  */
-export function fieldEntrySuffix(param: GrammarParam, fieldNode: Element): string {
+export function resolveBoolOption(
+  entry: GrammarEntry,
+  path: string,
+): { owner: GrammarParam; field: Record<string, unknown> } | null {
+  const segs = String(path ?? '').split('/').filter((s) => s);
+  if (segs.length !== 2) return null;
+  const owner = entry.params.find(
+    (q) => q.type === 'attrGroup' && groupFieldsOf(q).length === 0 && paramKey(q) === segs[0],
+  );
+  if (!owner) return null;
+  const field = ((owner.raw.fields as Record<string, unknown>[]) ?? []).find(
+    (f) => f.kind === 'attr' && ciEquals(String(f.key ?? ''), segs[1]),
+  );
+  return field ? { owner, field } : null;
+}
+
+/**
+ * The default of a `fieldFixedAttrs` attribute in one step: its
+ * `defaultWhenTrueValue` while the option `defaultWhenTrue` names is True, else
+ * its `defaultValue`. `optionValue` is the option as the step states it, null or
+ * '' when it states none (the option's own default). Mirrors Python
+ * `field_fixed_default`.
+ */
+export function fieldFixedDefault(
+  ff: Record<string, unknown>,
+  entry: GrammarEntry | null,
+  optionValue: string | null,
+): string {
+  const plain = (ff.defaultValue as string) ?? '';
+  if (!entry || !ff.defaultWhenTrue) return plain;
+  const src = resolveBoolOption(entry, String(ff.defaultWhenTrue));
+  if (!src) return plain;
+  const v = (optionValue ?? '').trim() || String(src.field.defaultValue ?? '');
+  return v.toLowerCase() === 'true' ? ((ff.defaultWhenTrueValue as string) ?? '') : plain;
+}
+
+function fieldFixedDefaultXml(
+  ff: Record<string, unknown>,
+  entry: GrammarEntry | null,
+  step: Element | null,
+): string {
+  const src = entry ? resolveBoolOption(entry, String(ff.defaultWhenTrue ?? '')) : null;
+  let v: string | null = null;
+  if (src && step) {
+    const scope = src.owner.parentElement ? findChild(step, src.owner.parentElement) : step;
+    const g = findChild(scope, src.owner.xmlElement);
+    if (g) v = g.getAttribute(String(src.field.xmlAttr ?? ''));
+  }
+  return fieldFixedDefault(ff, entry, v);
+}
+
+/**
+ * The HR suffix of a fieldList entry: each `fieldFixedAttrs` attribute that
+ * declares `hrEntrySuffix` and differs from its default in this step, as
+ * `<suffix><value>` after the entry's value. Import Records' FieldOptions
+ * defaults to 2 while the step's AutoEnter is True (`defaultWhenTrue`), so
+ * `Invoices::Name=Import:0` there and `Invoices::Date=Import:2` with AutoEnter
+ * False.
+ */
+export function fieldEntrySuffix(
+  param: GrammarParam,
+  fieldNode: Element,
+  entry: GrammarEntry,
+  step: Element,
+): string {
   let out = '';
   for (const ff of (param.raw.fieldFixedAttrs as Record<string, unknown>[] | undefined) ?? []) {
     const sep = (ff.hrEntrySuffix as string) ?? '';
     if (!sep) continue;
     const v = fieldNode.getAttribute((ff.xmlAttr as string) ?? '');
-    if (v !== null && v !== ((ff.defaultValue as string) ?? '')) out += sep + v;
+    if (v !== null && v !== fieldFixedDefaultXml(ff, entry, step)) out += sep + v;
   }
   return out;
 }
@@ -896,7 +1010,12 @@ export function splitFieldEntrySuffix(
   return { value: value.trim(), found };
 }
 
-function renderFieldList(container: Element, param: GrammarParam): string {
+function renderFieldList(
+  container: Element,
+  param: GrammarParam,
+  entry: GrammarEntry,
+  step: Element,
+): string {
   const entryEl = (param.raw.entryElement as string) ?? '';
   const entryAttr = (param.raw.entryAttr as string) ?? '';
   const fieldWrapper = (param.raw.fieldWrapper as string) ?? '';
@@ -913,7 +1032,7 @@ function renderFieldList(container: Element, param: GrammarParam): string {
       const attrNode = !entryEl ? fieldNode : entryNode;
       if (attrNode !== null) value = attrNode.getAttribute(entryAttr) ?? '';
     }
-    const suffix = fieldEntrySuffix(param, fieldNode);
+    const suffix = fieldEntrySuffix(param, fieldNode, entry, step);
     if (entryAttr || suffix) token += '=' + value + suffix;
     tokens.push(token);
   };
@@ -968,7 +1087,10 @@ function bitmaskMaskForFlags(param: GrammarParam, labels: string[]): number {
 export function computeParamHr(entry: GrammarEntry, step: Element, param: GrammarParam): string {
   let val = '';
   let base = !param.parentElement ? step : descendPath(step, param.parentElement, entry.elementAliases);
-  if (base === null) base = step; // a missing wrapper reads nothing; keep base usable
+  // A missing wrapper reads nothing. Never fall back to the step: a step-level
+  // element of the same name belongs to another param (Perform Semantic Find's
+  // target <Field> beside a nested LLMSemanticFind/SaveResult <Field>).
+  if (base === null) base = step.ownerDocument.createElement(param.parentElement!.split('/').pop()!);
   const [isElemAttr, g11Elem, g11Attr] = splitElementAttr(param.xmlElement);
   const label = param.hrLabel || '';
   const ptype = param.type;
@@ -1036,7 +1158,10 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
     }
     if (groupNode !== null) {
       // A field a visible display projection prints as its own token is left
-      // out of the body; one whose projection is hidden stays.
+      // out of the body; one whose projection is hidden, or prints nothing (a
+      // flagStyle projection at its default), stays: the emitter derives a
+      // hidden gate from the projection's token, so a token that is not there
+      // cannot carry the field back.
       const shown = new Set<string>();
       for (const q of entry.params) {
         const gf = groupFieldsOf(q);
@@ -1044,7 +1169,8 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
             || (q.parentElement || '') !== (param.parentElement || '')) continue;
         // With an hrOffKeepsGated gate a projection prints its field whenever it
         // is not the default, which the emitter writes back.
-        if (paramVisible(entry, step, q) || offKeptGate(entry, q) !== null) gf.forEach((k) => shown.add(k));
+        if ((paramVisible(entry, step, q) || offKeptGate(entry, q) !== null)
+            && computeParamHr(entry, step, q) !== '') gf.forEach((k) => shown.add(k));
       }
       const fields = ((param.raw.fields as Record<string, unknown>[]) ?? [])
         .filter((f) => !shown.has(f.key as string));
@@ -1057,20 +1183,36 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
     if (g !== null && styles.length > 0) {
       const xmlStyle = g.getAttribute((param.raw.bitmaskStyleAttr as string) ?? '') ?? '';
       const st = bitmaskStyleByXml(param, xmlStyle) ?? styles[0];
+      // FileMaker reads only the integer, so a toggle the element leaves out
+      // reads as the integer's bit (a step FileMaker inserts fresh writes no
+      // Toolbars, MenuBar or DimParentWindow), or as the style's default when
+      // there is no numeric integer.
+      const raw = (g.getAttribute((param.raw.bitmaskValueAttr as string) ?? '') ?? '').trim();
+      const unstated = /^[0-9]+$/.test(raw)
+        ? Number(raw)
+        : bitmaskMaskForFlags(param, (st.defaultFlags as string[]) ?? []);
       let chrome = 0;
       for (const f of (param.raw.bitmaskFlags as Record<string, unknown>[]) ?? []) {
-        const yn = g.getAttribute((f.xmlAttr as string) ?? '') ?? 'No';
-        if (ciEquals(yn, 'Yes')) chrome |= (f.bit as number) ?? 0;
+        const bit = (f.bit as number) ?? 0;
+        const yn = g.getAttribute((f.xmlAttr as string) ?? '');
+        if (yn !== null ? ciEquals(yn, 'Yes') : (unstated & bit) !== 0) chrome |= bit;
       }
       chrome &= bitmaskMaskForFlags(param, (st.legalFlags as string[]) ?? []);
+      const defaults = bitmaskMaskForFlags(param, (st.defaultFlags as string[]) ?? []);
       const parts: string[] = [];
-      if (label) parts.push(label + ': ' + ((st.hrToken as string) ?? ''));
-      if (chrome !== bitmaskMaskForFlags(param, (st.defaultFlags as string[]) ?? [])) {
-        const lst = ((param.raw.bitmaskFlags as Record<string, unknown>[]) ?? [])
-          .filter((f) => chrome & ((f.bit as number) ?? 0))
-          .map((f) => (f.hrLabel as string) ?? '');
-        const controlsLabel = (param.raw.hrControlsLabel as string) ?? '';
-        parts.push(controlsLabel + ': ' + (lst.length > 0 ? lst.join(', ') : 'None'));
+      // hrOmitAtDefault: a step whose line never draws the style (Go to Related
+      // Record) prints nothing while it is the first style at its default chrome,
+      // which HR -> XML with no token writes back.
+      const atDefault = st === styles[0] && chrome === defaults;
+      if (!(param.raw.hrOmitAtDefault === true && atDefault)) {
+        if (label) parts.push(label + ': ' + ((st.hrToken as string) ?? ''));
+        if (chrome !== defaults) {
+          const lst = ((param.raw.bitmaskFlags as Record<string, unknown>[]) ?? [])
+            .filter((f) => chrome & ((f.bit as number) ?? 0))
+            .map((f) => (f.hrLabel as string) ?? '');
+          const controlsLabel = (param.raw.hrControlsLabel as string) ?? '';
+          parts.push(controlsLabel + ': ' + (lst.length > 0 ? lst.join(', ') : 'None'));
+        }
       }
       val = parts.join(' ; ');
     }
@@ -1090,7 +1232,7 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
   } else if (ptype === 'fieldList') {
     const container = findChild(base, param.xmlElement);
     if (container !== null) {
-      const inner = renderFieldList(container, param);
+      const inner = renderFieldList(container, param, entry, step);
       if (inner) val = !label ? inner : label + ': ' + inner;
     }
   } else if (ptype === 'namedCalc') {
@@ -1147,14 +1289,19 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
   } else if (ptype === 'fieldOrVariable') {
     // A typed same-element child (typeAttr/typeValue) is located by its
     // discriminator attribute rather than by position, so two typed <Field>
-    // siblings under one wrapper never read each other's node.
+    // siblings under one wrapper never read each other's node. A wrapped target
+    // (wrapperElement) sits in an element of its own (Print PDF's
+    // <PrintSettings><UsePrintOptionsFrom><Field>) and is read only there.
+    const scope = param.wrapperElement ? findChild(base, param.wrapperElement) : base;
     const typeAttr = (param.raw.typeAttr as string) ?? '';
-    let fieldNode: Element | null;
-    if (typeAttr) {
-      fieldNode = findChildByAttr(base, 'Field', typeAttr, (param.raw.typeValue as string) ?? '');
+    let fieldNode: Element | null = null;
+    if (scope === null) {
+      // The wrapper is absent: no target.
+    } else if (typeAttr) {
+      fieldNode = findChildByAttr(scope, 'Field', typeAttr, (param.raw.typeValue as string) ?? '');
     } else {
-      fieldNode = findChild(base, param.xmlElement);
-      if (fieldNode === null) fieldNode = findChild(base, 'Field');
+      fieldNode = findChild(scope, param.xmlElement);
+      if (fieldNode === null) fieldNode = findChild(scope, 'Field');
     }
     if (fieldNode !== null) {
       const table = fieldNode.getAttribute('table') ?? '';
@@ -1232,8 +1379,15 @@ export function computeParamHr(entry: GrammarEntry, step: Element, param: Gramma
       if (ciEquals(dest, 'OriginalLayout')) val = 'original layout';
       // FileMaker's own spelling, angle-bracketed (measured 26.0.1).
       else if (ciEquals(dest, 'CurrentLayout')) val = '<Current Layout>';
-      // FileMaker prints the calculation bare, with no keyword.
-      else if (ciEquals(dest, 'LayoutNameByCalc')) val = childText(layoutNode, 'Calculation');
+      // FileMaker prints the calculation bare, with no keyword, and so do we,
+      // except where the bare text would read back as another destination: a
+      // quoted literal ("Invoices Details") or a field reference reads as the
+      // named layout, a quoted "$var" as the variable. There the `by name:`
+      // keyword keeps the destination.
+      else if (ciEquals(dest, 'LayoutNameByCalc')) {
+        const calc = childText(layoutNode, 'Calculation');
+        val = layoutTokenReadsAs(calc, 'LayoutNameByCalc', calc) ? calc : 'by name: ' + calc;
+      }
       // Deliberately NOT FileMaker's spelling: FM renders this exactly like
       // LayoutNameByCalc, so mirroring it would collapse the two destinations.
       else if (ciEquals(dest, 'LayoutNumberByCalc')) val = 'by number: ' + childText(layoutNode, 'Calculation');
@@ -1322,6 +1476,29 @@ function emptyHoldsSlot(entry: GrammarEntry, param: GrammarParam): boolean {
 }
 
 /**
+ * An optional field (a `field` param with `omitWhenEmpty`): FileMaker keeps the
+ * step with no <Field> and draws no field token for it (`Set Field [ 1 ]`), so
+ * the token in its slot may be the next param's.
+ */
+export function shapeDiscriminatedField(param: GrammarParam): boolean {
+  return param.type === 'field' && param.omitWhenEmpty === true;
+}
+
+/**
+ * Whether `token` has the shape of a field reference: FileMaker always draws a
+ * field qualified (`Table::Field`, `Table::Field[2]`, `Table::<Field Missing>`)
+ * or as the `<Table Missing>` sentinel. A quoted string, a `$variable`, a number
+ * or an expression is a calculation or a path.
+ */
+export function readsAsFieldToken(token: string): boolean {
+  const t = token.trim();
+  if (t.length >= 2 && t.startsWith('<') && t.endsWith('>')) return true;
+  if (!t || t.startsWith('$')) return false;
+  for (const bad of ['"', '\u201c', '&', '(', '\u00b6']) if (t.includes(bad)) return false;
+  return t.includes('::');
+}
+
+/**
  * An enum that declares its vocabulary (`enumValues`): the only kind the positional
  * pass checks a token against, so a token naming one of its values identifies it.
  * Port of ClosedVocabEnum.
@@ -1338,6 +1515,8 @@ interface HrToken {
   holdsSlot: boolean;
   /** A closed-vocabulary enum's value (closedVocabEnum). */
   closedVocab?: boolean;
+  /** An optional field: the parser tells its token by shape (shapeDiscriminatedField). */
+  fieldShape?: boolean;
 }
 
 function paramToken(entry: GrammarEntry, param: GrammarParam, val: string): HrToken {
@@ -1346,7 +1525,13 @@ function paramToken(entry: GrammarEntry, param: GrammarParam, val: string): HrTo
     const label = param.hrLabel || '';
     positional = !label || !val.toLowerCase().startsWith((label + ':').toLowerCase());
   }
-  return { text: val, positional, holdsSlot: emptyHoldsSlot(entry, param), closedVocab: closedVocabEnum(param) };
+  return {
+    text: val,
+    positional,
+    holdsSlot: emptyHoldsSlot(entry, param),
+    closedVocab: closedVocabEnum(param),
+    fieldShape: shapeDiscriminatedField(param),
+  };
 }
 
 /** A governing discriminator's HR tokens. Port of RenderDiscriminatorGroupTokens. */
@@ -1585,10 +1770,15 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
   if (mirrored !== null) return renderStepHr(entry, mirrored);
   const parts: string[] = [];
   const fmEmpty = new Set<number>(); // indexes of hrEmptySlotWith empty slots
-  let pendingEmpty = 0;
+  // Pending empty slots, each true for an optional field's slot.
+  let pendingEmpty: boolean[] = [];
+  const flushPending = (): void => {
+    for (let i = 0; i < pendingEmpty.length; i++) parts.push('');
+    pendingEmpty = [];
+  };
   const add = (tok: HrToken): void => {
     if (!tok.text) {
-      if (tok.holdsSlot) pendingEmpty++;
+      if (tok.holdsSlot) pendingEmpty.push(tok.fieldShape === true);
       return;
     }
     if (tok.positional) {
@@ -1596,8 +1786,12 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
       // free params left out ahead of it (the missing-slot rule in
       // matchParamValues), so those empty slots are not written, as on
       // FileMaker's line (Save a Copy as `[ copy of current file ; … ]`).
-      if (tok.closedVocab) pendingEmpty = 0;
-      for (; pendingEmpty > 0; pendingEmpty--) parts.push('');
+      if (tok.closedVocab) pendingEmpty = [];
+      // An absent optional field draws no slot, as on FileMaker's line
+      // (`Set Field [ 1 ]`): the parser leaves the field out for a token without
+      // a field's shape. A token that reads as a field keeps the slot.
+      if (!readsAsFieldToken(tok.text)) pendingEmpty = pendingEmpty.filter((shape) => !shape);
+      flushPending();
     }
     parts.push(tok.text);
   };
@@ -1605,8 +1799,8 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
     const param = entry.params[pi];
     if (param.hrHidden) {
       if (param.raw.hrOffKeepsGated === true && param.type === 'boolean') {
-        const off = offKeptToken(entry, step, param);
-        if (off) add(paramToken(entry, param, off));
+        const state = gateStateToken(entry, step, param);
+        if (state) add(paramToken(entry, param, state));
       }
       continue;
     }
@@ -1620,7 +1814,7 @@ export function renderStepHr(entry: GrammarEntry, step: Element): string {
         // FileMaker draws this param's empty slot, even last, when the sibling it
         // stands for is present (Export Records with no path but a <Profile>:
         // `Create folders: On ; ]`).
-        for (; pendingEmpty > 0; pendingEmpty--) parts.push('');
+        flushPending();
         fmEmpty.add(parts.length);
         parts.push('');
         continue;

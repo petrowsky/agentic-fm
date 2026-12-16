@@ -44,7 +44,7 @@ All values are 4-character codes (classic Mac file type convention). Shorter nam
 |---|---|---|
 | `FieldDelimiter` | `"&#9;"` (tab), `","` (comma), `";"` (semicolon) | Field separator character |
 | `IsPredefined` | `"-1"` (custom/default), `"1"` (predefined format) | Whether format is a predefined type |
-| `FieldNameRow` | `"-1"` (no field names), `"0"` (first row has field names) | User-togglable for TABS, COMS, XLS, XLSX. Always `"0"` for MRGE, DBF. Always `"-1"` for FMPR, default. |
+| `FieldNameRow` | `"-1"` (no field names), `"0"` (first row has field names), `"n"` (row n+1 has field names) | The 0-based index of the source row that holds the field names. On import FileMaker skips that row and every row before it, with no error: `"1"` skips the first two rows, so a header row is `"0"`, never `"1"` (Import Records, FileMaker Pro 26.0.3). User-togglable for TABS, COMS, XLS, XLSX. Always `"0"` for MRGE, DBF. Always `"-1"` for FMPR, default. |
 | `FileName` | file path string | Only for XLS/XLSX types |
 | `WorksheetName` | sheet name string | Only for XLS/XLSX types |
 | `SelectedSheet` | sheet index (e.g. `"0"`) | Only for XLS/XLSX types |

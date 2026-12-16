@@ -113,6 +113,12 @@ const HIDDEN_LABELS = entries
   .filter((p) => (p as unknown as Record<string, unknown>).fmLineHidden && p.hrLabel)
   .map((p) => `${p.hrLabel}:`);
 
+const exportParams = entries.find((e) => e.name === 'Export Records')!.params as unknown as Record<string, unknown>[];
+const OFF_LABELS = exportParams.filter((p) => p.hrOffKeepsGated).map((p) => `${p.hrLabel}: Off`);
+const OFF_VALUES = exportParams
+  .filter((p) => (p.visibleWhen as { param?: string } | undefined)?.param === 'Restore')
+  .flatMap((p) => Object.values((p.hrEnumValues as Record<string, string> | undefined) ?? {}));
+
 const tokens = (line: string): string[] =>
   line.slice(line.indexOf('[') + 1, line.lastIndexOf(']')).split(' ;').map((t) => t.trim());
 
@@ -126,19 +132,22 @@ describe('Export Records / Save Records as Excel / PDF attrGroup HR', () => {
   });
 
   it.each(CASES)('our line round-trips the whole step ($id)', (c) => {
-    // Lossy by design, as on FileMaker's line: Export Records' character set with
-    // Restore off, and the PDF file options with Save to: Target. FileMaker adds
-    // FileName / WorksheetName / SelectedSheet to an XLSX Profile on its own.
+    // Lossy by design, as on FileMaker's line: the PDF file options with Save to:
+    // Target. Export Records keeps its options with Restore off (hrOffKeepsGated).
+    // FileMaker writes an XLSX Profile's FileName and WorksheetName as "", which
+    // HR->XML leaves out and FileMaker writes back on paste (excel-profile-hr.test.ts).
     if (c.id === 'pdf-target-all' || c.id === 'exp-XLSX') return;
-    const skip = new Set<string>();
-    if (c.step === 'Export Records' && probe(stepOf(c.xml), 'Restore', 'state') === 'False') skip.add('ExportOptions');
     const line = xmlToHr(snippet(c.xml));
-    expect(canon(stepOf(hrToXml(line).xml), skip), line).toBe(canon(stepOf(c.xml), skip));
+    expect(canon(stepOf(hrToXml(line).xml), new Set()), line).toBe(canon(stepOf(c.xml), new Set()));
   });
 
   it.each(CASES)("our line is FileMaker's plus labeled hidden content ($id)", (c) => {
     if (LINE_QUIRKS.has(c.id)) return;
-    const kept = tokens(xmlToHr(snippet(c.xml))).filter((t) => !HIDDEN_LABELS.some((h) => t.startsWith(h)));
+    let kept = tokens(xmlToHr(snippet(c.xml))).filter((t) => !HIDDEN_LABELS.some((h) => t.startsWith(h)));
+    // With an hrOffKeepsGated gate off (Export Records' Restore) the converter
+    // also prints `<hrLabel>: Off` and the gated values FileMaker does not draw.
+    if (c.step === 'Export Records' && probe(stepOf(c.xml), 'Restore', 'state') === 'False')
+      kept = kept.filter((t) => !OFF_LABELS.includes(t) && !OFF_VALUES.includes(t));
     expect(kept).toEqual(tokens(c.fmLine));
   });
 

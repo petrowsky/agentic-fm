@@ -1,0 +1,53 @@
+{
+ "provenance": "FileMaker Pro 26.0.3 on macOS. Each `hr` line was converted to XML, all of them pasted into one script and copied back once: `xml` is the step FileMaker stored, `fmLine` the line it draws. A step FileMaker inserts new holds <Query type=\"1\"/> and <Records type=\"1\"/> and no <Condition>; FileMaker draws `Query by:`, `Record set:` and `Cosine similarity condition:` with no choice for any other value, the empty one and Condition 0 included.",
+ "cases": [
+  {
+   "case": "no condition, the menus written",
+   "hr": "Perform Semantic Find [ Target field: <Table Missing> ; Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: Current found set ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"\" id=\"0\" name=\"\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Records type=\"2\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: Current found set ; Target field: <Table Missing> ; Save result: ]"
+  },
+  {
+   "case": "bare step",
+   "hr": "Perform Semantic Find",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><LLMSemanticFind><Query type=\"1\"></Query><Records type=\"1\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name:    ; Embedding Model:    ; Text:    ; Record set: All records ; Save result: ]"
+  },
+  {
+   "case": "greater than",
+   "hr": "Perform Semantic Find [ Query by: Natural language ; Text: \"t\" ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><LLMSemanticFind><Query type=\"1\"></Query><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Condition type=\"1\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name:    ; Embedding Model:    ; Text: \"t\" ; Record set: All records ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ; Save result: ]"
+  },
+  {
+   "case": "less than",
+   "hr": "Perform Semantic Find [ Query by: Natural language ; Text: \"t\" ; Record set: All records ; Cosine similarity condition: less than ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><LLMSemanticFind><Query type=\"1\"></Query><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Condition type=\"2\"></Condition><Records type=\"1\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name:    ; Embedding Model:    ; Text: \"t\" ; Record set: All records ; Cosine similarity condition: less than ; Cosine similarity value:    ; Save result: ]"
+  },
+  {
+   "case": "equal to, vector data",
+   "hr": "Perform Semantic Find [ Query by: Vector data ; Vector: $v ; Cosine similarity condition: equal to ; Cosine similarity value: 1 ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><LLMSemanticFind><Query type=\"2\"></Query><File><Calculation><![CDATA[$v]]></Calculation></File><Condition type=\"3\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[1]]></Calculation></Threshold><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Vector data ; Vector: $v ; Record set: All records ; Cosine similarity condition: equal to ; Cosine similarity value: 1 ; Save result: ]"
+  },
+  {
+   "case": "greater than or equal to, image",
+   "hr": "Perform Semantic Find [ Query by: Image ; Image: Invoices::Description ; Record set: Current found set ; Cosine similarity condition: greater than or equal to ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><LLMSemanticFind><Query type=\"3\"></Query><Image><Calculation><![CDATA[Invoices::Description]]></Calculation></Image><Condition type=\"4\"></Condition><Records type=\"2\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Image ; Account Name:    ; Embedding Model:    ; Image: Invoices::Description ; Record set: Current found set ; Cosine similarity condition: greater than or equal to ; Cosine similarity value:    ; Save result: ]"
+  },
+  {
+   "case": "less than or equal to, no query by",
+   "hr": "Perform Semantic Find [ Text: \"t\" ; Return count: 3 ; Cosine similarity condition: less than or equal to ; Save result: $r ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Text></Text><LLMSemanticFind><Query type=\"1\"></Query><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Count><Calculation><![CDATA[3]]></Calculation></Count><Condition type=\"5\"></Condition><Records type=\"1\"></Records><SaveResult><Field>$r</Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name:    ; Embedding Model:    ; Text: \"t\" ; Record set: All records ; Return count: 3 ; Cosine similarity condition: less than or equal to ; Cosine similarity value:    ; Save result: $r ]"
+  },
+  {
+   "case": "no condition, save result",
+   "hr": "Perform Semantic Find [ Query by: Natural language ; Text: \"t\" ; Return count: 3 ; Save result: $r ]",
+   "xml": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Text></Text><LLMSemanticFind><Query type=\"1\"></Query><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Count><Calculation><![CDATA[3]]></Calculation></Count><Records type=\"1\"></Records><SaveResult><Field>$r</Field></SaveResult></LLMSemanticFind></Step>",
+   "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name:    ; Embedding Model:    ; Text: \"t\" ; Record set: All records ; Return count: 3 ; Save result: $r ]"
+  }
+ ]
+}

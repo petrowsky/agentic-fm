@@ -1,0 +1,112 @@
+{
+  "provenance": "FileMaker Pro 26.1.1 (macOS), 2026-12-07: each step pasted into a script, copied back (xml), the line FileMaker drew (fmLine), the converter's line (hr), and FileMaker's Save a Copy as XML of the Scripts catalog (saxml; UUID, OwnerID, DDRREF, hash and index removed). Replace Field Contents keeps every <SerialNumbers> attribute in every With mode and Restore state and drops increment / InitialValue while UseEntryOptions is True; FileMaker draws none of them. Perform RAG Action keeps <RAGSpaceTokensPerTextChunk> and its calculation under Add Data and draws `Tokens per Text Chunk: <calc>` while the flag is True; it drops both under Send Prompt and Remove Data. hrDrops / saxmlDrops name what a case's converter line or export does not carry (Elem = the top-level element, Elem@attr one attribute), each with its reason.",
+  "cases": [
+    {
+      "case": "R1-sn-restore",
+      "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><With value=\"SerialNumbers\"></With><SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"True\" increment=\"2\" InitialValue=\"5\" UseEntryOptions=\"False\"></SerialNumbers><Field table=\"Invoices\" id=\"0\" name=\"\"></Field></Step>",
+      "fmLine": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ]",
+      "hr": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ; Serial number options: PerformAutoEnter=True, UpdateEntryOptions=True, increment=2, InitialValue=5, UseEntryOptions=False ]",
+      "hrDrops": [
+        "Restore"
+      ],
+      "hrDropsWhy": "FileMaker draws Restore True with PerformAutoEnter True as it draws Restore False, so no line carries it"
+    },
+    {
+      "case": "R2-sn-norestore",
+      "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><With value=\"SerialNumbers\"></With><SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"True\" increment=\"2\" InitialValue=\"5\" UseEntryOptions=\"False\"></SerialNumbers><Field table=\"Invoices\" id=\"0\" name=\"\"></Field></Step>",
+      "fmLine": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ]",
+      "hr": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ; Serial number options: PerformAutoEnter=True, UpdateEntryOptions=True, increment=2, InitialValue=5, UseEntryOptions=False ]"
+    },
+    {
+      "case": "R3-sn-skipae-useentry",
+      "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><With value=\"SerialNumbers\"></With><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"False\" UseEntryOptions=\"True\"></SerialNumbers><Field table=\"Invoices\" id=\"0\" name=\"\"></Field></Step>",
+      "fmLine": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ; Skip auto-enter options ]",
+      "hr": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ; Serial number options: UpdateEntryOptions=False, UseEntryOptions=True ; Skip auto-enter options ]",
+      "hrDrops": [
+        "SerialNumbers@increment",
+        "SerialNumbers@InitialValue"
+      ],
+      "hrDropsWhy": "FileMaker drops increment and InitialValue on paste while UseEntryOptions is True; HR->XML writes their defaults"
+    },
+    {
+      "case": "R4-sn-skipae-custom",
+      "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><With value=\"SerialNumbers\"></With><SerialNumbers PerformAutoEnter=\"False\" UpdateEntryOptions=\"True\" increment=\"4\" InitialValue=\"9\" UseEntryOptions=\"False\"></SerialNumbers><Field table=\"Invoices\" id=\"0\" name=\"\"></Field></Step>",
+      "fmLine": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ; Skip auto-enter options ]",
+      "hr": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; Serial numbers ; Serial number options: UpdateEntryOptions=True, increment=4, InitialValue=9, UseEntryOptions=False ; Skip auto-enter options ]"
+    },
+    {
+      "case": "R5-calc-restore",
+      "xml": "<Step enable=\"True\" id=\"91\" name=\"Replace Field Contents\"><NoInteract state=\"True\"></NoInteract><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"True\"></Restore><With value=\"Calculation\"></With><Calculation><![CDATA[\"x\"]]></Calculation><SerialNumbers PerformAutoEnter=\"True\" UpdateEntryOptions=\"True\" increment=\"2\" InitialValue=\"5\" UseEntryOptions=\"False\"></SerialNumbers><Field table=\"Invoices\" id=\"0\" name=\"\"></Field></Step>",
+      "fmLine": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; \"x\" ]",
+      "hr": "Replace Field Contents [ With dialog: Off ; Invoices::<Field Missing> ; \"x\" ]",
+      "hrDrops": [
+        "Restore",
+        "SerialNumbers"
+      ],
+      "hrDropsWhy": "the serial number options print only under Serial numbers, the mode that uses them; Restore as in R1"
+    },
+    {
+      "case": "G1-add-true-tok",
+      "xml": "<Step enable=\"True\" id=\"219\" name=\"Perform RAG Action\"><DetectVertical state=\"False\"></DetectVertical><RAGSpaceTokensPerTextChunk state=\"True\"></RAGSpaceTokensPerTextChunk><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RAGSpace><RAGAccountName><Calculation><![CDATA[\"acct\"]]></Calculation></RAGAccountName><SpaceID><Calculation><![CDATA[\"space\"]]></Calculation></SpaceID><RAGSpaceAction>Add</RAGSpaceAction><DataSource>FromText</DataSource><InputText><Calculation><![CDATA[\"txt\"]]></Calculation></InputText><RAGSpaceTokensPerTextChunk><Calculation><![CDATA[500]]></Calculation></RAGSpaceTokensPerTextChunk></RAGSpace></Step>",
+      "fmLine": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Add Data ; RAG Data: From Text ; \"txt\" ; Tokens per Text Chunk: 500 ]",
+      "hr": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Add Data ; RAG Data: From Text ; \"txt\" ; Tokens per Text Chunk: 500 ]",
+      "saxml": "<Step id=\"219\" name=\"Perform RAG Action\" enable=\"True\"><Options>278528</Options><ParameterValues membercount=\"6\"><Parameter type=\"RAGTokensPerTextChunk\"><Calculation datatype=\"2\" position=\"14\"><Calculation><Text><![CDATA[500]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGInputText\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"txt\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGDataSource\"><List name=\"From Text\" value=\"1\"></List></Parameter><Parameter type=\"RAGAction\"><List name=\"Add Data\" value=\"1\"></List></Parameter><Parameter type=\"RAGSpaceID\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"space\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "G2-add-true-notok",
+      "xml": "<Step enable=\"True\" id=\"219\" name=\"Perform RAG Action\"><DetectVertical state=\"False\"></DetectVertical><RAGSpaceTokensPerTextChunk state=\"True\"></RAGSpaceTokensPerTextChunk><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RAGSpace><RAGAccountName><Calculation><![CDATA[\"acct\"]]></Calculation></RAGAccountName><SpaceID><Calculation><![CDATA[\"space\"]]></Calculation></SpaceID><RAGSpaceAction>Add</RAGSpaceAction><DataSource>FromText</DataSource><InputText><Calculation><![CDATA[\"txt\"]]></Calculation></InputText></RAGSpace></Step>",
+      "fmLine": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Add Data ; RAG Data: From Text ; \"txt\" ; Tokens per Text Chunk:    ]",
+      "hr": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Add Data ; RAG Data: From Text ; \"txt\" ]",
+      "saxml": "<Step id=\"219\" name=\"Perform RAG Action\" enable=\"True\"><Options>278528</Options><ParameterValues membercount=\"5\"><Parameter type=\"RAGInputText\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"txt\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGDataSource\"><List name=\"From Text\" value=\"1\"></List></Parameter><Parameter type=\"RAGAction\"><List name=\"Add Data\" value=\"1\"></List></Parameter><Parameter type=\"RAGSpaceID\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"space\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+      "hrDrops": [
+        "RAGSpaceTokensPerTextChunk"
+      ],
+      "hrDropsWhy": "the flag shows only through the Tokens per Text Chunk token, which an empty calculation does not print",
+      "saxmlDrops": [
+        "RAGSpaceTokensPerTextChunk"
+      ],
+      "saxmlDropsWhy": "the export carries the flag only in <Options>"
+    },
+    {
+      "case": "G3-add-false-tok",
+      "xml": "<Step enable=\"True\" id=\"219\" name=\"Perform RAG Action\"><DetectVertical state=\"False\"></DetectVertical><RAGSpaceTokensPerTextChunk state=\"False\"></RAGSpaceTokensPerTextChunk><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RAGSpace><RAGAccountName><Calculation><![CDATA[\"acct\"]]></Calculation></RAGAccountName><SpaceID><Calculation><![CDATA[\"space\"]]></Calculation></SpaceID><RAGSpaceAction>Add</RAGSpaceAction><DataSource>FromText</DataSource><InputText><Calculation><![CDATA[\"txt\"]]></Calculation></InputText></RAGSpace></Step>",
+      "fmLine": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Add Data ; RAG Data: From Text ; \"txt\" ]",
+      "hr": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Add Data ; RAG Data: From Text ; \"txt\" ]",
+      "saxml": "<Step id=\"219\" name=\"Perform RAG Action\" enable=\"True\"><Options>16384</Options><ParameterValues membercount=\"5\"><Parameter type=\"RAGInputText\"><Calculation datatype=\"1\" position=\"4\"><Calculation><Text><![CDATA[\"txt\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGDataSource\"><List name=\"From Text\" value=\"1\"></List></Parameter><Parameter type=\"RAGAction\"><List name=\"Add Data\" value=\"1\"></List></Parameter><Parameter type=\"RAGSpaceID\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"space\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>"
+    },
+    {
+      "case": "G4-prompt-true-tok",
+      "xml": "<Step enable=\"True\" id=\"219\" name=\"Perform RAG Action\"><Stream state=\"True\"></Stream><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RAGSpace><RAGAccountName><Calculation><![CDATA[\"acct\"]]></Calculation></RAGAccountName><SpaceID><Calculation><![CDATA[\"space\"]]></Calculation></SpaceID><RAGSpaceAction>Prompt</RAGSpaceAction><PromptMessage><Calculation><![CDATA[\"p\"]]></Calculation></PromptMessage><AIAccountName><Calculation><![CDATA[\"ai\"]]></Calculation></AIAccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model></RAGSpace></Step>",
+      "fmLine": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Send Prompt ; Prompt: \"p\" ; AI Account Name: \"ai\" ; Model: \"m\" ; Stream: On ]",
+      "hr": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Send Prompt ; Prompt: \"p\" ; AI Account Name: \"ai\" ; Model: \"m\" ; Stream: On ]",
+      "saxml": "<Step id=\"219\" name=\"Perform RAG Action\" enable=\"True\"><Options>282624</Options><ParameterValues membercount=\"7\"><Parameter type=\"Boolean\"><Boolean type=\"Stream\" id=\"4096\" value=\"True\"></Boolean></Parameter><Parameter type=\"RAGModel\"><Calculation datatype=\"1\" position=\"8\"><Calculation><Text><![CDATA[\"m\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAIAccountName\"><Calculation datatype=\"1\" position=\"9\"><Calculation><Text><![CDATA[\"ai\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"LLMMessage\"><Calculation datatype=\"1\" position=\"6\"><Calculation><Text><![CDATA[\"p\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAction\"><List name=\"Send Prompt\" value=\"3\"></List></Parameter><Parameter type=\"RAGSpaceID\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"space\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+      "hrDrops": [
+        "DetectVertical",
+        "RAGSpaceTokensPerTextChunk"
+      ],
+      "hrDropsWhy": "FileMaker drops both on paste under Send Prompt; HR->XML writes them False",
+      "saxmlDrops": [
+        "DetectVertical",
+        "RAGSpaceTokensPerTextChunk"
+      ],
+      "saxmlDropsWhy": "FileMaker drops both on paste under Send Prompt; the reader writes them False"
+    },
+    {
+      "case": "G5-remove-true-tok",
+      "xml": "<Step enable=\"True\" id=\"219\" name=\"Perform RAG Action\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><RAGSpace><RAGAccountName><Calculation><![CDATA[\"acct\"]]></Calculation></RAGAccountName><SpaceID><Calculation><![CDATA[\"space\"]]></Calculation></SpaceID><RAGSpaceAction>Remove</RAGSpaceAction></RAGSpace></Step>",
+      "fmLine": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Remove Data ]",
+      "hr": "Perform RAG Action [ RAG Account Name: \"acct\" ; Space ID: \"space\" ; Action: Remove Data ]",
+      "saxml": "<Step id=\"219\" name=\"Perform RAG Action\" enable=\"True\"><Options>278528</Options><ParameterValues membercount=\"3\"><Parameter type=\"RAGAction\"><List name=\"Remove Data\" value=\"2\"></List></Parameter><Parameter type=\"RAGSpaceID\"><Calculation datatype=\"1\" position=\"2\"><Calculation><Text><![CDATA[\"space\"]]></Text></Calculation></Calculation></Parameter><Parameter type=\"RAGAccountName\"><Calculation datatype=\"1\" position=\"1\"><Calculation><Text><![CDATA[\"acct\"]]></Text></Calculation></Calculation></Parameter></ParameterValues></Step>",
+      "hrDrops": [
+        "DetectVertical",
+        "RAGSpaceTokensPerTextChunk"
+      ],
+      "hrDropsWhy": "FileMaker drops both on paste under Remove Data; HR->XML writes them False",
+      "saxmlDrops": [
+        "DetectVertical",
+        "RAGSpaceTokensPerTextChunk"
+      ],
+      "saxmlDropsWhy": "FileMaker drops both on paste under Remove Data; the reader writes them False"
+    }
+  ]
+}

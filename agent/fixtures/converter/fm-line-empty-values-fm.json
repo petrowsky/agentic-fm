@@ -1,0 +1,89 @@
+{
+  "_doc": [
+    "FileMaker's own lines for steps holding an empty value, as FileMaker Pro 26.0.3 writes and draws them (macOS, Invoice Solution Sandbox, 2026-11-17 to 2026-11-20).",
+    "cases: 'fm' is FileMaker's copy of the step, 'fmLine' the line FileMaker drew for it. FileMaker draws an empty value as a placeholder (Perform Script's '<unknown>' and 'Specified: From list', 'Object Name: <Active Object>', 'Destination file: <unknown>'), an empty field reference as its label alone ('Messages:', 'Save result:'), Perform Semantic Find's condition 0 as 'Cosine similarity condition:', and a by-name script as 'Specified: By name' followed by its calculation.",
+    "PJS-, PS-, PSOS-, GRM-, PSF- and SCX- cases were pasted as converted steps, M20-PS-name as a hand-built by-name step, then copied back. PJS-obj, GRM-abs and M20-PSF- cases hold values, for contrast. Re-checked 2026-11-21: the lines of the other PJS-, PS-, PSOS-, GRM- and M20-PS(OS)- cases and SCX-nopath, converted by every HR -> XML reader, pasted and copied back, gave FileMaker's own copy. A PSF- step with condition 0 is not copied back: FileMaker crashes copying it."
+  ],
+  "cases": [
+    {
+      "id": "PJS-empty",
+      "fm": "<Step enable=\"True\" id=\"175\" name=\"Perform JavaScript in Web Viewer\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+      "fmLine": "Perform JavaScript in Web Viewer [ Object Name: <Active Object> ]"
+    },
+    {
+      "id": "PJS-fn",
+      "fm": "<Step enable=\"True\" id=\"175\" name=\"Perform JavaScript in Web Viewer\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><FunctionName><Calculation><![CDATA[\"f\"]]></Calculation></FunctionName><Parameters Count=\"0\"></Parameters></Step>",
+      "fmLine": "Perform JavaScript in Web Viewer [ Object Name: <Active Object> ; Function Name: \"f\" ]"
+    },
+    {
+      "id": "PJS-obj",
+      "fm": "<Step enable=\"True\" id=\"175\" name=\"Perform JavaScript in Web Viewer\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><ObjectName><Calculation><![CDATA[\"o\"]]></Calculation></ObjectName><Parameters Count=\"0\"></Parameters></Step>",
+      "fmLine": "Perform JavaScript in Web Viewer [ Object Name: \"o\" ]"
+    },
+    {
+      "id": "PS-empty",
+      "fm": "<Step enable=\"True\" id=\"1\" name=\"Perform Script\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+      "fmLine": "Perform Script [ <unknown> ; Specified: From list ; Parameter:    ]"
+    },
+    {
+      "id": "PSOS-empty",
+      "fm": "<Step enable=\"True\" id=\"164\" name=\"Perform Script on Server\"><WaitForCompletion state=\"True\"></WaitForCompletion><DisableStepCollapsed state=\"False\"></DisableStepCollapsed></Step>",
+      "fmLine": "Perform Script on Server [ <unknown> ; Specified: From list ; Parameter:    ; Wait for completion: On ]"
+    },
+    {
+      "id": "GRM-abs",
+      "fm": "<Step enable=\"True\" id=\"220\" name=\"Generate Response from Model\"><Option state=\"False\"></Option><SelectAll state=\"False\"></SelectAll><Stream state=\"False\"></Stream><Set state=\"True\"></Set><LinkAvail state=\"False\"></LinkAvail><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><UniversalPathList type=\"Embedded\"></UniversalPathList><Text></Text><Field>$r</Field><LLMRequestWithTools><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><UserPrompt><Calculation><![CDATA[\"p\"]]></Calculation></UserPrompt></LLMRequestWithTools></Step>",
+      "fmLine": "Generate Response from Model [ Account Name: \"a\" ; Model: \"m\" ; User Prompt: \"p\" ; Agentic mode ; Response: $r ]"
+    },
+    {
+      "id": "GRM-empty",
+      "fm": "<Step enable=\"True\" id=\"220\" name=\"Generate Response from Model\"><Option state=\"False\"></Option><SelectAll state=\"False\"></SelectAll><Stream state=\"False\"></Stream><Set state=\"True\"></Set><LinkAvail state=\"False\"></LinkAvail><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Restore state=\"False\"></Restore><UniversalPathList type=\"Embedded\"></UniversalPathList><Text></Text><Field>$r</Field><LLMRequestWithTools><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><Model><Calculation><![CDATA[\"m\"]]></Calculation></Model><UserPrompt><Calculation><![CDATA[\"p\"]]></Calculation></UserPrompt><Field type=\"Messages\" table=\"\" id=\"0\" name=\"\"></Field><Field type=\"ToolCalls\" table=\"\" id=\"0\" name=\"\"></Field></LLMRequestWithTools></Step>",
+      "fmLine": "Generate Response from Model [ Account Name: \"a\" ; Model: \"m\" ; User Prompt: \"p\" ; Agentic mode ; Response: $r ; Tool Calls from Model: ; Messages: ]"
+    },
+    {
+      "id": "PSF-empty",
+      "fm": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Count><Calculation><![CDATA[1]]></Calculation></Count><Condition type=\"0\"></Condition><Records type=\"1\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+      "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 1 ; Cosine similarity condition: ; Cosine similarity value:    ; Save result: ]"
+    },
+    {
+      "id": "PSF-wrap",
+      "fm": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Count><Calculation><![CDATA[1]]></Calculation></Count><Condition type=\"0\"></Condition><Records type=\"1\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+      "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 1 ; Cosine similarity condition: ; Cosine similarity value:    ; Save result: ]"
+    },
+    {
+      "id": "M20-PS-name",
+      "fm": "<Step enable=\"True\" id=\"1\" name=\"Perform Script\"><Calculated><Calculation><![CDATA[\"Sand\" & \"box\"]]></Calculation></Calculated><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation></Step>",
+      "fmLine": "Perform Script [ Specified: By name ; \"Sand\" & \"box\" ; Parameter: 1 ]"
+    },
+    {
+      "id": "M20-PSOS-off",
+      "fm": "<Step enable=\"True\" id=\"164\" name=\"Perform Script on Server\"><WaitForCompletion state=\"False\"></WaitForCompletion><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[\"Sandbox\"]]></Calculation></Step>",
+      "fmLine": "Perform Script on Server [ <unknown> ; Specified: From list ; Parameter: \"Sandbox\" ; Wait for completion: Off ]"
+    },
+    {
+      "id": "M20-PSOS-name",
+      "fm": "<Step enable=\"True\" id=\"164\" name=\"Perform Script on Server\"><Calculated><Calculation><![CDATA[\"Sand\" & \"box\"]]></Calculation></Calculated><WaitForCompletion state=\"True\"></WaitForCompletion><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[1]]></Calculation></Step>",
+      "fmLine": "Perform Script on Server [ Specified: By name ; \"Sand\" & \"box\" ; Parameter: 1 ; Wait for completion: On ]"
+    },
+    {
+      "id": "M20-PSF-cond",
+      "fm": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Count><Calculation><![CDATA[5]]></Calculation></Count><Condition type=\"1\"></Condition><Records type=\"2\"></Records><Threshold><Calculation><![CDATA[.5]]></Calculation></Threshold><SaveResult><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field></SaveResult></LLMSemanticFind></Step>",
+      "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: Current found set ; Target field: Invoices::Description ; Return count: 5 ; Cosine similarity condition: greater than ; Cosine similarity value: .5 ; Save result: Invoices::Description ]"
+    },
+    {
+      "id": "M20-PSF-condonly",
+      "fm": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"1\"></Query><AccountName><Calculation><![CDATA[\"a\"]]></Calculation></AccountName><LLMEmbeddingModel><Calculation><![CDATA[\"m\"]]></Calculation></LLMEmbeddingModel><Text><Calculation><![CDATA[\"t\"]]></Calculation></Text><Count><Calculation><![CDATA[1]]></Calculation></Count><Condition type=\"5\"></Condition><Records type=\"1\"></Records><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+      "fmLine": "Perform Semantic Find [ Query by: Natural language ; Account Name: \"a\" ; Embedding Model: \"m\" ; Text: \"t\" ; Record set: All records ; Target field: Invoices::Description ; Return count: 1 ; Cosine similarity condition: less than or equal to ; Cosine similarity value:    ; Save result: ]"
+    },
+    {
+      "id": "M20-PSF-vec",
+      "fm": "<Step enable=\"True\" id=\"218\" name=\"Perform Semantic Find\"><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><UniversalPathList type=\"Embedded\"></UniversalPathList><Field table=\"Invoices\" id=\"31\" name=\"Description\"></Field><LLMSemanticFind><Query type=\"2\"></Query><File><Calculation><![CDATA[$v]]></Calculation></File><Count><Calculation><![CDATA[3]]></Calculation></Count><Condition type=\"3\"></Condition><Records type=\"1\"></Records><Threshold><Calculation><![CDATA[1]]></Calculation></Threshold><SaveResult><Field table=\"\" id=\"0\" name=\"\"></Field></SaveResult></LLMSemanticFind></Step>",
+      "fmLine": "Perform Semantic Find [ Query by: Vector data ; Vector: $v ; Record set: All records ; Target field: Invoices::Description ; Return count: 3 ; Cosine similarity condition: equal to ; Cosine similarity value: 1 ; Save result: ]"
+    },
+    {
+      "id": "SCX-nopath",
+      "fm": "<Step enable=\"True\" id=\"3\" name=\"Save a Copy as XML\"><Option state=\"True\"></Option><OutputEntireBinaryData state=\"False\"></OutputEntireBinaryData><SpecifyJSONOptions state=\"False\"></SpecifyJSONOptions><DisableStepCollapsed state=\"False\"></DisableStepCollapsed><Calculation><![CDATA[Get ( WindowName )]]></Calculation><SaXML><JSONOptions><Calculation><![CDATA[JSONSetElement ( \"{}\" ;\r  [ \"catalogs_included\" ; JSONMakeArray (\r  \"PersistentStoreCatalog\r  BaseDirectoryCatalog\r  FileAccessCatalog\r  ExternalDataSourceCatalog\r  BaseTableCatalog\r  TableOccurrenceCatalog\r  CustomFunctionsCatalog\r  ValueListCatalog\r  FieldCatalog\r  RelationshipCatalog\r  CustomMenuCatalog\r  CustomMenuSetCatalog\r  ScriptCatalog\r  ThemeCatalog\r  LayoutCatalog\r  LibraryCatalog\r  PrivilegeSetsCatalog\r  ExtendedPrivilegesCatalog\r  AccountsCatalog\r  Metadata\"\r  ; \" \" ; JSONString ) ; JSONArray ] ;\r  [ \"include_details\" ; False ; JSONBoolean ] ;\r  [ \"split_catalogs\" ; False ; JSONBoolean ] ;\r  [ \"standalone_binarydata\" ; False ; JSONBoolean ]\r)]]></Calculation></JSONOptions></SaXML></Step>",
+      "fmLine": "Save a Copy as XML [ Window name: Get ( WindowName ) ; Destination file: <unknown> ; Include details for analysis tools ]"
+    }
+  ]
+}

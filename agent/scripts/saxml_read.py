@@ -9,7 +9,7 @@ grammar (``catalog_emit.convert_step_with_catalog``) serves both HR→XML and Sa
 
     SaXML <Step>  ──[read_saxml_step]──▶  (disabled, values[], resolver)
                                               │
-                                    [convert_step_with_catalog]  →  fmxmlsnippet <Step>
+                [convert_step_with_catalog(saxml_emit_entry(entry), …)]  →  fmxmlsnippet <Step>
 
 Unlike the fmxmlsnippet↔HR directions, the SaXML direction has **no reference
 converter** (the reference covers only fmxmlsnippet↔HR), so this reader is verified by
@@ -27,6 +27,7 @@ sanctioned exception), not here.
 
 from __future__ import annotations
 
+import copy
 import xml.etree.ElementTree as ET
 
 from calc_literal import decode_whole_calc_literal, hr_sep, quote_calc_literal
@@ -105,7 +106,9 @@ def _seed_resolver(step_el: ET.Element) -> SeededResolver:
         except ValueError:
             fid = 0
         r.add_field(table, fid, fr.get("name", ""))
-    for sr in step_el.iter("ScriptReference"):
+    # Every script reference, whatever its element: the callback script of Perform
+    # Script on Server with Callback exports as <CallbackScriptReference>.
+    for sr in (el for el in step_el.iter() if el.tag.endswith("ScriptReference")):
         try:
             sid = int(sr.get("id", "0"))
         except ValueError:
@@ -182,6 +185,13 @@ def _calc_text(container: ET.Element | None) -> str:
 # ---------------------------------------------------------------------------
 def _params(step_el: ET.Element) -> list[ET.Element]:
     return step_el.findall("ParameterValues/Parameter")
+
+
+def _pv_children(step_el: ET.Element) -> list[ET.Element]:
+    """Every element directly under ``<ParameterValues>``: the ``<Parameter>``s and the
+    values FileMaker exports beside them (see ``_SAXML_ENUM_ATTRS``)."""
+    pv = step_el.find("ParameterValues")
+    return list(pv) if pv is not None else []
 
 
 def _field_ref_token(fr: ET.Element) -> str:
@@ -314,18 +324,26 @@ def _bool_type(sp: ET.Element) -> str:
 # Object`` keeps its object name under ``Object/Name`` and its repetition under
 # ``Object/repetition``, while a param with a parent to itself is just its type.
 #
-# Two catalog params MAY share one address (``Set Field By Name`` exports both of its
+# Two catalog params MAY share one address (``Set Field by Name`` exports both of its
 # calcs as ``<Parameter type="Calculation">``); they then claim that address's calcs
 # in document order, which is catalog order for every case measured.
 #
-# The names are DATA, not a rule — 88 of the 114 below differ from the param's
+# The names are DATA, not a rule — 92 of the 119 below differ from the param's
 # fmxmlsnippet element name, and no prefix rule relates them (``LLMInstruction`` →
 # ``Instructions``, ``LLMSlidingWindowCount`` → ``SlidingWindowMessageCount``,
 # ``Name`` → ``AccountName``). Every entry was measured, not inferred: each calc was
 # pinned to a distinguishable literal in a script built for the purpose, exported
-# from FileMaker Pro 26.0.1 on macOS, and read back to see which <Parameter> carried
-# it. Extend it the same way — a guessed address is worse than no address, because it
-# looks authoritative. A step absent here still reads positionally.
+# from FileMaker Pro 26.0.1 on macOS (Configure AI Account and Perform RAG Action's
+# Tokens per Text Chunk from 26.1.1), and read back to see which <Parameter>
+# carried it. Extend it the same way — a guessed address is worse than no address,
+# because it looks authoritative. A step absent here still reads positionally.
+#
+# A script parameter is exported inside the step's script reference
+# (``<Parameter type="ScriptReference"><ScriptReference><repetition><Calculation>``;
+# Install OnTimer Script, Configure Local Notification, Configure Region Monitor
+# Script; FileMaker Pro 26.1.1). Reading it does not consume that <Parameter>: the
+# reference itself is the Script param's value. With no script FileMaker exports no
+# reference and so no parameter.
 _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
     "AVPlayer Play": {
         "Repetition":       "Source",
@@ -347,7 +365,13 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "OldPassword": "Old",
         "NewPassword": "New",
     },
+    "Configure AI Account": {
+        "AccountName":  "LLMAccountName",
+        "Endpoint":     "LLMEndpoint",
+        "AccessAPIKey": "LLMAPIKey",
+    },
     "Configure Local Notification": {
+        "Calculation":             "ScriptReference/ScriptReference/repetition",
         "Name":                    "Name",
         "Delay":                   "Delay",
         "Title":                   "Title",
@@ -372,6 +396,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "TemplateName":          "TemplateName",
         "SQLPrompt":             "SQLPrompt",
         "NaturalLanguagePrompt": "NaturalLanguagePrompt",
+        "RAGPrompt":             "RAGPrompt",
     },
     "Configure RAG Account ": {
         "RAGAccountName": "RAGAccountName",
@@ -379,6 +404,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccessAPIKey":   "RAGAPIKey",
     },
     "Configure Region Monitor Script": {
+        "Calculation":   "ScriptReference/ScriptReference/repetition",
         "RangeName":     "Name",
         "ProximityUUID": "UUID",
         "MajorID":       "Major",
@@ -409,6 +435,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccountName": "LLMEmbeddingAccountName",
         "Model":       "LLMEmbeddingModel",
         "InputText":   "LLMEmbeddingInputText",
+        "Parameters":  "LLMParameters",
     },
     "Insert Embedding in Found Set": {
         "AccountName": "LLMEmbeddingAccountName",
@@ -429,11 +456,16 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "Calculation": "URL",
         "CURLOptions": "Calculation",
     },
+    "Install OnTimer Script": {
+        "Interval":    "Calculation",
+        "Calculation": "ScriptReference/ScriptReference/repetition",
+    },
     "Perform Find by Natural Language": {
         "AccountName":   "LLMAccountName",
         "Model":         "LLMModel",
         "PromptMessage": "LLMMessage",
         "Parameters":    "LLMParameters",
+        "TemplateName":  "TemplateName",
     },
     "Perform Find/Replace": {
         "FindCalc":    "find",
@@ -448,6 +480,7 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "Model":          "RAGModel",
         "TemplateName":   "TemplateName",
         "Parameters":     "RAGPromptParameters",
+        "RAGSpaceTokensPerTextChunk": "RAGTokensPerTextChunk",
     },
     "Perform SQL Query by Natural Language": {
         "AccountName":   "LLMAccountName",
@@ -481,6 +514,10 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "AccountName": "Name",
         "Password":    "Password",
     },
+    "Replace Field Contents by Name": {
+        "TargetName":  "Calculation",
+        "Calculation": "replace/List",
+    },
     "Revert Transaction": {
         "Condition":    "Condition",
         "ErrorCode":    "ErrorCode",
@@ -495,13 +532,18 @@ _SAXML_CALC_PARAMS: dict[str, dict[str, str]] = {
         "Calculation": "id",
         "position":    "position",
     },
-    "Set Field By Name": {
+    "Set Field by Name": {
         "TargetName": "Calculation",
         "Result":     "Calculation",
     },
     "Set Selection": {
         "StartPosition": "Select/Start",
         "EndPosition":   "Select/End",
+    },
+    "Set Variable by Name": {
+        "Name":       "Variable/Name",
+        "Value":      "Variable/value",
+        "Repetition": "Variable/repetition",
     },
     "Set Web Viewer": {
         "ObjectName": "Calculation",
@@ -640,12 +682,13 @@ _SAXML_ENUM_LABELS: dict[str, dict[str, dict[str, str]]] = {
         # calc — which is what its SaXML list is named, at value="1".
         "Query": {"Text": "1"},
     },
+    # Both read through the replace <List value> (_SAXML_ENUM_ATTRS): the list's name
+    # cannot tell None from Current contents, both exported as "Current contents".
     "Replace Field Contents": {
-        "With": {
-            "Current contents":              "CurrentContents",
-            "Replace with serial numbers: ": "SerialNumbers",
-            "Replace with calculation: ":    "Calculation",
-        },
+        "With": {"0": "None", "1": "CurrentContents", "2": "SerialNumbers", "3": "Calculation"},
+    },
+    "Replace Field Contents by Name": {
+        "With": {"0": "None", "1": "CurrentContents", "2": "SerialNumbers", "3": "Calculation"},
     },
     "Set Web Viewer": {
         "Action": {
@@ -678,7 +721,88 @@ _SAXML_FLAG_BOOLEANS: dict[str, dict[str, str]] = {
     "Replace Field Contents": {
         "SerialNumbers#PerformAutoEnter": "Skip auto-enter options",
     },
+    "Replace Field Contents by Name": {
+        "SerialNumbers#PerformAutoEnter": "Skip auto-enter options",
+    },
 }
+
+
+# ---------------------------------------------------------------------------
+# Enums FileMaker exports as an element attribute
+# ---------------------------------------------------------------------------
+# An enum whose SaXML is neither a ``<List>`` nor a ``<Parameter>``, but an attribute of
+# an element FileMaker writes beside the parameters, directly under
+# ``<ParameterValues>``. Each address uses the ``_SAXML_ATTR_GROUP_FIELDS`` syntax,
+# rooted at those elements (a ``<Parameter>`` by its type, any other element by its
+# tag). The attribute is the value FileMaker writes; a label is reversed as for a
+# ``<List>``. An export without the element is a changed shape and refuses the step,
+# rather than showing the catalog default as the step's value.
+#
+# ``Read from Data File`` / ``Write to Data File``: ``Read as`` / ``Write as`` is a bare
+# ``<Encoding type="1|2|3" name="UTF-16|UTF-8|Bytes"/>``, ``type`` being
+# ``DataSourceType``'s value (FileMaker Pro 26.0.3, every value).
+#
+# ``Replace Field Contents`` and ``Replace Field Contents by Name``: With is the
+# replace ``<List value>``, 0-3 for None, Current contents, Serial numbers,
+# Calculation (FileMaker Pro 26.1.1, every value), reversed through
+# ``_SAXML_ENUM_LABELS``. The list's name is "Current contents" for None too.
+_SAXML_ENUM_ATTRS: dict[str, dict[str, str]] = {
+    "Read from Data File": {"DataSourceType": "Encoding@type"},
+    "Replace Field Contents": {"With": "replace/List@value"},
+    "Replace Field Contents by Name": {"With": "replace/List@value"},
+    "Write to Data File": {"DataSourceType": "Encoding@type"},
+}
+
+
+# ---------------------------------------------------------------------------
+# Field targets FileMaker nests in a wrapper <Parameter>
+# ---------------------------------------------------------------------------
+# A field / fieldOrVariable param whose target is not a top-level ``<Parameter
+# type="Target">`` but sits under a wrapper. The address (the ``_SAXML_CALC_PARAMS``
+# syntax) reaches the ``<Variable>`` or ``<FieldReference>``. A step listed here reads
+# its targets only by address.
+#
+# ``Print PDF``'s source container is ``<Parameter type="Source"><Parameter
+# type="Target">``, beside the same shape under ``UsePrintOptionsFrom`` /
+# ``SavePrintOptionsTo``, its print-options targets; a positional read would take
+# the wrong one. With a path stored FileMaker exports no ``Source`` at all, although
+# its clipboard copy keeps the container (FileMaker Pro 26.0.3).
+_SAXML_FIELD_ADDRESSES: dict[str, dict[str, str]] = {
+    "Print PDF": {
+        "Field": "Source/Target",
+        "SavePrintOptionsTo": "SavePrintOptionsTo/Target",
+        "UsePrintOptionsFrom": "UsePrintOptionsFrom/Target",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Values no catalog param carries
+# ---------------------------------------------------------------------------
+# SaXML ``<Parameter type>``s holding a value the catalog has no param for. A step that
+# exports one is refused, so the caller shows FileMaker's own text for it, rather than
+# dropping the value from the step.
+#
+# ``Go to List of Records``: its new-window style, name and bounds are three
+# ``<Parameter type="WindowReference">``s, exported only with New window on, and
+# nothing else in the export marks New window (FileMaker Pro 26.0.3).
+_SAXML_UNCARRIED_PARAMS: dict[str, frozenset[str]] = {
+    "Go to List of Records": frozenset({"WindowReference"}),
+}
+
+
+def _addressed_target(
+    sparams: list[ET.Element], consumed: list[bool], address: str
+) -> str:
+    """The token of the first ``<Variable>`` / ``<FieldReference>`` at ``address`` whose
+    top-level param is unconsumed (that param is consumed); '' when there is none."""
+    for tag in ("Variable", "FieldReference"):
+        for i, node in _addressed_nodes(sparams, address, tag):
+            if consumed[i]:
+                continue
+            consumed[i] = True
+            return _target_token(node)
+    return ""
 
 
 def _take_labeled_boolean(
@@ -716,9 +840,9 @@ def _take_labeled_boolean(
 
 
 # ---------------------------------------------------------------------------
-# Fields of a hidden attrGroup FileMaker still exports
+# Fields of an attrGroup FileMaker exports field by field
 # ---------------------------------------------------------------------------
-# step -> hrHidden attrGroup xmlElement -> group field key -> SaXML attribute
+# step -> attrGroup xmlElement -> group field key -> SaXML attribute
 # address. An address is ``/``-separated element steps from a top-level
 # ``<Parameter>`` (named by its type, as ``_saxml_seg`` reads it) down direct
 # children, each ``Tag`` or ``Tag[label]`` (label = the element's ``name`` or
@@ -740,7 +864,67 @@ _SAXML_ATTR_GROUP_FIELDS: dict[str, dict[str, dict[str, str]]] = {
             "increment": "replace/List/List[Entry option values]/increment@value",
         },
     },
+    "Replace Field Contents by Name": {
+        "SerialNumbers": {
+            "UseEntryOptions": "replace/List/List[Entry option values]@value",
+            "UpdateEntryOptions": "replace/List/Boolean[Update Entry Options]@value",
+            "InitialValue": "replace/List/List[Entry option values]/Initial@value",
+            "increment": "replace/List/List[Entry option values]/increment@value",
+        },
+    },
 }
+
+
+# ---------------------------------------------------------------------------
+# attrGroup fields the export does not carry
+# ---------------------------------------------------------------------------
+# A field FileMaker keeps in a hidden ``attrGroup`` but writes nowhere in its Save a
+# Copy as XML export. ``saxml_emit_entry`` makes it optional for the emit, so the
+# converted step holds no attribute for it unless a flag the export does carry sets
+# it (``Skip auto-enter options`` below): the step's text never shows the catalog
+# default as a value the export did not hold.
+#
+# ``Replace Field Contents`` (and by Name)'s ``<SerialNumbers PerformAutoEnter>``
+# (FileMaker Pro 26.1.1, every With mode and Restore state): the export carries it
+# only through ``Skip auto-enter options`` (``_SAXML_FLAG_BOOLEANS``), True exactly
+# for Restore True with PerformAutoEnter False. Restore is bit 0x02000000 of
+# ``<Options>``, and with Restore False the exports of PerformAutoEnter True and
+# False are identical.
+_SAXML_UNREAD_GROUP_FIELDS: dict[str, dict[str, frozenset[str]]] = {
+    "Replace Field Contents": {"SerialNumbers": frozenset({"PerformAutoEnter"})},
+    "Replace Field Contents by Name": {"SerialNumbers": frozenset({"PerformAutoEnter"})},
+}
+
+
+def saxml_emit_entry(entry: CatalogEntry) -> CatalogEntry:
+    """The catalog entry a step read by ``read_saxml_step`` is emitted through.
+
+    ``entry`` itself, or, for a step with fields in ``_SAXML_UNREAD_GROUP_FIELDS``,
+    a copy with those fields optional, so the emit writes an attribute only when a
+    read value sets it.
+    A listed key the group does not declare as an attr is a table defect: the step
+    is refused."""
+    unread = _SAXML_UNREAD_GROUP_FIELDS.get(entry.name)
+    if not unread:
+        return entry
+    out = copy.deepcopy(entry)
+    for group, keys in unread.items():
+        owner = next((p for p in out.params
+                      if p.type == "attrGroup" and p.xml_element == group), None)
+        if owner is None:
+            raise UnsupportedSaXML(
+                f"{entry.name}: unread fields listed for attrGroup {group!r}, "
+                "which the step does not have")
+        attrs = {f.get("key"): f for f in (owner.raw.get("fields") or [])
+                 if isinstance(f, dict) and f.get("kind") == "attr"}
+        missing = sorted(keys - set(attrs))
+        if missing:
+            raise UnsupportedSaXML(
+                f"{entry.name}: unread fields {missing} that attrGroup {group!r} "
+                "does not declare as attributes")
+        for key in keys:
+            attrs[key]["optional"] = True
+    return out
 
 
 def _parse_attr_address(address: str) -> tuple[list[tuple[str, str]], str]:
@@ -798,7 +982,7 @@ def _take_addressed_attr(
 def _hidden_attr_group_token(
     entry: CatalogEntry, param: StepParam, sparams: list[ET.Element], claimed: set[int]
 ) -> str:
-    """A hidden attrGroup's measured fields as the group's HR body
+    """An attrGroup's measured fields as the group's HR body
     (``key=value, …``, values quoted the way the emit parses them back). Empty when
     the step has no addresses for the group."""
     table = _SAXML_ATTR_GROUP_FIELDS.get(entry.name, {}).get(param.xml_element)
@@ -902,18 +1086,36 @@ def _value_calcs(el: ET.Element, depth: int = 0) -> list[ET.Element]:
     return out
 
 
+def _under_object_ref(sp: ET.Element, node: ET.Element) -> bool:
+    """Whether ``node`` sits inside an object reference below ``sp`` (a script
+    parameter inside ``<ScriptReference>``): reading it must not consume ``sp``."""
+
+    def walk(el: ET.Element, inside: bool) -> bool | None:
+        for ch in el:
+            if ch is node:
+                return inside
+            hit = walk(ch, inside or ch.tag in _CALC_REF_SKIP)
+            if hit is not None:
+                return hit
+        return None
+
+    return bool(walk(sp, False))
+
+
 # ---------------------------------------------------------------------------
 # Per-param value extraction (simple param types)
 # ---------------------------------------------------------------------------
 def _extract_simple(
     entry: CatalogEntry, param: StepParam, sparams: list[ET.Element], consumed: list[bool],
-    claimed: set[int] | None = None
+    claimed: set[int] | None = None, pv_children: list[ET.Element] | None = None
 ) -> str:
     """Extract one catalog param's values[] token from the SaXML params.
 
     Matches by type-correspondence, consuming SaXML params as it goes. Returns '' when
     the param has no source (the emitter then applies its default). Raises
-    ``UnsupportedSaXML`` for a composite facet with no decoder yet.
+    ``UnsupportedSaXML`` for a composite facet with no decoder yet. ``pv_children`` is
+    every element under the step's ``<ParameterValues>`` (``_pv_children``), read by
+    the ``_SAXML_ENUM_ATTRS`` addresses.
     """
     ptype = param.type
     if claimed is None:
@@ -932,7 +1134,9 @@ def _extract_simple(
                 if id(node) in claimed:
                     continue
                 claimed.add(id(node))
-                if all(id(c) in claimed for c in _value_calcs(sparams[i])):
+                if not _under_object_ref(sparams[i], node) and all(
+                    id(c) in claimed for c in _value_calcs(sparams[i])
+                ):
                     consumed[i] = True
                 return _calc_of(node)
             return ""
@@ -976,6 +1180,12 @@ def _extract_simple(
                 consumed[i] = True
                 return loc.text or ""
         return ""
+
+    if ptype in ("field", "fieldOrVariable"):
+        field_address = _SAXML_FIELD_ADDRESSES.get(entry.name)
+        if field_address is not None:
+            address = field_address.get(param_key(param))
+            return _addressed_target(sparams, consumed, address) if address else ""
 
     if ptype == "field":
         for i, sp in enumerate(sparams):
@@ -1066,6 +1276,20 @@ def _extract_simple(
         return ""
 
     if ptype == "boolean":
+        # A boolean FileMaker exports under its own element name,
+        # ``<Parameter type="E"><E value="True|False"/>`` (Restore on Print, Print Setup
+        # and Print PDF): the value is the stored state, read before any labeled
+        # <Boolean>, which belong to other params. The emit reads the HR token, which
+        # inverted_hr flips.
+        for i, sp in enumerate(sparams):
+            if consumed[i] or sp.get("type") != param.xml_element:
+                continue
+            own = sp.find(param.xml_element)
+            v = own.get("value") if own is not None else None
+            if v not in ("True", "False"):
+                continue
+            consumed[i] = True
+            return "On" if (v == "True") != bool(param.inverted_hr) else "Off"
         # Match by the SaXML <Boolean type="…"> attribute against the catalog hrLabel:
         # a <Parameter>'s own boolean first, then one FileMaker nests inside another
         # param's value (``Exit after last`` in Go to Record/Request/Page's Next
@@ -1125,6 +1349,27 @@ def _extract_simple(
             # the emitter derives a gating sibling's state (Restore here).
             return "True" if b.get("value") == "True" else ""
 
+        def token_of(label: str) -> str:
+            # The SaXML label is the script editor's, and the value FileMaker writes is
+            # frequently a different string; translate before anything else looks at it.
+            value = _saxml_enum_value(entry, param, label)
+            # A governing discriminator is matched against the catalog's own value, so
+            # hand that over as-is — a branch value the emitter does not recognise
+            # silently hides every param the branch reveals, calculations included.
+            # A simple enum forward-maps to its HR label, which the emitter reverses.
+            if is_governing_discriminator(param):
+                return value
+            return param.hr_enum_values.get(value, value)
+
+        attr_address = _SAXML_ENUM_ATTRS.get(entry.name, {}).get(param_key(param))
+        if attr_address is not None:
+            raw = _take_addressed_attr(pv_children or [], claimed, attr_address)
+            if raw is None:
+                raise UnsupportedSaXML(
+                    f"{entry.name}: no SaXML value at {attr_address!r} for enum param "
+                    f"{param_key(param)!r}")
+            return token_of(raw)
+
         # <Animation> is its own SaXML element, not a <List>, and only ever belongs to
         # the param named for it — so it is matched by name and never competes for a
         # list with the layout-destination enum it sits beside.
@@ -1136,24 +1381,16 @@ def _extract_simple(
                 if anim is not None:
                     consumed[i] = True
                     raw = anim.get("name", "")
-                    # FM stores <Animation name="None"> in SaXML but omits the value in
-                    # its fmxmlsnippet (empty <Animation value=""/>); mirror that.
+                    # FM stores <Animation name="None"> in SaXML and writes no
+                    # <Animation> in its fmxmlsnippet: None reads as no value. Any
+                    # other name is the value's display label.
                     if raw == "None":
                         return ""
                     return param.hr_enum_values.get(raw, raw)
             return ""
 
         def token(lst: ET.Element) -> str:
-            # The SaXML label is the script editor's, and the value FileMaker writes is
-            # frequently a different string; translate before anything else looks at it.
-            value = _saxml_enum_value(entry, param, lst.get("name", "") or lst.get("value", ""))
-            # A governing discriminator is matched against the catalog's own value, so
-            # hand that over as-is — a branch value the emitter does not recognise
-            # silently hides every param the branch reveals, calculations included.
-            # A simple enum forward-maps to its HR label, which the emitter reverses.
-            if is_governing_discriminator(param):
-                return value
-            return param.hr_enum_values.get(value, value)
+            return token_of(lst.get("name", "") or lst.get("value", ""))
 
         def take(i: int, node: ET.Element) -> str:
             # An enum claims the LIST, not the whole <Parameter> that holds it — a
@@ -1456,13 +1693,12 @@ _NW_OPT_HR = {
 }
 
 
-@_decoder("New Window")
-def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
-    v = _Vals(entry)
-    p = _ptype(step_el, "WindowReference")
-    wr = p.find("WindowReference") if p is not None else None
-    if wr is None:
-        return v.list()
+def _set_window_reference(v: "_Vals", wr: ET.Element) -> None:
+    """A ``<WindowReference>``'s style + chrome, name and bounds into ``v``.
+
+    New Window and Go to Related Record export the same shape (FileMaker Pro
+    26.0.3): ``<Style name>``, ``<Options>`` with one True/False child per control,
+    ``<Name>`` and ``<Bounds>`` (height / width / top / left) calculations."""
     style = wr.find("Style")
     style_tok = style.get("name", "") if style is not None else ""
     opts = wr.find("Options")
@@ -1475,10 +1711,6 @@ def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
     nm = wr.find("Name")
     if nm is not None and _find_value_calc(nm) is not None:
         v.set(_calc_text(nm), wrap="Name")
-    lrc = wr.find("LayoutReferenceContainer")
-    lay = v.param(xml="Layout")
-    if lrc is not None and lay is not None:
-        v.set(_layout_token_from_lrc(lrc, _layout_destinations(entry, lay)), xml="Layout")
     bounds = wr.find("Bounds")
     if bounds is not None:
         for tag, wrap in (("height", "Height"), ("width", "Width"),
@@ -1486,6 +1718,20 @@ def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
             el = bounds.find(tag)
             if el is not None and _find_value_calc(el) is not None:
                 v.set(_calc_text(el), wrap=wrap)
+
+
+@_decoder("New Window")
+def _dec_new_window(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
+    v = _Vals(entry)
+    p = _ptype(step_el, "WindowReference")
+    wr = p.find("WindowReference") if p is not None else None
+    if wr is None:
+        return v.list()
+    _set_window_reference(v, wr)
+    lrc = wr.find("LayoutReferenceContainer")
+    lay = v.param(xml="Layout")
+    if lrc is not None and lay is not None:
+        v.set(_layout_token_from_lrc(lrc, _layout_destinations(entry, lay)), xml="Layout")
     return v.list()
 
 
@@ -1553,6 +1799,16 @@ def _dec_show_dialog(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         if p is not None:
             v.set(_calc_text(p), wrap=wrap)
             has_named = True
+    # Auto-close timer: <Parameter type="AutoCloseTimer"><Boolean type="AutoCloseTimer"
+    # value="True"/><Parameter type="AutoCloseSeconds"><Calculation>. Only the seconds
+    # are set: the emitter derives HasTimer from them, as from the HR token. With the
+    # timer off FileMaker's own copy carries no seconds, so none are read then.
+    timer = _ptype(step_el, "AutoCloseTimer")
+    if timer is not None and _bool_type_value(timer, "AutoCloseTimer") == "True":
+        for sp in timer.findall("Parameter"):
+            if sp.get("type") == "AutoCloseSeconds":
+                v.set(_calc_text(sp), wrap="AutoCloseSecond")
+                break
     # Buttons: FM serializes Button1..Button3 whenever the dialog is configured, but
     # omits the whole <Buttons> block for an entirely blank dialog (no title/message/
     # inputs, all buttons bare) — that step serializes to nothing.
@@ -1594,31 +1850,20 @@ def _dec_gtrr(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         lay = v.param(xml="Layout")
         v.set(_layout_token_from_lrc(lrc, _layout_destinations(entry, lay) if lay else None),
               xml="Layout")  # LayoutDestination derived on emit
-    # <WindowReference> present ⇒ result opens a new window.
-    if rel.find("WindowReference") is not None:
+    # <WindowReference> present ⇒ result opens a new window, with its style,
+    # name and bounds (exported only then: FileMaker Pro 26.0.3 keeps them in the
+    # step either way, but its export drops them with New window off).
+    wr = rel.find("WindowReference")
+    if wr is not None:
         v.set("On", xml="ShowInNewWindow")
+        _set_window_reference(v, wr)
     opts = rel.find("Options")
     if opts is not None and opts.get("matchFoundSet") == "True":
         v.set("On", xml="MatchAllRecords")
     # NB: <Options ShowRelated> does NOT map to the catalog's Option ("Show only
     # related records") — confirmed False in every sample while ShowRelated was True.
     # Its true source is unresolved (no live sample with Option on); left at default.
-    #
-    # NewWndStyles is always serialized by FM with field defaults even without a new
-    # window; synthesize a non-empty defaults token so the emitter fills them (an
-    # empty attrGroup token would be omitted). New-window styles are unverified.
-    nw = v.param(xml="NewWndStyles")
-    if nw is not None:
-        defaults = ", ".join(
-            _raw_field(f, "xmlAttr") + "=" + _raw_field(f, "defaultValue")
-            for f in (nw.raw.get("fields") or []) if _raw_field(f, "defaultValue")
-        )
-        v.set(defaults, xml="NewWndStyles")
     return v.list()
-
-
-def _raw_field(f: object, k: str) -> str:
-    return f.get(k, "") if isinstance(f, dict) and isinstance(f.get(k), str) else ""
 
 
 # ===========================================================================
@@ -1637,6 +1882,14 @@ def _cbuild(step: str, *xml_elements: str):
             _COMPOSITE_BUILDERS[(step, xe)] = fn
         return fn
     return reg
+
+
+@_cbuild("Go to List of Records", "NewWndStyles")
+def _cb_gtrl_window_style(entry: CatalogEntry, param: StepParam, step_el: ET.Element) -> str:
+    """No token: the catalog default. Reached only for an export with no
+    WindowReference (``_SAXML_UNCARRIED_PARAMS`` declines the rest), a step whose
+    style FileMaker never set."""
+    return ""
 
 
 # ── group-token construction helpers (inverse of catalog_emit's group parse) ──
@@ -1679,20 +1932,22 @@ def _cb_print_settings(entry: CatalogEntry, param: StepParam, step_el: ET.Elemen
     )
 
 
-# ── Print Setup (PageFormat) — an OS print-record blob; FM re-serializes the ──
-# fmxmlsnippet PageFormat with printer defaults (the SaXML PageSetup uses a
-# different measurement system and is not mechanically convertible). Emit the
-# catalog defaults, overriding orientation from the SaXML when non-Portrait.
+# ── Print Setup (PageFormat) — measured against FileMaker Pro 26.0.3: Print Setup ──
+# steps pasted with and without a <PageFormat>, copied back and exported with Save a
+# Copy as XML. A step with no stored page format exports an empty <PageSetup> and
+# reads with no PageFormat, as FileMaker's copy has none. A stored one exports only
+# its orientation, scale (ScaleFactor x 100) and paper size (in hundredths of an
+# inch), never its printable area or how the margins split, so it is refused rather
+# than filled in. With Restore off the <PageSetup> is empty although FileMaker's copy
+# keeps the page format, which the step then does not use.
 @_cbuild("Print Setup", "PageFormat")
 def _cb_page_format(entry: CatalogEntry, param: StepParam, step_el: ET.Element) -> str:
-    defaults = _field_defaults_token(param)
     p = _ptype(step_el, "PageSetup")
-    ps = p.find("PageSetup") if p is not None else None
-    if ps is not None:
-        orient = ps.find("Orientation")
-        if orient is not None and orient.get("name"):
-            defaults["PageOrientation"] = orient.get("name", "Portrait")
-    return _grp(*[(k, v) for k, v in defaults.items()])
+    if p is not None and len(p):
+        raise UnsupportedSaXML(
+            f"{entry.name}: no decoder for a stored page format: FileMaker's Save as XML "
+            "does not export its printable area and margins")
+    return ""
 
 
 # ── Insert from Device — device type + nested <Options type><Parameter> ───────
@@ -1766,8 +2021,24 @@ def _cb_dialog_options(entry: CatalogEntry, param: StepParam, step_el: ET.Elemen
 
 
 # ── Perform Script on Server with Callback (dedicated: mixed blob) ────────────
+# Measured on FileMaker Pro 26.0.1 Save a Copy as XML (FM_Quickstart_v26_0_1): the
+# callback chosen From list exports as <Parameter type="CallbackScriptReference">
+# <CallbackScriptReference id name/>, its parameter as CallbackScriptParameter, the
+# main script as the <Parameter type="List"> Perform Script on Server exports (From
+# list <ScriptReference>, By name <Calculation>). A By name callback has not been
+# seen in an export: a CallbackScriptReference parameter without that element, or a
+# parameter type this decoder does not know, is refused rather than dropped.
+_PSOS_CALLBACK_PARAM_TYPES = frozenset(
+    {"CallbackScriptState", "CallbackScriptReference", "CallbackScriptParameter",
+     "List", "Parameter"})
+
+
 @_decoder("Perform Script on Server with Callback")
 def _dec_psos(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
+    unknown = sorted({sp.get("type", "") for sp in _params(step_el)}
+                     - _PSOS_CALLBACK_PARAM_TYPES)
+    if unknown:
+        raise UnsupportedSaXML(f"{entry.name}: no decoder for parameter type(s) {unknown}")
     v = _Vals(entry)
     # Callback script state enum.
     st = _ptype(step_el, "CallbackScriptState")
@@ -1779,18 +2050,30 @@ def _dec_psos(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
     par = _ptype(step_el, "Parameter")
     if par is not None:
         v.set(_calc_text(par), xml="Calculation")
-    # The server script reference (Specified: From list) — empty ref emits <Script/>.
-    sref = None
-    for lst in _ptypes(step_el, "List"):
-        r = lst.find(".//ScriptReference")
-        if r is not None:
-            sref = r
-            break
-    if sref is not None and sref.get("name"):
-        v.set('"' + sref.get("name", "") + '"', xml="Script")
-    # Callback script attrGroup: Parameter (calc) + optional Script name.
-    cp = _ptype(step_el, "CallbackScriptParameter")
+    # The server script: From list names a <ScriptReference> (an empty ref emits no
+    # <Script>), By name carries the calculation that names it.
+    lst = _ptype(step_el, "List")
+    inner = lst.find("List") if lst is not None else None
+    if inner is not None:
+        sref = inner.find("ScriptReference")
+        if sref is not None:
+            if sref.get("name"):
+                v.set('"' + sref.get("name", "") + '"', xml="Script")
+        else:
+            by_name = _calc_of(inner.find("Calculation"))
+            if by_name:
+                v.set(by_name, xml="Calculated")
+    # Callback script attrGroup: the Script chosen From list + its Parameter calc.
     cb_parts = []
+    cr = _ptype(step_el, "CallbackScriptReference")
+    if cr is not None:
+        ref = cr.find("CallbackScriptReference")
+        if ref is None:
+            raise UnsupportedSaXML(f"{entry.name}: a callback script with no "
+                                   "<CallbackScriptReference> (By name is unmeasured)")
+        if ref.get("name"):
+            cb_parts.append(("Script", '"' + ref.get("name", "") + '"'))
+    cp = _ptype(step_el, "CallbackScriptParameter")
     if cp is not None:
         calc = _calc_text(cp)
         if calc:
@@ -1800,23 +2083,70 @@ def _dec_psos(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
 
 
 # ── Export Records (Profile by format + ExportOptions + two fieldLists) ───────
-# Export/Save profile blobs are format constants (the SaXML fileType selects them).
-_FORMAT_PROFILE = {
-    "TABS": 'FieldDelimiter="\t", IsPredefined=-1, FieldNameRow=-1, DataType=TABS',
-    "MERG": 'FieldDelimiter=",", IsPredefined=-1, FieldNameRow=-1, DataType=MERG',
-    "CACO": 'DataType=CACO, IsPredefined=-1, FieldNameRow=-1',
-    "DBF ": "DataType=DBF, IsPredefined=-1",
-    "SLK ": "DataType=SLK, IsPredefined=-1",
-    "HTML": "DataType=HTML, IsPredefined=-1",
-    "XML ": "DataType=XML, IsPredefined=-1",
-    "XLXE": 'DataType=XLXE, FieldDelimiter="\t", FieldNameRow=-1, IsPredefined=-1',
-}
+# Measured against FileMaker Pro 26.0.3: Export Records steps of every format, Restore
+# on and off, and 30 XML-profile cases pasted into a script, copied back and exported
+# with Save a Copy as XML, each export compared with FileMaker's copy of the same step.
+#
+# The <UniversalPathList fileType> is the Profile's DataType, written as FileMaker
+# stores it ("DBF ", "XML " keep their trailing space). The export carries no
+# delimiter, so the Profile takes the catalog default, as an Import Records source
+# whose IsPredefined is unset does. Restore is the step's <Options> bit 0x02000000,
+# the same bit the find steps use; with Restore off FileMaker exports no <Export>
+# parameter, although its copy keeps the character set and the export fields, so
+# the step reads with none.
+#
+# An XML profile exports a <DataSourceReference> holding an <XML index> (0 NoXML,
+# 1 XMLFile, 2 XMLHttp, 3 XMLCalculation) and an <XSL index> (0 NoXSL, 1 XSLFile,
+# 2 XSLHttp, 3 XSLCalculation), the indexes Import Records uses. An XSL file source
+# is a path list, one <Location> per ";"-separated entry; an http source a text
+# literal; a calculation its <Calculation>.
+# Two things the export does not carry are refused rather than guessed: an XMLFile
+# (<XML index="1"> holds the step's own output path) and an XML profile exported
+# without a <DataSourceReference>. An XMLCalculation exports an empty calculation,
+# as FileMaker's copy keeps none.
+_EXPORT_XML_TYPE = {"0": "NoXML", "1": "XMLFile", "2": "XMLHttp", "3": "XMLCalculation"}
+_EXPORT_XSL_TYPE = {"0": "NoXSL", "1": "XSLFile", "2": "XSLHttp", "3": "XSLCalculation"}
+_EXPORT_XML_DATATYPE = "XML "
 _CHARSET = {"Unicode (UTF-8)": "UTF-8", "UTF-8": "UTF-8", "Unicode (UTF-16)": "UTF-16",
             "Windows (ANSI)": "Windows", "Macintosh": "Macintosh", "DOS": "DOS"}
 
 
-def _profile_for(ftype: str) -> str:
-    return _FORMAT_PROFILE.get(ftype, f"DataType={ftype.strip()}")
+def _export_profile(entry: CatalogEntry, step_el: ET.Element, file_type: str) -> ET.Element:
+    """The fmxmlsnippet ``<Profile>`` FileMaker copies out for this export format."""
+    prof = ET.Element("Profile", {"IsPredefined": "-1", "FieldNameRow": "-1",
+                                  "DataType": file_type})
+    if file_type != _EXPORT_XML_DATATYPE:
+        return prof
+    dp = _ptype(step_el, "DataSourceReference")
+    dsr = dp.find("DataSourceReference") if dp is not None else None
+    if dsr is None:
+        raise UnsupportedSaXML(
+            f"{entry.name}: FileMaker's Save as XML exports no XML options for this step")
+    xml_src, xsl_src = dsr.find("XML"), dsr.find("XSL")
+    xml_index = xml_src.get("index") if xml_src is not None else None
+    xsl_index = xsl_src.get("index") if xsl_src is not None else None
+    if xml_index not in _EXPORT_XML_TYPE or xsl_index not in _EXPORT_XSL_TYPE:
+        raise UnsupportedSaXML(
+            f"{entry.name}: unknown XML source index {xml_index!r} / XSL {xsl_index!r}")
+    if xml_index == "1":
+        raise UnsupportedSaXML(
+            f"{entry.name}: FileMaker's Save as XML does not export an XML file source")
+    prof.set("XMLType", _EXPORT_XML_TYPE[xml_index])
+    prof.set("XSLType", _EXPORT_XSL_TYPE[xsl_index])
+    if xml_index == _IMPORT_HTTP_INDEX and _calc_of(xml_src):
+        ET.SubElement(prof, "XMLHttp").text = _import_http_source(entry, xml_src)
+    elif xml_index == _IMPORT_CALC_INDEX and _calc_of(xml_src):
+        # Never measured: FileMaker keeps no XML calculation source.
+        raise UnsupportedSaXML(f"{entry.name}: an XML calculation source FileMaker does not keep")
+    if xsl_index == "1":
+        paths = _path_list_text(xsl_src.find("UniversalPathList"))
+        if paths:
+            ET.SubElement(prof, "XSLFile").text = paths
+    elif xsl_index == _IMPORT_HTTP_INDEX and _calc_of(xsl_src):
+        ET.SubElement(prof, "XSLHttp").text = _import_http_source(entry, xsl_src)
+    elif xsl_index == _IMPORT_CALC_INDEX and _calc_of(xsl_src):
+        ET.SubElement(ET.SubElement(prof, "XSLCalc"), "Calculation").text = _calc_of(xsl_src)
+    return prof
 
 
 @_decoder("Export Records")
@@ -1838,7 +2168,9 @@ def _dec_export(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         loc = ue.find(".//Location")
         if loc is not None:
             v.set(loc.text or "", xml="UniversalPathList")
-        v.set(_profile_for(ue.get("fileType", "")), xml="Profile")
+        prof_param = v.param(xml="Profile")
+        v.set(_render_group_element(_export_profile(entry, step_el, ue.get("fileType", "")),
+                                    prof_param.raw.get("fields") or []), xml="Profile")
     exp = _ptype(step_el, "Export")
     ex = exp.find("Export") if exp is not None else None
     if ex is not None:
@@ -1859,7 +2191,11 @@ def _dec_export(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
                     groups.append((_field_ref_token(fr) if fr is not None else "") + "=True")
         v.set(", ".join(entries), xml="ExportEntries")
         v.set(", ".join(groups), xml="SummaryFields")
-    v.set("On", xml="Restore")  # Export always restores its stored order
+    restore = _options_bit(step_el, _FIND_RESTORE_OPTION_BIT)
+    if ex is not None and not restore:
+        # Never measured: FileMaker exports no <Export> for a step without Restore.
+        raise UnsupportedSaXML(f"{entry.name}: an <Export> order without the Restore option bit")
+    v.set("On" if restore else "Off", xml="Restore")
     return v.list()
 
 
@@ -1919,6 +2255,15 @@ def _dec_excel(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
 # <ImportField fieldNameRow>. An XML source has an <XML index> (1 file, 2 http, 3
 # calculation) and an <XSL index> (0 none, 1 file, 2 http, 3 calculation); an http
 # source is exported as a text literal, a file source as a path list.
+#
+# A path list is exported one <Location> per entry of FileMaker's stored list, whose
+# separator is ";": a step made in the Specify File dialog with one path per line
+# copies out as "file:a.csv;file:b.csv", while a pasted list holding a line break
+# is one entry and one <Location> with the break inside. An XML file source made in
+# Specify XML and XSL Options copies out the path list in <UniversalPathList> and the
+# first path's file name in <XMLFile> (file:a.xml → a.xml, filemac:/Disk/dir/b.xml →
+# b.xml, $v → $v); <XML index="1"> holds that path list (FM 26.0.3, dialog-made,
+# copied out and exported).
 _IMPORT_SOURCE_KIND = {"1": "File", "2": "Folder", "4": "XMLSource"}
 _IMPORT_XML_TYPE = {"1": "XMLFile", "2": "XMLHttp", "3": "XMLCalculation"}
 _IMPORT_XSL_TYPE = {"0": "NoXSL", "1": "XSLFile", "2": "XSLHttp", "3": "XSLCalculation"}
@@ -1942,10 +2287,20 @@ _IMPORT_OPTION_ATTRS = (
 
 
 def _path_list_text(upl: ET.Element | None) -> str:
-    """A SaXML ``<UniversalPathList>``'s paths as FileMaker's path list (one per line)."""
+    """A SaXML ``<UniversalPathList>``'s paths as FileMaker's stored path list
+    (``;``-separated)."""
     if upl is None:
         return ""
-    return "\n".join(loc.text or "" for loc in upl.iter("Location"))
+    return ";".join(loc.text or "" for loc in upl.iter("Location"))
+
+
+def _path_file_name(path: str) -> str:
+    """A path cut to its file name the way FileMaker writes an XML file source's
+    ``<XMLFile>``: after the last ``/``, else after the prefix's ``:``."""
+    cut = path.rfind("/")
+    if cut < 0:
+        cut = path.find(":")
+    return path[cut + 1:]
 
 
 def _import_http_source(entry: CatalogEntry, src: ET.Element) -> str:
@@ -1982,14 +2337,18 @@ def _import_profile(entry: CatalogEntry, dsr: ET.Element, imf: ET.Element | None
     xml_index, xsl_index = xml_src.get("index", ""), xsl_src.get("index", "")
     if xml_index not in _IMPORT_XML_TYPE or xsl_index not in _IMPORT_XSL_TYPE:
         raise UnsupportedSaXML(f"{entry.name}: unknown XML source index {xml_index!r} / XSL {xsl_index!r}")
-    if xml_index == "1":
+    xml_paths = [loc.text or "" for loc in xml_src.iter("Location")]
+    if xml_index == "1" and not xml_paths:
         # FileMaker exports the step's path list here, never its <XMLFile>: a pasted
-        # XMLFile exports as an empty list and a stray path list in its place.
+        # XMLFile with no path list beside it exports as an empty list.
         raise UnsupportedSaXML(
-            f"{entry.name}: FileMaker's Save as XML does not export an XML file source")
+            f"{entry.name}: FileMaker's Save as XML does not export an XML file source "
+            "given without a path list")
     prof.set("XMLType", _IMPORT_XML_TYPE[xml_index])
     prof.set("XSLType", _IMPORT_XSL_TYPE[xsl_index])
-    if xml_index == _IMPORT_HTTP_INDEX:
+    if xml_index == "1":
+        ET.SubElement(prof, "XMLFile").text = _path_file_name(xml_paths[0])
+    elif xml_index == _IMPORT_HTTP_INDEX:
         ET.SubElement(prof, "XMLHttp").text = _import_http_source(entry, xml_src)
     elif _calc_of(xml_src):
         ET.SubElement(ET.SubElement(prof, "XMLCalc"), "Calculation").text = _calc_of(xml_src)
@@ -2041,8 +2400,15 @@ def _dec_import(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         prof_param = v.param(xml="Profile")
         v.set(_render_group_element(_import_profile(entry, dsr, im),
                                     prof_param.raw.get("fields") or []), xml="Profile")
+        xml_src = dsr.find("XML")
         if kind != "XMLSource":
             path = _path_list_text(dsr.find("UniversalPathList"))
+        elif xml_src is not None and xml_src.get("index") == "1":
+            # An XML file source keeps its path list beside the Profile's <XMLFile>.
+            path = _path_list_text(xml_src.find("UniversalPathList"))
+        else:
+            path = ""
+        if path:
             v.set(_quoted_text_token(v.param(xml="UniversalPathList"), path),
                   xml="UniversalPathList")
     if im is not None:
@@ -2070,6 +2436,9 @@ def _dec_import(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
         ents = []
         if fld is not None:
             tf = v.param(xml="TargetFields")
+            # The suffix default follows the step's AutoEnter (defaultWhenTrue).
+            step_io = ET.Element("Step")
+            step_io.append(io)
             for m in fld.findall("Map"):
                 fr = m.find("FieldReference")
                 ref = _field_ref_token(fr) if fr is not None else ""
@@ -2079,7 +2448,7 @@ def _dec_import(entry: CatalogEntry, step_el: ET.Element) -> list[str]:
                 if kind is None:
                     raise UnsupportedSaXML(f"{entry.name}: unknown field map kind {m.get('kind')!r}")
                 opts = ET.Element("Field", {"FieldOptions": m.get("Options", "0")})
-                ents.append(f"{ref}={kind}" + field_entry_suffix(tf, opts))
+                ents.append(f"{ref}={kind}" + field_entry_suffix(tf, opts, entry, step_io))
         v.set(", ".join(ents), xml="TargetFields")
     return v.list()
 
@@ -2385,17 +2754,24 @@ def read_saxml_step(
     if dec is not None:
         return disabled, _keep_unread_flag_defaults(entry, dec(entry, step_el)), resolver
     sparams = _params(step_el)
+    uncarried = _SAXML_UNCARRIED_PARAMS.get(entry.name, frozenset())
+    for sp in sparams:
+        if sp.get("type") in uncarried:
+            raise UnsupportedSaXML(
+                f"{entry.name}: no decoder for SaXML parameter {sp.get('type')!r}: "
+                "no catalog param carries its value")
     consumed = [False] * len(sparams)
     claimed: set[int] = set()
     values = [""] * len(entry.params)
     for pi, param in enumerate(entry.params):
         if param.type == "complex":
             continue
+        if param.type == "attrGroup" and param.xml_element in _SAXML_ATTR_GROUP_FIELDS.get(entry.name, {}):
+            # An attrGroup FileMaker exports field by field (Replace Field
+            # Contents' serial-number options): its measured fields.
+            values[pi] = _hidden_attr_group_token(entry, param, sparams, claimed)
+            continue
         if param.hr_hidden:
-            # A hidden attrGroup FileMaker still exports (Replace Field Contents'
-            # serial-number options): its measured fields.
-            if param.type == "attrGroup":
-                values[pi] = _hidden_attr_group_token(entry, param, sparams, claimed)
             continue
         if param.type in _COMPOSITE_TYPES:
             builder = _COMPOSITE_BUILDERS.get((entry.name, param.xml_element))
@@ -2404,7 +2780,8 @@ def read_saxml_step(
                     f"{entry.name}: no decoder for {param.type} param {param.xml_element!r}")
             values[pi] = builder(entry, param, step_el)
         else:
-            values[pi] = _extract_simple(entry, param, sparams, consumed, claimed)
+            values[pi] = _extract_simple(entry, param, sparams, consumed, claimed,
+                                         _pv_children(step_el))
     _reject_unaddressed_calcs(entry, sparams, claimed)
     return disabled, _keep_unread_flag_defaults(entry, values), resolver
 
@@ -2414,9 +2791,9 @@ def _keep_unread_flag_defaults(entry: CatalogEntry, values: list[str]) -> list[s
 
     In HR an absent flag-style label means off, and the emit reads an empty value
     that way. Here an empty value means the SaXML carried nothing this reader
-    decodes for the param (``Go to Related Record``'s Restore, ``Print``'s
-    ``<Parameter type="Restore">``), which is not the same as off: keep the
-    fresh-step default the emit used to apply, as an explicit token."""
+    decodes for the param (``Go to Related Record``'s Restore), which is not the
+    same as off: keep the fresh-step default the emit used to apply, as an explicit
+    token."""
     out = list(values)
     # A companion a sibling discriminator reveals (Set Window Title's Current file
     # under Current Window) takes its state from that discriminator on emit.
